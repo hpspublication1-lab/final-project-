@@ -4,7 +4,8 @@ import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import {
   ArrowLeft, BellRing, Send, CheckCircle2, AlertCircle,
-  Users, Radio, Clock, Loader2, RefreshCw, Volume2, ShieldAlert
+  Users, Radio, Clock, Loader2, RefreshCw, Volume2, ShieldAlert,
+  X, ExternalLink, Sparkles, Laptop
 } from 'lucide-react';
 import { toast } from 'sonner';
 import {
@@ -12,7 +13,9 @@ import {
   playNotificationChime,
   getNotificationPermissionStatus,
   requestNotificationPermission,
+  registerNotificationServiceWorker,
 } from '@/lib/notifications/deviceNotification';
+import { createClient } from '@/lib/supabase/client';
 
 interface NotificationLog {
   id: string;
@@ -24,6 +27,14 @@ interface NotificationLog {
   created_at: string;
 }
 
+interface ActiveAlertBanner {
+  title: string;
+  body: string;
+  actionUrl?: string;
+  timestamp: string;
+  source: 'test' | 'dispatch' | 'realtime';
+}
+
 export default function AdminNotificationsClient() {
   const [title, setTitle] = useState('');
   const [body, setBody] = useState('');
@@ -33,6 +44,8 @@ export default function AdminNotificationsClient() {
   const [loading, setLoading] = useState(true);
   const [recentDispatches, setRecentDispatches] = useState<NotificationLog[]>([]);
   const [permissionStatus, setPermissionStatus] = useState<NotificationPermission | 'unsupported'>('default');
+  const [swActive, setSwActive] = useState<boolean>(false);
+  const [activeAlert, setActiveAlert] = useState<ActiveAlertBanner | null>(null);
 
   const loadDispatches = async () => {
     setLoading(true);
@@ -54,6 +67,46 @@ export default function AdminNotificationsClient() {
   useEffect(() => {
     loadDispatches();
     setPermissionStatus(getNotificationPermissionStatus());
+
+    // Register Service Worker immediately on mount
+    registerNotificationServiceWorker().then((reg) => {
+      if (reg) setSwActive(true);
+    }).catch(() => {});
+
+    // Subscribe to Supabase Realtime for instant notification preview on this admin page
+    const supabase = createClient();
+    const channel = supabase
+      .channel('admin-realtime-notifications')
+      .on(
+        'postgres_changes',
+        {
+          event: 'INSERT',
+          schema: 'public',
+          table: 'notifications',
+        },
+        (payload) => {
+          if (payload.new) {
+            const notif = payload.new as any;
+            setActiveAlert({
+              title: notif.title || 'Live Notification',
+              body: notif.message || '',
+              actionUrl: notif.action_url,
+              timestamp: new Date().toLocaleTimeString(),
+              source: 'realtime',
+            });
+            triggerDeviceNotification({
+              title: notif.title || 'Live Notification',
+              body: notif.message || '',
+              actionUrl: notif.action_url,
+            }).catch(() => {});
+          }
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
   }, []);
 
   const handleRequestPermission = async () => {
@@ -61,9 +114,17 @@ export default function AdminNotificationsClient() {
     setPermissionStatus(perm);
     if (perm === 'granted') {
       toast.success('Device notifications allowed! You will now receive system alerts.');
+      const testTitle = 'Samyak Guru Alerts Enabled 🔔';
+      const testBody = 'You will now receive real-time notifications on this device.';
+      setActiveAlert({
+        title: testTitle,
+        body: testBody,
+        timestamp: new Date().toLocaleTimeString(),
+        source: 'test',
+      });
       await triggerDeviceNotification({
-        title: 'Samyak Guru Alerts Enabled 🔔',
-        body: 'You will now receive real-time notifications on this device.',
+        title: testTitle,
+        body: testBody,
       });
       import('@/lib/firebase/messaging').then(({ registerFCMDevice }) => {
         registerFCMDevice().catch(() => {});
@@ -74,16 +135,30 @@ export default function AdminNotificationsClient() {
   };
 
   const testDeviceAlert = async () => {
+    const alertTitle = '🔴 Samyak Guru Live Alert';
+    const alertBody = 'Real device notification triggered successfully on your operating system and screen!';
+    const alertUrl = '/admin/notifications';
+
+    // Show floating in-app alert banner immediately
+    setActiveAlert({
+      title: alertTitle,
+      body: alertBody,
+      actionUrl: alertUrl,
+      timestamp: new Date().toLocaleTimeString(),
+      source: 'test',
+    });
+
+    // Fire loud harmonic chime and OS notification banner
     const res = await triggerDeviceNotification({
-      title: '🔴 Samyak Guru Live Alert',
-      body: 'Real device notification triggered successfully on your operating system!',
-      actionUrl: '/admin/notifications',
+      title: alertTitle,
+      body: alertBody,
+      actionUrl: alertUrl,
     });
 
     setPermissionStatus(getNotificationPermissionStatus());
 
     if (res.success) {
-      toast.success('Device notification alert triggered on your screen!');
+      toast.success('Device notification alert triggered! Check your screen and system tray.');
       import('@/lib/firebase/messaging').then(({ registerFCMDevice }) => {
         registerFCMDevice().catch(() => {});
       }).catch(() => {});
@@ -92,7 +167,7 @@ export default function AdminNotificationsClient() {
     } else if (res.reason === 'unsupported') {
       toast.error('Browser does not support native system notifications.');
     } else {
-      toast.error('Notification was not displayed. Please check your browser permissions.');
+      toast.info('Alert played! If Windows did not show a popup, check Windows Focus Assist.');
     }
   };
 
@@ -142,7 +217,16 @@ export default function AdminNotificationsClient() {
       setRecentDispatches((prev) => [newDispatch, ...prev]);
       toast.success(data.message || `Dispatched to ${data.count ?? 'all'} student notification trays!`);
 
-      // Trigger instant preview on admin's own device with audio chime!
+      // Show floating in-app alert preview on admin's screen
+      setActiveAlert({
+        title: title.trim(),
+        body: body.trim(),
+        actionUrl: linkUrl.trim() || undefined,
+        timestamp: new Date().toLocaleTimeString(),
+        source: 'dispatch',
+      });
+
+      // Trigger instant OS alert + audio chime on admin's device!
       await triggerDeviceNotification({
         title: title.trim(),
         body: body.trim(),
@@ -249,11 +333,87 @@ export default function AdminNotificationsClient() {
         )}
 
         {permissionStatus === 'granted' && (
-          <div className="bg-emerald-500/10 border border-emerald-500/20 rounded-2xl px-4 py-2 flex items-center gap-2 text-xs text-emerald-700 dark:text-emerald-400 font-semibold">
-            <CheckCircle2 size={15} className="text-emerald-600" />
-            <span>Real Operating System &amp; Device Notifications Active on this Device</span>
+          <div className="bg-emerald-500/10 border border-emerald-500/20 rounded-2xl px-4 py-2.5 flex items-center justify-between gap-3 text-xs text-emerald-700 dark:text-emerald-400 font-semibold flex-wrap">
+            <div className="flex items-center gap-2">
+              <CheckCircle2 size={15} className="text-emerald-600" />
+              <span>Real Operating System &amp; Device Notifications Active on this Device</span>
+            </div>
+            {swActive && (
+              <span className="text-[10px] font-mono bg-emerald-500/20 px-2 py-0.5 rounded-full text-emerald-700 dark:text-emerald-300">
+                Service Worker: Active
+              </span>
+            )}
           </div>
         )}
+
+        {/* Floating Active Alert Banner */}
+        {activeAlert && (
+          <div className="relative bg-gradient-to-r from-red-500/15 via-primary/15 to-emerald-500/15 border-2 border-primary/40 rounded-2xl p-4 shadow-xl backdrop-blur-md animate-in fade-in slide-in-from-top-4 duration-300">
+            <div className="flex items-start justify-between gap-4">
+              <div className="flex items-start gap-3">
+                <div className="w-10 h-10 rounded-xl bg-primary text-primary-foreground flex items-center justify-center shrink-0 shadow-md">
+                  <BellRing size={20} className="animate-bounce" />
+                </div>
+                <div className="space-y-1">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-red-500 text-white tracking-wider flex items-center gap-1">
+                      <span className="w-1.5 h-1.5 rounded-full bg-white animate-ping" />
+                      Live Device Alert
+                    </span>
+                    <span className="text-[11px] text-muted-foreground font-mono">
+                      {activeAlert.timestamp}
+                    </span>
+                    <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-muted text-muted-foreground capitalize">
+                      {activeAlert.source}
+                    </span>
+                  </div>
+                  <h3 className="font-extrabold text-sm text-foreground">{activeAlert.title}</h3>
+                  <p className="text-xs text-foreground/90 leading-relaxed">{activeAlert.body}</p>
+                  {activeAlert.actionUrl && (
+                    <div className="pt-1">
+                      <Link
+                        href={activeAlert.actionUrl}
+                        className="inline-flex items-center gap-1 text-xs font-bold text-primary hover:underline"
+                      >
+                        <span>Open Target Link: {activeAlert.actionUrl}</span>
+                        <ExternalLink size={12} />
+                      </Link>
+                    </div>
+                  )}
+                </div>
+              </div>
+              <div className="flex items-center gap-1.5 shrink-0">
+                <button
+                  type="button"
+                  onClick={playNotificationChime}
+                  className="p-1.5 rounded-lg border border-border bg-card hover:bg-muted text-foreground transition-colors"
+                  title="Re-play audio chime"
+                >
+                  <Volume2 size={14} />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setActiveAlert(null)}
+                  className="p-1.5 rounded-lg border border-border bg-card hover:bg-muted text-muted-foreground hover:text-foreground transition-colors"
+                  title="Dismiss alert"
+                >
+                  <X size={14} />
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Windows / OS Notification Tips Card */}
+        <div className="bg-muted/40 border border-border/80 rounded-2xl p-3.5 flex items-start gap-3 text-xs text-muted-foreground">
+          <Laptop size={16} className="text-primary shrink-0 mt-0.5" />
+          <div className="space-y-0.5">
+            <span className="font-semibold text-foreground">Windows &amp; Mobile Device Alert Tips:</span>
+            <p className="text-[11px] leading-relaxed">
+              If the native Windows banner does not slide out from your taskbar, ensure Windows <strong>Focus Assist / Do Not Disturb</strong> is OFF in your system tray (clock at bottom right). On Android/iOS, device alerts are delivered via your browser notification tray.
+            </p>
+          </div>
+        </div>
 
         {/* Dispatch Form */}
         <div className="bg-card border border-border rounded-2xl p-5 space-y-4 shadow-sm">

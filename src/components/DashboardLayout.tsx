@@ -331,6 +331,12 @@ export default function DashboardLayout({
               actionUrl: newNotif.action_url || '/dashboard',
               tag: newNotif.id,
             }).catch(() => {});
+
+            // Show prominent on-screen toast alert
+            toast.info(newNotif.title || 'Samyak Guru Notification', {
+              description: newNotif.message || 'You have a new update.',
+              duration: 8000,
+            });
           }
         }
       )

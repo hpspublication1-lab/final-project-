@@ -35,6 +35,26 @@ messaging.onBackgroundMessage((payload) => {
   self.registration.showNotification(notificationTitle, notificationOptions);
 });
 
+// Handle direct foreground or client message notifications
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'SHOW_NOTIFICATION') {
+    const { title, body, actionUrl, tag } = event.data;
+    const notificationTitle = title || 'Samyak Guru';
+    const notificationOptions = {
+      body: body || 'New academic alert received.',
+      icon: '/favicon.ico',
+      badge: '/favicon.ico',
+      tag: tag || 'samyak-alert-' + Date.now(),
+      requireInteraction: true,
+      vibrate: [200, 100, 200],
+      data: {
+        url: actionUrl || '/dashboard',
+      },
+    };
+    self.registration.showNotification(notificationTitle, notificationOptions);
+  }
+});
+
 // Handle notification click to navigate to the target deep link
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();

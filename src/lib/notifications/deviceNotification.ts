@@ -3,43 +3,76 @@
 /**
  * Samyak Guru — Native Device Notification & Audio Alert Utility
  * Triggers instant native OS notifications on Windows, macOS, Android, and iOS,
- * accompanied by a gentle synthesized chime sound via Web Audio API.
+ * accompanied by a clear, audible 3-tone harmonic chime via Web Audio API.
  */
 
-export function playNotificationChime(): void {
+let sharedAudioContext: AudioContext | null = null;
+
+function getAudioContext(): AudioContext | null {
+  if (typeof window === 'undefined') return null;
+  const AudioContextClass = window.AudioContext || (window as any).webkitAudioContext;
+  if (!AudioContextClass) return null;
+  if (!sharedAudioContext || sharedAudioContext.state === 'closed') {
+    sharedAudioContext = new AudioContextClass();
+  }
+  return sharedAudioContext;
+}
+
+/**
+ * Plays an audible 3-tone harmonic alert chime (E5 -> B5 -> E6).
+ * Resumes suspended AudioContext automatically.
+ */
+export async function playNotificationChime(): Promise<void> {
   try {
-    if (typeof window === 'undefined') return;
-    const AudioContextClass = window.AudioContext || (window as any).webkitAudioContext;
-    if (!AudioContextClass) return;
+    const ctx = getAudioContext();
+    if (!ctx) return;
 
-    const ctx = new AudioContextClass();
+    if (ctx.state === 'suspended') {
+      await ctx.resume().catch(() => {});
+    }
+
     const now = ctx.currentTime;
+    const masterGain = ctx.createGain();
+    masterGain.gain.setValueAtTime(0.4, now);
+    masterGain.connect(ctx.destination);
 
-    // First tone (E5: 659.25 Hz)
+    // Tone 1: E5 (659.25 Hz)
     const osc1 = ctx.createOscillator();
-    const gain1 = ctx.createGain();
-    osc1.type = 'sine';
+    const g1 = ctx.createGain();
+    osc1.type = 'triangle';
     osc1.frequency.setValueAtTime(659.25, now);
-    gain1.gain.setValueAtTime(0.2, now);
-    gain1.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
-    osc1.connect(gain1);
-    gain1.connect(ctx.destination);
+    g1.gain.setValueAtTime(0.35, now);
+    g1.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+    osc1.connect(g1);
+    g1.connect(masterGain);
     osc1.start(now);
-    osc1.stop(now + 0.3);
+    osc1.stop(now + 0.36);
 
-    // Second harmonic tone (B5: 987.77 Hz)
+    // Tone 2: B5 (987.77 Hz)
     const osc2 = ctx.createOscillator();
-    const gain2 = ctx.createGain();
+    const g2 = ctx.createGain();
     osc2.type = 'sine';
-    osc2.frequency.setValueAtTime(987.77, now + 0.12);
-    gain2.gain.setValueAtTime(0.25, now + 0.12);
-    gain2.gain.exponentialRampToValueAtTime(0.001, now + 0.55);
-    osc2.connect(gain2);
-    gain2.connect(ctx.destination);
-    osc2.start(now + 0.12);
-    osc2.stop(now + 0.6);
+    osc2.frequency.setValueAtTime(987.77, now + 0.1);
+    g2.gain.setValueAtTime(0.4, now + 0.1);
+    g2.gain.exponentialRampToValueAtTime(0.001, now + 0.6);
+    osc2.connect(g2);
+    g2.connect(masterGain);
+    osc2.start(now + 0.1);
+    osc2.stop(now + 0.61);
+
+    // Tone 3: E6 harmonic ring (1318.51 Hz)
+    const osc3 = ctx.createOscillator();
+    const g3 = ctx.createGain();
+    osc3.type = 'sine';
+    osc3.frequency.setValueAtTime(1318.51, now + 0.18);
+    g3.gain.setValueAtTime(0.3, now + 0.18);
+    g3.gain.exponentialRampToValueAtTime(0.001, now + 0.85);
+    osc3.connect(g3);
+    g3.connect(masterGain);
+    osc3.start(now + 0.18);
+    osc3.stop(now + 0.86);
   } catch (err) {
-    // AudioContext blocked if no user interaction yet
+    console.warn('[NotificationChime] Audio context playback warning:', err);
   }
 }
 
@@ -76,27 +109,47 @@ export async function requestNotificationPermission(): Promise<NotificationPermi
 }
 
 /**
+ * Ensures the notification service worker is registered and ready.
+ */
+export async function registerNotificationServiceWorker(): Promise<ServiceWorkerRegistration | null> {
+  if (typeof window === 'undefined' || !('serviceWorker' in navigator)) {
+    return null;
+  }
+  try {
+    let reg = await navigator.serviceWorker.getRegistration();
+    if (!reg) {
+      reg = await navigator.serviceWorker.register('/firebase-messaging-sw.js');
+    }
+    return reg;
+  } catch (err) {
+    try {
+      return await navigator.serviceWorker.register('/sw.js');
+    } catch (fallbackErr) {
+      console.warn('[Notification] ServiceWorker registration notice:', fallbackErr);
+      return null;
+    }
+  }
+}
+
+/**
  * Fires a native OS notification banner on Windows, Mac, or Android.
- * Never hangs on service worker promises.
+ * Prioritizes ServiceWorker showNotification with requireInteraction: true,
+ * followed by standard window.Notification fallback.
  */
 export async function triggerDeviceNotification(
   options: TriggerDeviceNotificationOptions
-): Promise<{ success: boolean; reason?: string }> {
-  // 1. Play audio chime alert
-  playNotificationChime();
+): Promise<{ success: boolean; method?: string; reason?: string }> {
+  // 1. Play audio chime alert immediately
+  playNotificationChime().catch(() => {});
 
-  if (typeof window === 'undefined' || !('Notification' in window)) {
+  if (typeof window === 'undefined') {
     return { success: false, reason: 'unsupported' };
   }
 
   // 2. Check and request permission if default
-  let perm = Notification.permission;
+  let perm = getNotificationPermissionStatus();
   if (perm === 'default') {
-    try {
-      perm = await Notification.requestPermission();
-    } catch {
-      perm = Notification.permission;
-    }
+    perm = await requestNotificationPermission();
   }
 
   if (perm === 'denied') {
@@ -108,14 +161,51 @@ export async function triggerDeviceNotification(
   }
 
   const { title, body, actionUrl, tag } = options;
+  const tagId = tag || `samyak-alert-${Date.now()}`;
 
-  // 3. Try standard window Notification first (instant on Windows, macOS, Linux, Firefox, Edge)
+  // 3. PRIORITY 1: ServiceWorker Registration showNotification
+  // Works reliably across Windows Action Center, Android System Tray, macOS, and Linux
+  if ('serviceWorker' in navigator) {
+    try {
+      const reg = await registerNotificationServiceWorker();
+      if (reg && reg.showNotification) {
+        await reg.showNotification(title, {
+          body,
+          icon: '/favicon.ico',
+          badge: '/favicon.ico',
+          tag: tagId,
+          requireInteraction: true, // Prevents Windows/Mac from auto-dismissing after 3 seconds
+          silent: false,
+          data: { url: actionUrl || '/' },
+        });
+
+        // Also post message to active worker as reinforcement
+        if (reg.active) {
+          reg.active.postMessage({
+            type: 'SHOW_NOTIFICATION',
+            title,
+            body,
+            actionUrl: actionUrl || '/',
+            tag: tagId,
+          });
+        }
+
+        return { success: true, method: 'service_worker' };
+      }
+    } catch (swErr) {
+      console.warn('[Notification] ServiceWorker showNotification error, falling back:', swErr);
+    }
+  }
+
+  // 4. PRIORITY 2: Window Notification constructor
   try {
     const notif = new Notification(title, {
       body,
       icon: '/favicon.ico',
       badge: '/favicon.ico',
-      tag: tag || 'samyak-alert',
+      tag: tagId,
+      requireInteraction: true,
+      silent: false,
     });
 
     notif.onclick = () => {
@@ -126,26 +216,10 @@ export async function triggerDeviceNotification(
       notif.close();
     };
 
-    return { success: true };
+    return { success: true, method: 'window_notification' };
   } catch (desktopErr) {
-    // 4. Android Chrome throws 'Illegal constructor' and requires ServiceWorker showNotification
-    if ('serviceWorker' in navigator) {
-      try {
-        const reg = (await navigator.serviceWorker.getRegistration()) || (await navigator.serviceWorker.ready);
-        if (reg && reg.showNotification) {
-          await reg.showNotification(title, {
-            body,
-            icon: '/favicon.ico',
-            badge: '/favicon.ico',
-            tag: tag || 'samyak-alert',
-            data: { url: actionUrl || '/' },
-          });
-          return { success: true };
-        }
-      } catch (swErr) {
-        console.warn('[Notification] ServiceWorker fallback failed:', swErr);
-      }
-    }
+    console.warn('[Notification] Window notification constructor failed:', desktopErr);
     return { success: false, reason: String(desktopErr) };
   }
 }
+
