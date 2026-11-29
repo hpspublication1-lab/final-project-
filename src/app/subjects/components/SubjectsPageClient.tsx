@@ -225,6 +225,11 @@ export default function SubjectsPageClient() {
     if (t.includes('circulat') || t.includes('heart') || t.includes('cardio')) return { slug: 'human-heart', label: 'Human Heart 3D' };
     if (t.includes('excret') || t.includes('nephron') || t.includes('kidney')) return { slug: 'nephron', label: 'Nephron 3D' };
     if (t.includes('respirat') || t.includes('lung') || t.includes('gas exchange')) return { slug: 'gas-exchange', label: 'Gas Exchange 3D' };
+    if (t.includes('synapse') || t.includes('neurotrans')) return { slug: 'synapse', label: 'Synapse 3D' };
+    if (t.includes('reflex')) return { slug: 'reflex-arc', label: 'Reflex Arc 3D' };
+    if (t.includes('neuron') || t.includes('nerve action') || t.includes('conduction')) return { slug: 'neuron', label: 'Neuron 3D' };
+    if (t.includes('brain') || t.includes('nervous system')) return { slug: 'human-brain', label: 'Human Brain 3D' };
+    if (t.includes('eye') || t.includes('sense organ') || t.includes('vision') || t.includes('receptor')) return { slug: 'sense-organs', label: 'Sense Organs 3D' };
     return null;
   };
 
@@ -327,35 +332,45 @@ export default function SubjectsPageClient() {
                         <Sparkles size={18} />
                       </div>
                       <div>
-                        <h3 className="text-sm font-bold text-foreground">CEE 3D Visual Intelligence Studio</h3>
-                        <p className="text-xs text-muted-foreground">Interactive physiological simulations & anatomical models</p>
+                        <div className="flex items-center gap-2">
+                          <h3 className="text-sm font-bold text-foreground">CEE 3D Visual Intelligence Studio</h3>
+                          <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-500 border border-emerald-500/40">
+                            Verified CEE
+                          </span>
+                        </div>
+                        <p className="text-xs text-muted-foreground">Interactive physiological simulations & anatomical 3D models</p>
                       </div>
                     </div>
-                    <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-500 border border-emerald-500/40">
-                      Verified CEE Standard
-                    </span>
+                    <Link
+                      href="/learn/visual"
+                      className="text-xs font-bold text-emerald-500 hover:text-emerald-400 flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 transition border border-emerald-500/30"
+                    >
+                      <span>Explore All 8 Modules</span>
+                      <ChevronRight size={14} />
+                    </Link>
                   </div>
 
-                  <div className="grid sm:grid-cols-3 gap-3 pt-1">
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-1">
                     {[
-                      { title: 'Human Heart Anatomy', slug: 'human-heart', topic: 'Cardiac Cycle & Valves' },
-                      { title: 'Nephron Ultrastructure', slug: 'nephron', topic: 'Countercurrent Multiplier' },
-                      { title: 'Alveolar Gas Exchange', slug: 'gas-exchange', topic: 'Diffusion Barrier' },
+                      { title: 'Human Heart 3D', slug: 'human-heart', topic: 'Cardiac Cycle & Valves' },
+                      { title: 'Nephron Filtration', slug: 'nephron', topic: 'Countercurrent System' },
+                      { title: 'Gas Exchange', slug: 'gas-exchange', topic: 'Diffusion Barrier' },
+                      { title: 'Synaptic Signal', slug: 'synapse', topic: 'Vesicle Exocytosis' },
                     ].map((vis) => (
                       <Link
                         key={vis.slug}
                         href={`/learn/visual/${vis.slug}`}
-                        className="group/vis p-3 rounded-xl bg-background border border-border hover:border-emerald-500/50 hover:bg-emerald-500/5 transition flex flex-col justify-between"
+                        className="group/vis p-2.5 rounded-xl bg-background border border-border hover:border-emerald-500/50 hover:bg-emerald-500/5 transition flex flex-col justify-between"
                       >
                         <div>
                           <p className="text-xs font-bold text-foreground group-hover/vis:text-emerald-500 transition line-clamp-1">
                             {vis.title}
                           </p>
-                          <p className="text-[11px] text-muted-foreground mt-0.5 line-clamp-1">{vis.topic}</p>
+                          <p className="text-[10px] text-muted-foreground mt-0.5 line-clamp-1">{vis.topic}</p>
                         </div>
-                        <div className="flex items-center justify-between mt-2.5 pt-2 border-t border-border/40 text-[11px] font-semibold text-emerald-500">
+                        <div className="flex items-center justify-between mt-2 pt-1.5 border-t border-border/40 text-[10px] font-semibold text-emerald-500">
                           <span>Launch 3D</span>
-                          <ExternalLink size={12} className="group-hover/vis:translate-x-0.5 transition" />
+                          <ExternalLink size={11} className="group-hover/vis:translate-x-0.5 transition" />
                         </div>
                       </Link>
                     ))}

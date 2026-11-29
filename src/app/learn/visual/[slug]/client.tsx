@@ -37,15 +37,21 @@ export default function VisualLessonClient({ lesson }: VisualLessonClientProps) 
         <div className="max-w-7xl mx-auto flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <Link
-              href="/subjects"
+              href="/learn/visual"
               className="p-2 rounded-lg bg-slate-800 text-slate-300 hover:text-white hover:bg-slate-700 transition"
-              title="Return to CEE Syllabus"
+              title="Return to 3D Visual Studio"
             >
               <ArrowLeft className="w-4 h-4" />
             </Link>
             <div>
               <div className="flex items-center gap-1.5 text-xs text-slate-400">
-                <span>{lesson.subject}</span>
+                <Link href="/subjects" className="hover:text-slate-200 transition">
+                  {lesson.subject}
+                </Link>
+                <span>/</span>
+                <Link href="/learn/visual" className="text-emerald-400 hover:underline">
+                  3D Studio
+                </Link>
                 <span>/</span>
                 <span>{lesson.chapter}</span>
               </div>

@@ -7,7 +7,7 @@ export const dynamic = 'force-dynamic';
 // In-memory token storage (token -> metadata)
 const registeredTokens = new Map<string, { userId?: string; userAgent?: string; updatedAt: number }>();
 
-export function getRegisteredFCMTokens(): string[] {
+function getRegisteredFCMTokens(): string[] {
   return Array.from(registeredTokens.keys());
 }
 

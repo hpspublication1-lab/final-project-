@@ -4,7 +4,7 @@ import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import {
   Sparkles, Plus, Search, ExternalLink, RefreshCw, GitBranch,
-  CheckCircle2, Clock, AlertTriangle, ShieldCheck, ArrowRight, BookOpen
+  CheckCircle2, Clock, AlertTriangle, ShieldCheck, ArrowRight, BookOpen, FileText
 } from 'lucide-react';
 import { toast } from 'sonner';
 
@@ -318,6 +318,15 @@ export default function VisualLessonsManagerClient() {
                       </td>
                       <td className="py-3.5 px-4 text-right">
                         <div className="flex items-center justify-end gap-2">
+                          <Link
+                            href={`/admin/cee-visual/lessons/${lesson.id}`}
+                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 text-[11px] font-semibold transition"
+                            title="Edit metadata, simulation stages, hotspots and MCQs"
+                          >
+                            <FileText className="w-3 h-3" />
+                            Edit
+                          </Link>
+
                           <Link
                             href={`/learn/visual/${lesson.slug}`}
                             target="_blank"

@@ -196,6 +196,7 @@ function getDesktopNav(canonicalId: CanonicalCourseId): NavItem[] {
     { label: 'Dashboard',     href: '/student-dashboard', icon: Home,          key: 'd-home' },
     // Learn
     { label: 'All Subjects',  href: '/subjects',          icon: BookOpen,      key: 'd-subjects', section: 'LEARN' },
+    { label: '3D Visual Studio', href: '/learn/visual',   icon: Sparkles,      key: 'd-visual-studio', badge: '3D SIM', section: 'LEARN' },
     { label: 'Academic Vault',href: '/free-resources',    icon: FileText,      key: 'd-vault', section: 'LEARN' },
     { label: 'Live Classes',  href: '/live-classes',      icon: Radio,         key: 'd-live', badge: 'LIVE', section: 'LEARN' },
     // Practice

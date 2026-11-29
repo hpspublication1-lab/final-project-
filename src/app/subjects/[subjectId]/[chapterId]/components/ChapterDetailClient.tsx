@@ -11,6 +11,20 @@ import {
   Target, BarChart2, Video, Loader2, Lock, Sparkles, ExternalLink
 } from 'lucide-react';
 import InteractiveNoteReader, { type NoteDetailPayload } from '@/components/notes/InteractiveNoteReader';
+import { CANONICAL_LESSONS_MAP, type VisualLessonPublishedPayload } from '@/lib/cee/visual/canonicalLessons';
+
+function getVisualLessonForChapterTitle(title: string): VisualLessonPublishedPayload | null {
+  const t = title.toLowerCase();
+  if (t.includes('circulat') || t.includes('heart') || t.includes('cardio')) return CANONICAL_LESSONS_MAP['human-heart'] ?? null;
+  if (t.includes('excret') || t.includes('nephron') || t.includes('kidney')) return CANONICAL_LESSONS_MAP['nephron'] ?? null;
+  if (t.includes('respirat') || t.includes('lung') || t.includes('gas exchange')) return CANONICAL_LESSONS_MAP['gas-exchange'] ?? null;
+  if (t.includes('synapse') || t.includes('neurotrans')) return CANONICAL_LESSONS_MAP['synapse'] ?? null;
+  if (t.includes('reflex')) return CANONICAL_LESSONS_MAP['reflex-arc'] ?? null;
+  if (t.includes('neuron') || t.includes('nerve action') || t.includes('conduction')) return CANONICAL_LESSONS_MAP['neuron'] ?? null;
+  if (t.includes('brain') || t.includes('nervous system')) return CANONICAL_LESSONS_MAP['human-brain'] ?? null;
+  if (t.includes('eye') || t.includes('sense organ') || t.includes('vision') || t.includes('receptor')) return CANONICAL_LESSONS_MAP['sense-organs'] ?? null;
+  return null;
+}
 
 interface ChapterDetailClientProps {
   subjectId: string;
@@ -142,6 +156,7 @@ export default function ChapterDetailClient({ subjectId, chapterId }: ChapterDet
   const progress = mastery ? Math.round(Number(mastery.accuracy) || 0) : 0;
   const videoDurationSec = videos.reduce((sum, v) => sum + (v.duration_sec ?? 0), 0);
   const practiceHref = `/practice?subject=${encodeURIComponent(subjectRow.display_name)}&chapter=${chapterRow.id}`;
+  const visualLesson = getVisualLessonForChapterTitle(chapterRow.title);
 
   const tabs = [
     { key: 'overview' as const, label: 'Overview', icon: BookOpen },
@@ -236,6 +251,43 @@ export default function ChapterDetailClient({ subjectId, chapterId }: ChapterDet
           </div>
         ) : (
           <>
+            {/* 3D Visual Simulation Module Card */}
+            {visualLesson && (
+              <div className="mb-6 rounded-2xl border border-emerald-500/30 bg-gradient-to-r from-emerald-500/10 via-card to-indigo-500/10 p-5 shadow-sm">
+                <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                  <div className="flex items-start gap-3.5">
+                    <div className="p-3 rounded-2xl bg-emerald-500/20 text-emerald-500 shrink-0 mt-0.5">
+                      <Sparkles size={22} />
+                    </div>
+                    <div>
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-500 border border-emerald-500/40">
+                          CEE 3D Simulation
+                        </span>
+                        <span className="text-xs text-muted-foreground font-mono">
+                          {visualLesson.manifest.simulation?.steps.length ?? 0} Stages · {visualLesson.manifest.hotspots?.length ?? 0} Hotspots · {visualLesson.practiceQuestions.length} MCQs
+                        </span>
+                      </div>
+                      <h3 className="text-base font-bold text-foreground mt-1">
+                        {visualLesson.title}
+                      </h3>
+                      <p className="text-xs text-muted-foreground mt-0.5 max-w-2xl line-clamp-2">
+                        {visualLesson.manifest.accessibility.description}
+                      </p>
+                    </div>
+                  </div>
+
+                  <Link
+                    href={`/learn/visual/${visualLesson.slug}`}
+                    className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-xs flex items-center justify-center gap-2 transition shadow-md shrink-0"
+                  >
+                    <span>Launch 3D Explorer</span>
+                    <ExternalLink size={14} />
+                  </Link>
+                </div>
+              </div>
+            )}
+
             {/* Tabs */}
             <div className="flex gap-1 bg-muted/50 rounded-xl p-1 mb-6 overflow-x-auto scrollbar-hide">
               {tabs.map((tab) => (
