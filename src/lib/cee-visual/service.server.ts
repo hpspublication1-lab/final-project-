@@ -15,7 +15,7 @@ import { isSuperAdmin } from '@/lib/config/superAdmin';
 import { EnrollmentService } from '@/lib/services/enrollmentService';
 import { checkRateLimitAsync } from '@/lib/security/rateLimiter';
 import { computeCompletion, type CompletionResult } from './completion';
-import { gradeAttempt, toStudentQuestion, type PinnedQuestion, type StudentQuestion } from './grading';
+import { gradeAttempt, toStudentQuestion, type LessonQuestion, type PinnedQuestion, type StudentQuestion } from './grading';
 import { CeeApiError, isMissingRelation, mapDbError, type DbErrorLike } from './http';
 import {
   LessonContent,
@@ -239,7 +239,7 @@ interface PinnedAsset {
   manifest: unknown;
 }
 
-export interface PublishedLesson {
+export interface PublishedLesson<Q extends LessonQuestion = PinnedQuestion> {
   publicationId: string;
   lessonId: string;
   revisionId: string;
@@ -251,12 +251,29 @@ export interface PublishedLesson {
   primary: (PinnedAsset & { manifest: VisualAssetManifest }) | null;
   fallback: PinnedAsset | null;
   assetVersionIds: Set<string>;
-  questions: PinnedQuestion[];
+  questions: Q[];
   /** The lesson's learning objectives, in the order the lesson lists them. */
   objectives: { id: string; text: string }[];
 }
 
-export async function loadPublishedLesson(client: SupabaseClient, lessonId: string): Promise<PublishedLesson> {
+/** With answer keys and rationales: for grading. Used by the student API routes, never by a page render. */
+export function loadPublishedLesson(client: SupabaseClient, lessonId: string): Promise<PublishedLesson> {
+  return loadLesson(client, lessonId, true) as Promise<PublishedLesson>;
+}
+
+/**
+ * Without answer keys or rationales: for rendering the lesson page. In
+ * development builds React writes values awaited during a server render into
+ * the page for its debugging tools, so anything a page render fetches can
+ * reach the browser. The page therefore never fetches answers.
+ */
+export function loadPublishedLessonWithoutAnswers(client: SupabaseClient, lessonId: string): Promise<PublishedLesson<LessonQuestion>> {
+  return loadLesson(client, lessonId, false);
+}
+
+const QUESTION_COLUMNS = 'id, stem, options, objective_id, status';
+
+async function loadLesson(client: SupabaseClient, lessonId: string, withAnswers: boolean): Promise<PublishedLesson<LessonQuestion>> {
   const pub = check(
     await client
       .from('cee_publications')
@@ -278,7 +295,7 @@ export async function loadPublishedLesson(client: SupabaseClient, lessonId: stri
       .order('sort_key'),
     client
       .from('cee_lesson_questions')
-      .select('sort_key, cee_question_revisions!inner(id, stem, options, answer_key, rationale, objective_id, status)')
+      .select(`sort_key, cee_question_revisions!inner(${QUESTION_COLUMNS}${withAnswers ? ', answer_key, rationale' : ''})`)
       .eq('lesson_revision_id', pub.lesson_revision_id)
       .order('sort_key'),
   ]);
@@ -319,19 +336,18 @@ export async function loadPublishedLesson(client: SupabaseClient, lessonId: stri
 
   type QuestionRow = {
     sort_key: number;
-    cee_question_revisions: Embed<{ id: string; stem: string; options: unknown; answer_key: string; rationale: string; objective_id: string | null; status: string }>;
+    cee_question_revisions: Embed<{ id: string; stem: string; options: unknown; answer_key?: string; rationale?: string; objective_id: string | null; status: string }>;
   };
-  const questions: PinnedQuestion[] = (check(questionsRes) as unknown as QuestionRow[])
+  const questions: LessonQuestion[] = (check(questionsRes) as unknown as QuestionRow[])
     .map((row) => ({ sortKey: row.sort_key, q: one(row.cee_question_revisions) }))
     .filter(({ q }) => q.status === 'APPROVED' && Array.isArray(q.options) && q.options.length === 4)
     .map(({ sortKey, q }) => ({
       id: q.id,
       stem: q.stem,
       options: (q.options as unknown[]).map(String),
-      answerKey: q.answer_key.trim() as PinnedQuestion['answerKey'],
-      rationale: q.rationale,
       objectiveId: q.objective_id,
       sortKey,
+      ...(withAnswers ? { answerKey: (q.answer_key ?? '').trim() as PinnedQuestion['answerKey'], rationale: q.rationale ?? '' } : {}),
     }));
 
   // Wording is fixed once a lesson using an objective leaves draft (updateObjective refuses).
@@ -358,7 +374,7 @@ export async function loadPublishedLesson(client: SupabaseClient, lessonId: stri
 }
 
 /** Manifest plus fresh short-lived signed URLs. Key fields and unsigned bucket access never reach the browser. */
-export async function resolveVisual(client: SupabaseClient, lesson: PublishedLesson): Promise<ResolvedVisual | null> {
+export async function resolveVisual(client: SupabaseClient, lesson: PublishedLesson<LessonQuestion>): Promise<ResolvedVisual | null> {
   if (!lesson.primary) return null;
   const keys = [lesson.primary.publishedKey, ...(lesson.fallback ? [lesson.fallback.publishedKey] : [])];
   const { data, error } = await client.storage.from(PUBLISHED_BUCKET).createSignedUrls(keys, SIGNED_URL_SECONDS);
@@ -390,7 +406,7 @@ export interface StudentLessonView {
   objectives: { id: string; text: string }[];
 }
 
-export function toStudentView(l: PublishedLesson): StudentLessonView {
+export function toStudentView(l: PublishedLesson<LessonQuestion>): StudentLessonView {
   return {
     id: l.lessonId,
     slug: l.slug,
@@ -416,7 +432,7 @@ interface StoredAnswer {
   correct: boolean;
 }
 
-export async function recomputeProgress(client: SupabaseClient, studentId: string, lesson: PublishedLesson, persist = true): Promise<ProgressView> {
+export async function recomputeProgress(client: SupabaseClient, studentId: string, lesson: PublishedLesson<LessonQuestion>, persist = true): Promise<ProgressView> {
   const [eventsRes, attemptRes, existingRes] = await Promise.all([
     client.from('cee_player_events').select('type, payload').eq('student_id', studentId).eq('publication_id', lesson.publicationId).limit(5000),
     client

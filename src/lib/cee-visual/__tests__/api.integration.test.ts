@@ -176,6 +176,29 @@ describe.skipIf(!enabled)('CEE visual student API (real PostgREST)', () => {
     state.cee = true;
   });
 
+  it('the lesson page loader never fetches answers, so no render can carry them to the browser', async () => {
+    const { db, loadPublishedLesson, loadPublishedLessonWithoutAnswers } = await import('../service.server');
+    const bodies: string[] = [];
+    const real = globalThis.fetch;
+    globalThis.fetch = (async (...args: Parameters<typeof fetch>) => {
+      const res = await real(...args);
+      bodies.push(await res.clone().text());
+      return res;
+    }) as typeof fetch;
+    try {
+      const l = await loadPublishedLessonWithoutAnswers(db(), ID.lesson);
+      expect(l.questions.map((q) => q.id)).toEqual([ID.q1, ID.q2]);
+      expect(JSON.stringify(l)).not.toMatch(/answerKey|rationale/);
+    } finally {
+      globalThis.fetch = real;
+    }
+    expect(bodies.length).toBeGreaterThan(0);
+    expect(bodies.join('\n')).not.toMatch(/answer_key|rationale|The sphere sits/);
+    // The grading loader still has them.
+    const graded = await loadPublishedLesson(db(), ID.lesson);
+    expect(graded.questions.map((q) => q.answerKey)).toEqual(['B', 'C']);
+  });
+
   it('serves the published lesson with signed URLs and no answer keys', async () => {
     const r = await call(routes.lesson.GET(get(), params({ id: ID.lesson })));
     expect(r.status).toBe(200);

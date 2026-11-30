@@ -6,7 +6,7 @@ import {
   db,
   hasProgramAccess,
   isFeatureEnabled,
-  loadPublishedLesson,
+  loadPublishedLessonWithoutAnswers,
   recomputeProgress,
   requireUuid,
   resolveVisual,
@@ -34,7 +34,7 @@ export default async function VisualLessonPage({ params }: { params: Promise<{ l
 
   let lesson;
   try {
-    lesson = await loadPublishedLesson(client, requireUuid(raw));
+    lesson = await loadPublishedLessonWithoutAnswers(client, requireUuid(raw));
   } catch (e) {
     if (e instanceof CeeApiError && e.code === 'NOT_FOUND') notFound();
     throw e;

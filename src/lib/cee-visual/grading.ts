@@ -21,6 +21,9 @@ export interface PinnedQuestion {
   sortKey: number;
 }
 
+/** A question without its answer: everything a page render needs. */
+export type LessonQuestion = Omit<PinnedQuestion, 'answerKey' | 'rationale'>;
+
 export interface StudentQuestion {
   id: string;
   stem: string;
@@ -29,7 +32,7 @@ export interface StudentQuestion {
 
 const KEYS: readonly Choice[] = ['A', 'B', 'C', 'D'];
 
-export function toStudentQuestion(q: PinnedQuestion): StudentQuestion {
+export function toStudentQuestion(q: LessonQuestion): StudentQuestion {
   return {
     id: q.id,
     stem: q.stem,
