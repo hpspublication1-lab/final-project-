@@ -48,11 +48,7 @@ export type PermissionCode =
   | 'settings:manage'
   | 'announcements:manage'
   | 'admin:access'
-  | 'audit:view'
-  | 'visual:read'
-  | 'visual:author'
-  | 'visual:review'
-  | 'visual:publish';
+  | 'audit:view';
 
 export interface User {
   id: string;
@@ -90,7 +86,7 @@ export interface Permission {
   id: string;
   code: PermissionCode;
   display_name: string;
-  category: 'content' | 'live' | 'assessment' | 'doubts' | 'ai' | 'commerce' | 'administration' | 'visual';
+  category: 'content' | 'live' | 'assessment' | 'doubts' | 'ai' | 'commerce' | 'administration';
 }
 
 export interface RolePermission {
