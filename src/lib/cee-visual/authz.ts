@@ -44,6 +44,8 @@ export const ACTION_ROLES = {
   'review:ACCESSIBILITY': ['ACCESSIBILITY_REVIEWER'],
   'review:RIGHTS': ['RIGHTS_REVIEWER'],
   'publish': ['PUBLISHER'],
+  /** Taking a live lesson offline: a safety action, so no separation-of-duties check. */
+  'publication:archive': ['PUBLISHER', 'ACADEMIC_DIRECTOR'],
   'cms:view': [...ROLE_KEYS],
 } as const satisfies Record<string, readonly RoleKey[]>;
 export type CeeAction = keyof typeof ACTION_ROLES;

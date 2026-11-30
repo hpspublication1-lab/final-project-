@@ -43,7 +43,7 @@ interface Detail {
   reviews: { requestId: string; gate: string; status: string; decision: { decision: string; comments: string | null; decidedAt: string } | null }[];
   publications: { id: string; revisionId: string; publishedAt: string; active: boolean }[];
   attached: AttachedVisual[];
-  permissions: { edit: boolean; publish: boolean };
+  permissions: { edit: boolean; publish: boolean; archive: boolean };
 }
 
 interface Objective {
@@ -93,8 +93,18 @@ export default function LessonEditorClient({ lessonId }: { lessonId: string }) {
   const [message, setMessage] = useState<{ tone: 'ok' | 'error'; text: string } | null>(null);
   const publishKey = useRef<string | null>(null);
 
+  // Which saved version of the revision the editor's text came from. Every action
+  // reloads the lesson; a reload of what is already here must never replace text
+  // the editor hasn't saved yet.
+  const synced = useRef<{ id: string; updatedAt: string } | null>(null);
+  const dirtyRef = useRef(false);
+  dirtyRef.current = dirty;
   useEffect(() => {
     if (!latest) return;
+    const sameRevision = synced.current?.id === latest.id;
+    if (sameRevision && synced.current?.updatedAt === latest.updatedAt) return; // nothing new on the server
+    if (sameRevision && dirtyRef.current) return; // saved elsewhere: keep local edits; saving will report the conflict
+    synced.current = { id: latest.id, updatedAt: latest.updatedAt };
     setContent(normalise(latest.content));
     setSavedObjectives(normalise(latest.content).objectiveIds);
     setBaseUpdatedAt(latest.updatedAt);
@@ -141,6 +151,7 @@ export default function LessonEditorClient({ lessonId }: { lessonId: string }) {
       try {
         const r = await ceeAdmin<{ updatedAt: string }>(`/lesson-revisions/${latest.id}`, { method: 'PATCH', json: { content, baseUpdatedAt } });
         setBaseUpdatedAt(r.updatedAt);
+        synced.current = { id: latest.id, updatedAt: r.updatedAt };
         setSavedObjectives(content.objectiveIds);
         setDirty(false);
         return `Saved at ${new Date(r.updatedAt).toLocaleTimeString()}.`;
@@ -197,6 +208,15 @@ export default function LessonEditorClient({ lessonId }: { lessonId: string }) {
       publishKey.current = null;
       await detail.reload();
       return 'Published. Students can open this revision now.';
+    });
+
+  const [offline, setOffline] = useState<{ open: boolean; reason: string }>({ open: false, reason: '' });
+  const takeOffline = (publicationId: string) =>
+    run('archive', async () => {
+      await ceeAdmin(`/publications/${publicationId}/archive`, { method: 'POST', json: { reason: offline.reason.trim() } });
+      setOffline({ open: false, reason: '' });
+      await detail.reload();
+      return 'Taken offline. Students can no longer open this lesson; their progress is kept. To bring it back, start a new revision and send it through review.';
     });
 
   const approvedGates = useMemo(() => (d?.reviews ?? []).filter((r) => r.decision?.decision === 'APPROVE').length, [d?.reviews]);
@@ -365,7 +385,7 @@ export default function LessonEditorClient({ lessonId }: { lessonId: string }) {
                       />
                       <span>
                         <span className="font-medium">{o.code}</span> {o.text}
-                        {linkedObjectives.has(o.id) && content.objectiveIds.includes(o.id) && (
+                        {editable && linkedObjectives.has(o.id) && content.objectiveIds.includes(o.id) && (
                           <span className="text-muted-foreground"> (a question checks this; remove the question to untick it)</span>
                         )}
                       </span>
@@ -486,14 +506,60 @@ export default function LessonEditorClient({ lessonId }: { lessonId: string }) {
             {latest && ['CHANGES_REQUESTED', 'PUBLISHED', 'SUPERSEDED', 'ARCHIVED'].includes(latest.status) && d.permissions.edit && (
               <>
                 <p className="text-sm text-muted-foreground">
-                  {latest.status === 'CHANGES_REQUESTED' ? 'Reviewers asked for changes. Start a new revision to make them.' : 'Start a new revision to change this lesson.'}
+                  {latest.status === 'CHANGES_REQUESTED'
+                    ? 'Reviewers asked for changes. Start a new revision to make them.'
+                    : latest.status === 'ARCHIVED'
+                      ? 'This lesson was taken offline. Start a new revision to bring it back through review.'
+                      : 'Start a new revision to change this lesson.'}
                 </p>
                 <button type="button" className={buttonPrimary} onClick={newRevision} disabled={busy !== null}>
                   {busy === 'revision' ? 'Starting…' : 'Start new revision'}
                 </button>
               </>
             )}
+            {latest && ['PUBLISHED', 'SUPERSEDED', 'ARCHIVED'].includes(latest.status) && !d.permissions.edit && (
+              <p className="text-sm text-muted-foreground">
+                {latest.status === 'PUBLISHED'
+                  ? 'This revision is live.'
+                  : latest.status === 'ARCHIVED'
+                    ? 'This lesson was taken offline. An editor can start a new revision to bring it back through review.'
+                    : 'A newer revision replaced this one.'}
+              </p>
+            )}
           </section>
+
+          {active && d.permissions.archive && (
+            <section className="rounded-xl border border-border bg-card p-5 space-y-3" aria-labelledby="live-h">
+              <h2 id="live-h" className="font-semibold">
+                Live lesson
+              </h2>
+              <p className="text-sm text-muted-foreground">
+                Students can open revision {d.revisions.find((r) => r.id === active.revisionId)?.number ?? '?'}, live since{' '}
+                {new Date(active.publishedAt).toLocaleDateString()}.
+              </p>
+              {!offline.open ? (
+                <button type="button" className={buttonSecondary} onClick={() => setOffline({ open: true, reason: '' })} disabled={busy !== null}>
+                  Take offline
+                </button>
+              ) : (
+                <div className="space-y-2">
+                  <label className="block space-y-1">
+                    <span className="text-sm font-medium">Why is it coming offline? (recorded in the audit log)</span>
+                    <textarea className={inputClass} rows={3} maxLength={500} value={offline.reason} onChange={(e) => setOffline({ open: true, reason: e.target.value })} />
+                  </label>
+                  <p className="text-xs text-muted-foreground">Students stop seeing it at once and keep their progress. Bringing it back means a new revision through review.</p>
+                  <div className="flex flex-wrap gap-2">
+                    <button type="button" className={buttonPrimary} onClick={() => takeOffline(active.id)} disabled={busy !== null || offline.reason.trim().length < 10}>
+                      {busy === 'archive' ? 'Taking offline…' : 'Take this lesson offline'}
+                    </button>
+                    <button type="button" className={buttonSecondary} onClick={() => setOffline({ open: false, reason: '' })}>
+                      Cancel
+                    </button>
+                  </div>
+                </div>
+              )}
+            </section>
+          )}
 
           {d.reviews.length > 0 && (
             <section className="rounded-xl border border-border bg-card p-5" aria-labelledby="rev-h">

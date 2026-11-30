@@ -628,6 +628,38 @@ BEGIN
   RETURN pub;
 END $$;
 
+-- Take a live lesson offline: PUBLISHED → ARCHIVED, for a publisher or academic
+-- director of the lesson's course. A reason is required and audited. Students
+-- keep their progress records; the lesson just stops being served. Bringing it
+-- back means a new revision through review: an archived revision never returns.
+CREATE FUNCTION public.cee_archive_publication(p_publication uuid, p_actor uuid, p_reason text, p_request_id text)
+RETURNS void LANGUAGE plpgsql AS $$
+DECLARE pub record;
+BEGIN
+  SELECT p.*, l.program_code INTO pub
+    FROM public.cee_publications p JOIN public.cee_lessons l ON l.id = p.lesson_id
+   WHERE p.id = p_publication FOR UPDATE OF p;
+  IF NOT FOUND THEN RAISE EXCEPTION 'NOT_FOUND' USING ERRCODE = 'no_data_found'; END IF;
+  IF NOT EXISTS (SELECT 1 FROM public.cee_role_assignments ra
+                 WHERE ra.user_id = p_actor AND ra.role_key IN ('PUBLISHER','ACADEMIC_DIRECTOR')
+                   AND ra.program_code = pub.program_code AND ra.revoked_at IS NULL) THEN
+    RAISE EXCEPTION 'FORBIDDEN: no PUBLISHER or ACADEMIC_DIRECTOR role for this program' USING ERRCODE = 'insufficient_privilege';
+  END IF;
+  IF length(btrim(coalesce(p_reason, ''))) < 10 THEN
+    RAISE EXCEPTION 'REASON_REQUIRED: say why the lesson is coming offline' USING ERRCODE = 'check_violation';
+  END IF;
+  IF pub.archived_at IS NOT NULL THEN RETURN; END IF;                -- already offline: safe retry
+  IF pub.superseded_at IS NOT NULL THEN
+    RAISE EXCEPTION 'STATE_CONFLICT: a newer revision replaced this publication' USING ERRCODE = 'check_violation';
+  END IF;
+  UPDATE public.cee_publications SET archived_at = now() WHERE id = p_publication;
+  UPDATE public.cee_lesson_revisions SET status = 'ARCHIVED' WHERE id = pub.lesson_revision_id;
+  INSERT INTO public.cee_audit_logs (actor_id, action, entity_type, entity_id, after_json, request_id)
+  VALUES (p_actor, 'ARCHIVE', 'PUBLICATION', p_publication,
+          jsonb_build_object('lesson_id', pub.lesson_id, 'revision_id', pub.lesson_revision_id, 'reason', btrim(p_reason)),
+          p_request_id);
+END $$;
+
 -- ═══ Submission and review decisions (transactional) ═══════════════════════
 -- The API checks scoped roles first; these make each step all-or-nothing.
 
@@ -892,7 +924,8 @@ BEGIN
                               public.cee_import_curriculum(uuid, uuid, jsonb, boolean, text),
                               public.cee_verify_syllabus(uuid, uuid, text, text, text),
                               public.cee_submit_asset_version(uuid, uuid, text),
-                              public.cee_decide_asset_review(uuid, uuid, text, text, text)
+                              public.cee_decide_asset_review(uuid, uuid, text, text, text),
+                              public.cee_archive_publication(uuid, uuid, text, text)
       TO service_role;
   END IF;
 END $fn$;

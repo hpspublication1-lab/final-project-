@@ -10,6 +10,7 @@ DO $guard$ BEGIN
   END IF;
 END $guard$;
 DROP FUNCTION IF EXISTS public.cee_publish_revision(uuid, uuid, text);
+DROP FUNCTION IF EXISTS public.cee_archive_publication(uuid, uuid, text, text);
 DROP FUNCTION IF EXISTS public.cee_submit_revision(uuid, uuid);
 DROP FUNCTION IF EXISTS public.cee_decide_review(uuid, uuid, text, text);
 DROP FUNCTION IF EXISTS public.cee_latest_decision(text, uuid, text);

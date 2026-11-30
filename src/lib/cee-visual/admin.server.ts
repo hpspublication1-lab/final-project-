@@ -810,6 +810,7 @@ export async function lessonDetail(ctx: StaffContext, lessonId: string) {
     publications: pubs.map((p) => ({ id: p.id, revisionId: p.lesson_revision_id, publishedAt: p.published_at, active: !p.superseded_at && !p.archived_at })),
     permissions: {
       edit: can('lesson:edit'),
+      archive: can('publication:archive'),
       publish: latest ? can('publish', [latest.created_by]) : false,
     },
   };
@@ -1170,6 +1171,28 @@ export async function decideReview(ctx: StaffContext, requestId: string, input: 
 }
 
 // ── Publication ───────────────────────────────────────────────────────────
+
+export const ArchiveInput = z.strictObject({ reason: z.string().trim().min(10).max(500) });
+
+/** Take a live lesson offline. The database re-checks the role and records the reason. */
+export async function archivePublication(ctx: StaffContext, publicationId: string, input: z.infer<typeof ArchiveInput>) {
+  const pub = check(await ctx.client.from('cee_publications').select('id, lesson_revision_id').eq('id', publicationId).maybeSingle()) as {
+    id: string;
+    lesson_revision_id: string;
+  } | null;
+  if (!pub) throw new CeeApiError('NOT_FOUND');
+  const { lesson, subjectId } = await revisionWithScope(ctx.client, pub.lesson_revision_id);
+  authorize(ctx, 'publication:archive', lesson.program_code, subjectId);
+  check(
+    await ctx.client.rpc('cee_archive_publication', {
+      p_publication: publicationId,
+      p_actor: ctx.user.id,
+      p_reason: input.reason,
+      p_request_id: ctx.requestId,
+    })
+  );
+  return { archived: true };
+}
 
 export async function publish(ctx: StaffContext, revisionId: string, idempotencyKey: string) {
   const { rev, lesson, subjectId } = await revisionWithScope(ctx.client, revisionId);

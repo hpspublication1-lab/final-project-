@@ -420,6 +420,30 @@ SELECT pg_temp.check('storage buckets are private, where Supabase Storage exists
   to_regclass('storage.buckets') IS NULL
   OR (SELECT count(*) FROM storage.buckets WHERE id IN ('cee-quarantine','cee-published') AND NOT public) = 2);
 
+-- ── Taking a live lesson offline ───────────────────────────────────────────
+SELECT pg_temp.expect('a replaced publication cannot be archived',
+  format($q$SELECT cee_archive_publication('%s','%s','Superseded already, test only','req-a0')$q$, (SELECT id FROM pub1), pg_temp.u('publisher')), 'STATE_CONFLICT');
+INSERT INTO ppl VALUES ('no-roles', gen_random_uuid());
+SELECT pg_temp.expect('someone without a publisher or director role cannot take a lesson offline',
+  format($q$SELECT cee_archive_publication('%s','%s','Error found in the lesson text','req-a1')$q$, (SELECT id FROM pub2), pg_temp.u('no-roles')), 'FORBIDDEN');
+SELECT pg_temp.expect('taking a lesson offline needs a reason',
+  format($q$SELECT cee_archive_publication('%s','%s','  oops  ','req-a2')$q$, (SELECT id FROM pub2), pg_temp.u('publisher')), 'REASON_REQUIRED');
+SELECT cee_archive_publication((SELECT id FROM pub2), pg_temp.u('publisher'), 'Valve labels need correcting (test)', 'req-a3');
+SELECT pg_temp.check('archiving takes the lesson offline and archives its revision',
+  (SELECT archived_at IS NOT NULL FROM cee_publications WHERE id = (SELECT id FROM pub2))
+  AND (SELECT status FROM cee_lesson_revisions WHERE id = 'e0000000-0000-0000-0000-000000000004') = 'ARCHIVED'
+  AND NOT EXISTS (SELECT 1 FROM cee_publications WHERE lesson_id = 'c0000000-0000-0000-0000-000000000001' AND superseded_at IS NULL AND archived_at IS NULL));
+SELECT pg_temp.check('archiving is audited with its reason and request id',
+  EXISTS (SELECT 1 FROM cee_audit_logs WHERE action = 'ARCHIVE' AND entity_id = (SELECT id FROM pub2)
+          AND after_json->>'reason' = 'Valve labels need correcting (test)' AND request_id = 'req-a3'));
+SELECT cee_archive_publication((SELECT id FROM pub2), pg_temp.u('director'), 'Second click on the same button', 'req-a4');
+SELECT pg_temp.check('archiving again is a harmless retry (one audit row)',
+  (SELECT count(*) FROM cee_audit_logs WHERE action = 'ARCHIVE' AND entity_id = (SELECT id FROM pub2)) = 1);
+SELECT pg_temp.expect('an archived revision cannot be published again',
+  format($q$SELECT cee_publish_revision('e0000000-0000-0000-0000-000000000004','%s','k-r4-again')$q$, pg_temp.u('publisher')), 'STATE_CONFLICT');
+SELECT pg_temp.check('students keep their progress records when a lesson goes offline',
+  EXISTS (SELECT 1 FROM cee_student_progress WHERE publication_id = (SELECT id FROM pub2)));
+
 -- ── Browser roles have no access (CEE-004) ───────────────────────────────
 SELECT pg_temp.check('no cee_* function is executable by anon or authenticated',
   NOT EXISTS (SELECT 1 FROM pg_proc p, (VALUES ('anon'), ('authenticated')) r(role)
@@ -427,13 +451,13 @@ SELECT pg_temp.check('no cee_* function is executable by anon or authenticated',
                 AND EXISTS (SELECT 1 FROM pg_roles WHERE rolname = r.role) AND has_function_privilege(r.role, p.oid, 'EXECUTE')),
   (SELECT string_agg(p.oid::regprocedure::text, ', ') FROM pg_proc p WHERE p.pronamespace = 'public'::regnamespace AND p.proname LIKE 'cee\_%'
      AND EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'authenticated') AND has_function_privilege('authenticated', p.oid, 'EXECUTE')));
-SELECT pg_temp.check('the server role can call the eight transactional functions',
+SELECT pg_temp.check('the server role can call the nine transactional functions',
   NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'service_role')
   OR (SELECT bool_and(has_function_privilege('service_role', f::regprocedure, 'EXECUTE')) FROM unnest(ARRAY[
        'public.cee_publish_revision(uuid,uuid,text)', 'public.cee_submit_revision(uuid,uuid)', 'public.cee_decide_review(uuid,uuid,text,text)',
        'public.cee_latest_decision(text,uuid,text)', 'public.cee_import_curriculum(uuid,uuid,jsonb,boolean,text)',
        'public.cee_verify_syllabus(uuid,uuid,text,text,text)', 'public.cee_submit_asset_version(uuid,uuid,text)',
-       'public.cee_decide_asset_review(uuid,uuid,text,text,text)']) f));
+       'public.cee_decide_asset_review(uuid,uuid,text,text,text)', 'public.cee_archive_publication(uuid,uuid,text,text)']) f));
 
 SELECT pg_temp.check('row security is on for every cee_* table',
   (SELECT bool_and(relrowsecurity) FROM pg_class WHERE relname LIKE 'cee\_%' AND relkind = 'r'));

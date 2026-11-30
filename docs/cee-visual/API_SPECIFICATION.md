@@ -103,6 +103,7 @@ Next.js route handlers under `src/app/api/v1/cee/…`. This adapts `05_API_CONTR
 | `PATCH /admin/lesson-revisions/:id` | `EDITOR`, revision must be `DRAFT` | 409 otherwise. `objectiveIds` must come from the mapped topic or below, once each, and must keep every objective a question in the draft checks (400) |
 | `POST /admin/lesson-revisions/:id/mappings` | `EDITOR` proposes; `ACADEMIC_DIRECTOR` approves | Cross-program needs `cross_program: true` and its own review |
 | `POST /admin/lesson-revisions/:id/submit` | `EDITOR` | `DRAFT → IN_REVIEW`; opens the six gate requests |
+| `POST /admin/publications/:id/archive` | `PUBLISHER` or `ACADEMIC_DIRECTOR` for the course (no separation-of-duties check: it's a safety action) | Body `{reason}` (10–500 characters, audited). Takes the live lesson offline: the revision becomes `ARCHIVED` and students get 404; progress is kept. Retrying is harmless; a replaced publication answers 409. Bringing it back means a new revision through review |
 | `GET /admin/lessons/:id/history` | Any CEE CMS role for the program | Revisions, decisions, publications, audit |
 | `POST /admin/assets` | `ANIMATOR` or `EDITOR` | Kind, title, licence, credit |
 | `POST /admin/assets/:id/upload-init` | Same | Body `{mimeType, sizeBytes, sha256}`. Allowlist: `model/gltf-binary` ≤ 25 MB, `image/svg+xml` ≤ 2 MB, `image/png` and `image/webp` ≤ 5 MB, `video/mp4` → Bunny instead. Returns a signed upload URL for `cee-quarantine` (10 min) and `assetVersionId` |
