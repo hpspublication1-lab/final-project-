@@ -43,7 +43,7 @@ The handoff's rule applies: nothing counts as complete on the strength of mockup
 | `check_superseded.sql` on clean / chosen / superseded / history-only / first-file-only databases | Postgres 16 | Correct verdict in all five |
 | `remove_superseded.sql`: seed rows only / chosen schema present / one non-seed row | Postgres 16 | Removes / refuses / refuses |
 | `validate_migration.sh`: no confirmation / production URL / user rows / schema-only copy / second run | Postgres 16 | Refuses / refuses / refuses / **PASS all 4 steps** / stops (already installed) |
-| `.github/workflows/cee-visual-db.yml` | GitHub Actions: Postgres 16 service, PostgREST 12.0.2, Node 20 | **Passes on `b719bb2`** (push and PR runs): SQL 86/86, rollback guard, superseded detection and removal, snapshot round trip, staging runner, integration 12/12 and 10/10. On `f9fad54` the student API tests had returned 500s; the fix that followed was waiting for the services to be ready instead of sleeping 2 s, so a startup race is the likely cause (not proven). Failures now post the service logs as annotations |
+| `.github/workflows/cee-visual-db.yml` | GitHub Actions: Postgres 16 service, PostgREST 12.0.2, **Node 24** (as production) | **Passes on `3239045` (30 Nov): SQL 102/102, rollback and its guard, superseded detection and removal, snapshot round trip, staging runner, and integration 13 + 10 + 11 + 7 = 41/41.** **Correction:** before `3239045` the integration suites **never passed on GitHub**, although the job showed success, and earlier versions of this document said they passed. Every integration test failed there (see defect 8); the SQL, rollback, snapshot and staging checks did pass, because those steps check their own output. Locally (Node 22) the integration suites passed throughout |
 | Existing "CI Quality Gate" (`typecheck-and-test`) | GitHub Actions | **Fails, and already failed on the production branch head `ba03495`**: `services/multiplayer/tests/loadTestingSimulation.test.ts` asserts wall-clock p95 latency (e.g. 145 ms against a limit of 120). Unrelated to this work; left unchanged for the owner to decide |
 | Syllabus screen in Chrome: bad CSV, preview, import, record document, wrong document, verify, frozen view, CSV download, 390 px, teacher access | Chrome, dev build | **14/14**, no page errors |
 | Full walkthrough again on 25 Nov, every staff member signed in as a **teacher** (as real academic staff are): editor → expert, director, reviewer (six gates) → publisher → enrolled student sees the lesson and its quiz | Chrome, dev build | Pass, no page errors. An unenrolled student sees only the title and an enrol prompt |
@@ -64,7 +64,7 @@ Format: `Requirement | status | code path | commit/PR | tests executed | result 
 | F8 | No cross-program leakage in queries, search or CMS | VERIFIED (local) | `authz.ts`, `service.server.ts`, course isolation (PR #4, live) | `1f5a961`, `a16e0bd` | `authz` tests (IELTS/IOE/Physics denied); admin test (IELTS editor denied); course isolation verified live 23 Nov | Pass | — | 24 Nov | Search isn't part of the CEE visual API yet |
 | F9 | Mobile bridge validated on reference devices, including resume and errors | PARTIAL | `bridge.ts` | `b98f1a9` | 4 protocol tests | Pass | — | 24 Nov | **BLOCKED: mobile app code (G1)**; no device harness |
 | F10 | Server-validated, deduplicated progress events | VERIFIED (local) | `completion.ts`, `recordEvents`, `cee_player_events` PK | `b98f1a9` | `api.integration` (duplicates earn nothing, foreign events rejected, other students isolated) | Pass | — | 24 Nov | Section reads still come from the browser (documented limit) |
-| F11 | Critical E2E, security and accessibility tests pass with recorded evidence | PARTIAL | `__tests__/*.integration.test.ts`; browser scripts kept outside the repo | `1f5a961`…`a64a0a2` | Local; GitHub Actions (`cee-visual-db.yml`: SQL, rollback, snapshot, staging runner, four PostgREST integration suites) | Pass | — | 30 Nov | **No staging E2E** (M5). Browser checks run from scripts outside the repo's test runner |
+| F11 | Critical E2E, security and accessibility tests pass with recorded evidence | PARTIAL | `__tests__/*.integration.test.ts`; browser scripts kept outside the repo | `1f5a961`…`3239045` | Local; GitHub Actions (`cee-visual-db.yml`: SQL, rollback, snapshot, staging runner, four PostgREST integration suites; integration enforced on GitHub only from `3239045`) | Pass | — | 30 Nov | **No staging E2E** (M5). Browser checks run from scripts outside the repo's test runner |
 | F12 | Staging rollout and rollback tested; academic pilot sign-off | BLOCKED | — | — | — | — | — | — | **Needs a staging project (M2), real content (M9) and academic reviewers** |
 
 ## Critical scenarios
@@ -124,7 +124,7 @@ reads each file into memory to check it; the 25 MB GLB cap keeps this inside a 6
 | Evidence | Environment | Result |
 |---|---|---|
 | `objectives.integration.test.ts`: scope (subject, course, role), refused on a whole subject, automatic codes, curriculum view, lesson offered only its topic's objectives, duplicates and other topics refused, a question may only check an objective the saved draft lists, unticking one a question still checks refused, rewording allowed only while everything using it is a draft, deleting refused while used, audit | PostgREST 12 | **7/7** |
-| `api.integration.test.ts` extended: the student payload lists the lesson's objectives in order; completing the lesson marks them met | PostgREST 12 | **12/12** |
+| `api.integration.test.ts` extended: the student payload lists the lesson's objectives in order; completing the lesson marks them met | PostgREST 12 | **12/12** (13/13 with the M12 test) |
 | `gltfNames.test.ts`: parts found by the names written in the file, matching the upload checks | Node, three.js GLTFLoader | 2/2 |
 | `assets.integration.test.ts` extended: preview returns the model's part names | PostgREST 12 + storage stand-in | 11/11 |
 | Chrome, objectives: add, reword and delete on the Syllabus page; tick in the lesson editor; link a question; delete refused while used; student sees “What you'll learn” (✓ after completion, ○ before) | Chrome, dev build | Pass, no page errors |
@@ -134,6 +134,31 @@ reads each file into memory to check it; the 25 MB GLB cap keeps this inside a 6
 out, because a question that changes the view can give the answer away; it needs a design with the
 subject experts. 2D diagrams have no part editor: the player doesn't place markers on images, so
 their labels belong in the image itself. One guided tour per visual (the player shows the first).
+
+## M12: the whole workflow, revalidated after M11 (30 Nov)
+
+One walkthrough, real routes, real database, separate signed-in people for each role:
+editor writes an objective on the Syllabus page → creates a lesson on a verified topic, ticks the
+objective, writes a section and a question linked to it → submits → subject expert, academic
+director and reviewer decide all six gates → the editor is not offered Publish → a separate
+publisher publishes → an enrolled student sees the objective (○), reads, answers, and after a
+reload the server reports the lesson complete and the objective met (✓). A student without the
+course sees only the enrol message.
+
+| Run | Build | Result |
+|---|---|---|
+| Lesson workflow with objectives, three clean repeats after the fix below | Development | 8/8 each time |
+| Same | **Production** (`next build` + `next start`) | **8/8**; answers and rationale absent from the page |
+| Student 3D player: loads in 3D, guided tour, reading, wrong then right answers, completion from the server after reload | Development | Pass, no page errors |
+| Visuals: upload, checks, describe, parts/layers/tour editor, send for review | Development | 19/19 |
+
+**Limit of the local production run:** the production security policy upgrades requests to HTTPS,
+and the local storage stand-in serves plain HTTP, so uploads and 3D model downloads were exercised
+on the development build only. On Vercel, storage URLs are on the Supabase HTTPS origin, which
+`connect-src` allows (it is derived from `NEXT_PUBLIC_SUPABASE_URL`). A staging run (M5) closes this.
+
+**Publishing a lesson that uses an uploaded visual stays blocked by D7**, by design: no file is
+promoted until a scanner reports it clean.
 
 ## Were the superseded migrations ever installed? (objective 3)
 
@@ -150,7 +175,7 @@ someone running `check_superseded.sql`). What the code shows:
 - The commits were pushed to the production branch but not deployed, and nothing in the repo applies
   migrations on deploy. That makes an install less likely, but it doesn't prove one never happened.
 
-## Defects found and fixed (M2–M6 on 25 Nov; no. 6 during M11 on 30 Nov)
+## Defects found and fixed (M2–M6 on 25 Nov; nos. 6–8 on 30 Nov)
 
 | # | Severity | Finding | Fix | Evidence |
 |---|---|---|---|---|
@@ -160,6 +185,8 @@ someone running `check_superseded.sql`). What the code shows:
 | 4 | Test harness | A SQL check whose condition was NULL was shown as FAIL but not counted, so the run could still pass. | NULL now counts as a failure. | — |
 | 5 | Low (UX) | The syllabus, review queue and roles screens confirmed an action before reloading. For a moment the screen still showed the old state, e.g. the request just decided, so a quick second click gave a confusing error. Found by the browser walkthrough. | Reload first, then confirm. | Chrome walkthrough, repeated runs |
 | 6 | High for real content (latent) | three.js renames glTF parts when it loads a model: spaces become `_`, and `. : / [ ]` are dropped. Manifests and the upload checks use the names written in the file. A part called “Left Ventricle” or “heart.001” would pass the checks and review, then fail silently for students: no highlight, no hide, no label. The geometric test model had simple names, so nothing showed it. Found while building the M11 editor. | The player maps objects by the file's node names (`gltfNames.ts`), the same names the checks read. | `gltfNames.test.ts`; Chrome: a part named “Test cube A” is labelled and highlighted in 3D |
+| 7 | Medium (development builds only) | On a development build (`next dev`), the student lesson page's HTML contained each question's answer key and rationale. React 19 writes values awaited during a server render into the page for its debugging tools in development, and the page's loader fetched answers (needed only for grading) before passing the answer-free student view on. Production builds strip that data: re-measured absent, as the earlier production check found. Vercel previews are production builds. Found by the M12 walkthrough (2 of 4 development runs). | The page uses `loadPublishedLessonWithoutAnswers()`, which never selects them; only the grading routes load answers. The lesson type is generic in its question type, so rendering code can't reach an answer key. | `api.integration`: every database response during the page load is recorded and checked; Chrome: 3/3 development runs and the production run clean |
+| 8 | High (process) | The CI job reported success while every integration test failed. The step piped Vitest into `tee`, and GitHub's default shell has no `pipefail`, so the failure was dropped. The tests failed because CI ran Node 20: `@supabase/supabase-js` 2.110 needs a native WebSocket and throws on Node 20, so every route returned 500. Production runs Node 24 (Vercel project setting) and is not affected. Found while collecting evidence for the release report. | The job runs under explicit `bash` (`-eo pipefail`) on Node 24. | GitHub run on `3239045`: 41/41 integration, 102/102 SQL. The earlier runs (`ab0dd15`, `34fbd44`, `89007df`, `b719bb2`) show the failures in their logs |
 
 Also found: the superseded migration `…000001` can't apply to this schema (see above), and MEC's
 Bachelor-level syllabus was revised again on 28 April 2026, per a mirrored copy of MEC's document. The existing course chapters may predate that revision.
