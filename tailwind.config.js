@@ -41,6 +41,7 @@ module.exports = {
         error: {
           DEFAULT: 'var(--error)',
           light: 'var(--error-light)',
+          strong: 'var(--error-strong)',
         },
         success: {
           DEFAULT: 'var(--success)',

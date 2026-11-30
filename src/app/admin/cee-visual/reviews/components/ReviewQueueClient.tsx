@@ -125,7 +125,7 @@ function AssetReview({ item }: { item: AssetReviewItem }) {
         )}
       </dl>
       {p.loading && <p className="text-sm text-muted-foreground">Loading the visual…</p>}
-      {p.error && <p className="text-sm text-error">{p.error.message}</p>}
+      {p.error && <p className="text-sm text-error-strong">{p.error.message}</p>}
       {visual && <VisualPlayerShell key={item.versionId} visual={visual} />}
       {p.data && !p.data.manifest && <p className="text-sm">This version has no description yet.</p>}
     </div>

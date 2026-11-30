@@ -376,7 +376,7 @@ export default function ManifestEditor({
                 <span className="text-xs">Explanation (optional, shown when chosen)</span>
                 <textarea className={inputClass} rows={2} maxLength={2000} value={p.explanation} onChange={(e) => setParts(parts.map((x, j) => (j === i ? { ...x, explanation: e.target.value } : x)))} />
               </label>
-              <button type="button" className="text-xs text-error hover:underline" onClick={() => (setParts(parts.filter((_, j) => j !== i)), setPick(null))}>
+              <button type="button" className="text-xs text-error-strong hover:underline" onClick={() => (setParts(parts.filter((_, j) => j !== i)), setPick(null))}>
                 Remove part {i + 1}
               </button>
             </fieldset>
@@ -412,7 +412,7 @@ export default function ManifestEditor({
               <div>
                 <button
                   type="button"
-                  className="text-xs text-error hover:underline"
+                  className="text-xs text-error-strong hover:underline"
                   onClick={() => {
                     setLayers(layers.filter((_, j) => j !== i));
                     setTour((t) => t && { ...t, steps: t.steps.map((s) => ({ ...s, visibleLayers: s.visibleLayers?.filter((k) => k !== l.key) ?? null })) });
@@ -466,7 +466,7 @@ export default function ManifestEditor({
                         >
                           Move up
                         </button>
-                        <button type="button" className="text-error hover:underline" onClick={() => (setTour({ ...tour, steps: tour.steps.filter((_, j) => j !== i) }), setPick(null))}>
+                        <button type="button" className="text-error-strong hover:underline" onClick={() => (setTour({ ...tour, steps: tour.steps.filter((_, j) => j !== i) }), setPick(null))}>
                           Remove step {i + 1}
                         </button>
                       </span>

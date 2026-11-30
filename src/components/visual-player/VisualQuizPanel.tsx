@@ -100,7 +100,7 @@ export default function VisualQuizPanel({
                     <span>
                       <span className="font-semibold">{o.key}.</span> {o.text}
                       {g && isKey && <span className="ml-2 font-medium text-success">Correct answer</span>}
-                      {g && picked && !isKey && <span className="ml-2 font-medium text-error">Your answer</span>}
+                      {g && picked && !isKey && <span className="ml-2 font-medium text-error-strong">Your answer</span>}
                     </span>
                   </label>
                 );
@@ -111,7 +111,7 @@ export default function VisualQuizPanel({
         })}
 
         {error && (
-          <p className="text-sm font-medium text-error" role="alert">
+          <p className="text-sm font-medium text-error-strong" role="alert">
             {error}
           </p>
         )}

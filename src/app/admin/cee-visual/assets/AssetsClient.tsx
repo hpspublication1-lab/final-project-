@@ -116,8 +116,8 @@ function UploadPanel({ asset, accepted, run, onClose }: { asset: Asset; accepted
         <span className="text-sm font-medium">File ({accepted.map((t) => `${t.ext.toUpperCase()} up to ${size(t.maxBytes)}`).join(', ')})</span>
         <input type="file" accept={exts} required className="block text-sm" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
       </label>
-      {file && !type && <p role="alert" className="text-sm text-error">This visual accepts {accepted.map((t) => t.ext.toUpperCase()).join(', ')} files only.</p>}
-      {tooBig && <p role="alert" className="text-sm text-error">The file is larger than {size(type!.maxBytes)}.</p>}
+      {file && !type && <p role="alert" className="text-sm text-error-strong">This visual accepts {accepted.map((t) => t.ext.toUpperCase()).join(', ')} files only.</p>}
+      {tooBig && <p role="alert" className="text-sm text-error-strong">The file is larger than {size(type!.maxBytes)}.</p>}
       {stage && (
         <div role="status" className="space-y-1">
           <p className="text-sm">{stage}</p>
@@ -272,7 +272,7 @@ function VersionRow({ asset, v, fallbacks, run, openPanel, panel }: {
         {v.published && <span className="text-muted-foreground">ready for publishing</span>}
       </div>
       {v.status === 'REJECTED' && v.report?.errors && (
-        <ul className="list-disc pl-5 text-sm text-error">
+        <ul className="list-disc pl-5 text-sm text-error-strong">
           {v.report.errors.map((e, i) => (
             <li key={i}>{e.message}</li>
           ))}
