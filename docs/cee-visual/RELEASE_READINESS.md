@@ -2,6 +2,16 @@
 
 30 November 2026 · PR #6 (`feat/cee-visual-foundation` → `recovery/production-nov12`) at `3239045`
 
+## Update, 30 Nov evening
+
+- **Decision 3 is done.** You approved deploying PR #6. It was merged (`a15e0f9`) and is live on samyakcee.com
+  (`dpl_HXjBFwFx4rb8FEuT3Juhzj33Fqpj`). Before merging, five unreviewed images (including a share image reading
+  "Samyak Tutor") and the parallel build's unused site-wide permissions were kept out, so the live site looks and
+  behaves as before. Checked after the switch: identical pages, CEE routes 404, no runtime errors.
+- The migration is still not applied and the flag is off: decisions 1, 2, 4 and 5 stand.
+- Follow-up work is in PR #7 (not deployed): accessibility QA with 0 violations on 16 screen states, taking a single
+  lesson offline, a fix for lost unsaved edits in the lesson editor, and the operations runbook.
+
 ## Verdict
 
 **Not ready to release to students. Ready for your review, and for a staging rehearsal as soon as
@@ -19,7 +29,7 @@ not been touched.
 |---|---|---|---|---|
 | 1 | **Staging access**: finish the Supabase connector sign-in, or create a separate staging project | Unblocks milestones 2–5 on real infrastructure: schema snapshot, migration dry run, rollback rehearsal, staging walkthrough | One snapshot command and one validation command (`scripts/cee/staging/README.md`), both exercised in CI | Do this first |
 | 2 | **D7: malware scanner** | Without it no uploaded visual is ever promoted, so no lesson that uses one can be published | The scanner slot (`scanner.ts`), the pipeline around it, and Antigravity's Cloud Run ClamAV specification as input | Choose before any real asset is uploaded |
-| 3 | **Merge PR #6** | Puts the code in production. Measured: without the migration, every CEE visual route answers 404 and chapter pages show nothing new | CI green on the CEE checks; 41/41 integration and 102/102 SQL on GitHub | After the staging run |
+| 3 | **Merge PR #6**: done 30 Nov, live as `a15e0f9` | Puts the code in production. Measured: without the migration, every CEE visual route answers 404 and chapter pages show nothing new | CI green on the CEE checks; 41/41 integration and 102/102 SQL on GitHub | After the staging run |
 | 4 | **Apply the migration to production** | Creates the `cee_*` tables, functions and private buckets | Additive, one transaction, with a rollback script that refuses once lessons are published | After staging validation; not before |
 | 5 | **Turn on `cee_visual_enabled`** | Shows the feature to enrolled students | Flag is read from the database; off when the table is missing | Only once reviewed lessons are published |
 | 6 | **Scope of the independent track (Antigravity)** | Commit `06efd4e` on `support/security-and-qa` adds a second CMS, a second admin API with a site-wide role check, and eight unreviewed lessons marked PUBLISHED and shown to students without the flag | Findings in `INDEPENDENT_REVIEW_FINDINGS.md` | Confirm the track is audit, tests and docs only. Don't merge or deploy that branch |
@@ -89,6 +99,7 @@ the Supabase HTTPS origin, which the security policy allows. A staging run close
 6. **3D parts with spaces or dots in their names** (as real anatomy models have) would pass checks and review, then silently fail for students: no highlight, no label, no hide. The player now looks parts up by the names in the file.
 7. **On development builds, the lesson page carried answer keys** in React's debugging data. Production builds strip that data, and it was re-measured absent there. The page no longer fetches answers at all.
 8. **CI showed success while every integration test failed**: Node 20 can't run the Supabase client, and a pipe hid the failure. CI now runs Node 24, as production does, and fails on test failures. Earlier reports said these suites passed on GitHub. They passed locally, not on GitHub, until `3239045`.
+9. **Unsaved lesson text could be lost**: every action in the lesson editor reloads the lesson, and the editor replaced its draft on each reload. Fixed in PR #7, with a regression test that fails on the old editor.
 
 ## Recommended order from here
 
