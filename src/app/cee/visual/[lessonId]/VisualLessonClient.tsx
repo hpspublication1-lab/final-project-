@@ -133,6 +133,29 @@ export default function VisualLessonClient({
       <header className="max-w-3xl">
         <h1 className="text-2xl font-bold text-foreground sm:text-3xl">{lesson.title}</h1>
         <p className="mt-2 text-muted-foreground">{lesson.content.summary}</p>
+        {lesson.objectives.length > 0 && (
+          <section className="mt-4" aria-labelledby="objectives-h">
+            <h2 id="objectives-h" className="text-sm font-semibold text-foreground">
+              What you’ll learn
+            </h2>
+            <ul className="mt-2 space-y-1 text-sm">
+              {lesson.objectives.map((o) => {
+                const met = progress.objectivesMet.includes(o.id);
+                return (
+                  <li key={o.id} className="flex gap-2">
+                    <span aria-hidden className={met ? 'text-success' : 'text-muted-foreground'}>
+                      {met ? '✓' : '○'}
+                    </span>
+                    <span className="text-foreground">
+                      {o.text}
+                      {met && <span className="sr-only"> (done)</span>}
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        )}
       </header>
 
       {visual ? (

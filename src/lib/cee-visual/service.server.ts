@@ -252,6 +252,8 @@ export interface PublishedLesson {
   fallback: PinnedAsset | null;
   assetVersionIds: Set<string>;
   questions: PinnedQuestion[];
+  /** The lesson's learning objectives, in the order the lesson lists them. */
+  objectives: { id: string; text: string }[];
 }
 
 export async function loadPublishedLesson(client: SupabaseClient, lessonId: string): Promise<PublishedLesson> {
@@ -332,7 +334,14 @@ export async function loadPublishedLesson(client: SupabaseClient, lessonId: stri
       sortKey,
     }));
 
+  // Wording is fixed once a lesson using an objective leaves draft (updateObjective refuses).
+  const objectiveRows = content.data.objectiveIds.length
+    ? (check(await client.from('cee_learning_objectives').select('id, text').in('id', content.data.objectiveIds)) as { id: string; text: string }[])
+    : [];
+  const objectives = content.data.objectiveIds.flatMap((id) => objectiveRows.filter((o) => o.id === id));
+
   return {
+    objectives,
     publicationId: pub.id,
     lessonId: lesson.id,
     revisionId: rev.id,
@@ -378,6 +387,7 @@ export interface StudentLessonView {
   publishedAt: string;
   content: LessonContent;
   questions: StudentQuestion[];
+  objectives: { id: string; text: string }[];
 }
 
 export function toStudentView(l: PublishedLesson): StudentLessonView {
@@ -390,6 +400,7 @@ export function toStudentView(l: PublishedLesson): StudentLessonView {
     publishedAt: l.publishedAt,
     content: l.content,
     questions: [...l.questions].sort((a, b) => a.sortKey - b.sortKey).map(toStudentQuestion),
+    objectives: l.objectives,
   };
 }
 

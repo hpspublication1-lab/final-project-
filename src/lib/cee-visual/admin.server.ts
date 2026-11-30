@@ -105,7 +105,7 @@ async function nodeContext(client: SupabaseClient, nodeId: string): Promise<{ no
   const path: string[] = [];
   let n: NodeRow | undefined = start;
   let subjectId = start.id;
-  for (let hops = 0; n && hops < 10; hops++) {
+  for (let hops = 0; n && hops < 40; hops++) { // the schema allows 32 levels; walk to the subject whatever the depth
     path.unshift(n.title);
     subjectId = n.id;
     n = n.parent_id ? byId.get(n.parent_id) : undefined;
@@ -407,6 +407,103 @@ export async function exportCurriculum(ctx: StaffContext, syllabusId: string): P
 
 const codeOrSyllabus = (label: string) => label.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60) || 'syllabus';
 
+// ── Learning objectives ────────────────────────────────────────────────────
+// Written by academic staff against a chapter or topic. A lesson may use the
+// objectives of the topics it is mapped to and of everything beneath them.
+
+interface ObjectiveRow {
+  id: string;
+  node_id: string;
+  code: string;
+  text: string;
+  sort_key: number;
+}
+
+export const ObjectiveCreate = z.strictObject({
+  text: z.string().trim().min(3).max(500),
+  code: z.string().regex(/^[a-z0-9][a-z0-9-]{0,63}$/).optional(),
+});
+export const ObjectiveUpdate = z.strictObject({ text: z.string().trim().min(3).max(500) });
+
+/** Who uses an objective: lesson revisions (content.objectiveIds) and question revisions. */
+async function objectiveUse(client: SupabaseClient, objectiveId: string) {
+  const [lessons, questions] = await Promise.all([
+    client.from('cee_lesson_revisions').select('id, status').filter('content->objectiveIds', 'cs', JSON.stringify([objectiveId])),
+    client.from('cee_question_revisions').select('id, status').eq('objective_id', objectiveId),
+  ]);
+  const l = check(lessons) as { id: string; status: string }[];
+  const q = check(questions) as { id: string; status: string }[];
+  return { any: l.length + q.length > 0, beyondDraft: l.some((r) => r.status !== 'DRAFT') || q.some((r) => r.status !== 'DRAFT') };
+}
+
+async function objectiveWithScope(ctx: StaffContext, objectiveId: string) {
+  const o = check(await ctx.client.from('cee_learning_objectives').select('id, node_id, code, text, sort_key').eq('id', objectiveId).maybeSingle()) as ObjectiveRow | null;
+  if (!o) throw new CeeApiError('NOT_FOUND');
+  const nc = await nodeContext(ctx.client, o.node_id);
+  authorize(ctx, 'curriculum:edit', nc.program, nc.subjectId);
+  return o;
+}
+
+export async function createObjective(ctx: StaffContext, nodeId: string, input: z.infer<typeof ObjectiveCreate>) {
+  const nc = await nodeContext(ctx.client, nodeId);
+  authorize(ctx, 'curriculum:edit', nc.program, nc.subjectId);
+  if (nc.node.node_type === 'SUBJECT') throw new CeeApiError('INVALID_REQUEST', 'Objectives belong to a chapter or topic, not a whole subject.');
+  const existing = check(await ctx.client.from('cee_learning_objectives').select('code, sort_key').eq('node_id', nodeId)) as { code: string; sort_key: number }[];
+  let code = input.code;
+  if (!code) {
+    for (let i = existing.length + 1; !code || existing.some((e) => e.code === code); i++) code = `lo-${i}`;
+  }
+  const row = check(
+    await ctx.client
+      .from('cee_learning_objectives')
+      .insert({ node_id: nodeId, code, text: input.text, sort_key: Math.max(0, ...existing.map((e) => e.sort_key)) + 10 })
+      .select('id, code')
+      .single()
+  ) as { id: string; code: string };
+  await audit(ctx, 'OBJECTIVE_CREATE', 'LEARNING_OBJECTIVE', row.id, { nodeId, code: row.code });
+  return row;
+}
+
+export async function updateObjective(ctx: StaffContext, objectiveId: string, input: z.infer<typeof ObjectiveUpdate>) {
+  await objectiveWithScope(ctx, objectiveId);
+  if ((await objectiveUse(ctx.client, objectiveId)).beyondDraft) {
+    throw new CeeApiError('IN_USE', 'A lesson or question that uses this objective has been sent for review or published, so its wording is fixed. Add a new objective instead.');
+  }
+  check(await ctx.client.from('cee_learning_objectives').update({ text: input.text }).eq('id', objectiveId));
+  await audit(ctx, 'OBJECTIVE_UPDATE', 'LEARNING_OBJECTIVE', objectiveId, input);
+}
+
+export async function deleteObjective(ctx: StaffContext, objectiveId: string) {
+  await objectiveWithScope(ctx, objectiveId);
+  if ((await objectiveUse(ctx.client, objectiveId)).any) throw new CeeApiError('IN_USE', 'A lesson or question uses this objective. Remove it there first.');
+  check(await ctx.client.from('cee_learning_objectives').delete().eq('id', objectiveId));
+  await audit(ctx, 'OBJECTIVE_DELETE', 'LEARNING_OBJECTIVE', objectiveId, {});
+}
+
+/** The objectives a lesson may use: those on its mapped topics and everything beneath them, in tree order. */
+export async function objectivesForLesson(client: SupabaseClient, lessonId: string): Promise<(ObjectiveRow & { nodeTitle: string })[]> {
+  const maps = check(await client.from('cee_lesson_mappings').select('node_id').eq('lesson_id', lessonId).neq('status', 'REJECTED')) as { node_id: string }[];
+  if (maps.length === 0) return [];
+  const mapped = check(await client.from('cee_curriculum_nodes').select('syllabus_version_id').in('id', maps.map((m) => m.node_id))) as { syllabus_version_id: string }[];
+  const all = check(
+    await client.from('cee_curriculum_nodes').select('id, parent_id, sort_key, title').in('syllabus_version_id', [...new Set(mapped.map((m) => m.syllabus_version_id))])
+  ) as { id: string; parent_id: string | null; sort_key: number; title: string }[];
+  const titles = new Map(all.map((n) => [n.id, n.title]));
+  const kids = new Map<string, { id: string; sort_key: number }[]>();
+  for (const n of all) if (n.parent_id) kids.set(n.parent_id, [...(kids.get(n.parent_id) ?? []), n]);
+  const order: string[] = [];
+  const walk = (id: string) => {
+    if (order.includes(id)) return;
+    order.push(id);
+    for (const k of (kids.get(id) ?? []).sort((a, b) => a.sort_key - b.sort_key)) walk(k.id);
+  };
+  maps.forEach((m) => walk(m.node_id));
+  const objs = check(await client.from('cee_learning_objectives').select('id, node_id, code, text, sort_key').in('node_id', order)) as ObjectiveRow[];
+  return objs
+    .sort((a, b) => order.indexOf(a.node_id) - order.indexOf(b.node_id) || a.sort_key - b.sort_key)
+    .map((o) => ({ ...o, nodeTitle: titles.get(o.node_id) ?? '' }));
+}
+
 export const NodeLink = z.strictObject({ legacyChapterId: z.uuid().nullable() });
 
 /** Link a syllabus chapter to an existing course chapter page. Allowed after verification: it isn't syllabus content. */
@@ -501,6 +598,16 @@ export async function curriculumForAdmin(ctx: StaffContext, program: ProgramCode
         created_by: string;
       }[])
     : [];
+  // Filtered through the syllabus, not a list of node ids (a syllabus can have thousands of entries).
+  const objectives = syllabi.length
+    ? (check(
+        await ctx.client
+          .from('cee_learning_objectives')
+          .select('id, node_id, code, text, sort_key, cee_curriculum_nodes!inner(syllabus_version_id)')
+          .in('cee_curriculum_nodes.syllabus_version_id', syllabi.map((x) => x.id))
+          .order('sort_key')
+      ) as unknown as ObjectiveRow[])
+    : [];
   return {
     syllabi: syllabi.map((s) => ({
       id: s.id,
@@ -515,6 +622,7 @@ export async function curriculumForAdmin(ctx: StaffContext, program: ProgramCode
       nodes: nodes
         .filter((n) => n.syllabus_version_id === s.id)
         .map((n) => ({
+          objectives: objectives.filter((o) => o.node_id === n.id).map((o) => ({ id: o.id, code: o.code, text: o.text })),
           id: n.id,
           parentId: n.parent_id,
           type: n.node_type,
@@ -640,13 +748,13 @@ export async function lessonDetail(ctx: StaffContext, lessonId: string) {
     const qrows = check(
       await ctx.client
         .from('cee_lesson_questions')
-        .select('sort_key, cee_question_revisions!inner(id, stem, options, answer_key, rationale, difficulty, status, created_by)')
+        .select('sort_key, cee_question_revisions!inner(id, stem, options, answer_key, rationale, difficulty, status, objective_id, created_by)')
         .eq('lesson_revision_id', latest.id)
         .order('sort_key')
     ) as unknown as QRow[];
     questions = qrows.map((r) => {
       const q = (Array.isArray(r.cee_question_revisions) ? r.cee_question_revisions[0] : r.cee_question_revisions) as Record<string, unknown>;
-      return { id: q.id, sortKey: r.sort_key, stem: q.stem, options: q.options, answerKey: q.answer_key, rationale: q.rationale, difficulty: q.difficulty, status: q.status };
+      return { id: q.id, sortKey: r.sort_key, stem: q.stem, options: q.options, answerKey: q.answer_key, rationale: q.rationale, difficulty: q.difficulty, status: q.status, objectiveId: q.objective_id };
     });
     reviews = await gateSummary(ctx.client, latest.id);
     const arows = check(
@@ -698,6 +806,7 @@ export async function lessonDetail(ctx: StaffContext, lessonId: string) {
     questions,
     reviews,
     attached,
+    objectives: (await objectivesForLesson(ctx.client, lessonId)).map((o) => ({ id: o.id, code: o.code, text: o.text, nodeTitle: o.nodeTitle })),
     publications: pubs.map((p) => ({ id: p.id, revisionId: p.lesson_revision_id, publishedAt: p.published_at, active: !p.superseded_at && !p.archived_at })),
     permissions: {
       edit: can('lesson:edit'),
@@ -775,6 +884,24 @@ export async function updateDraft(ctx: StaffContext, revisionId: string, input: 
   if (rev.status !== 'DRAFT') throw new CeeApiError('STATE_CONFLICT', 'Only a draft can be edited. Start a new revision.');
   const keys = input.content.sections.map((s) => s.key);
   if (new Set(keys).size !== keys.length) throw new CeeApiError('INVALID_REQUEST', 'Section keys must be unique.');
+  if (input.content.objectiveIds.length) {
+    const allowed = new Set((await objectivesForLesson(ctx.client, lesson.id)).map((o) => o.id));
+    if (new Set(input.content.objectiveIds).size !== input.content.objectiveIds.length || input.content.objectiveIds.some((id) => !allowed.has(id))) {
+      throw new CeeApiError('INVALID_REQUEST', 'Every objective must belong to the topic this lesson is mapped to, and appear once.');
+    }
+  }
+  // A question in this draft that checks an objective keeps that objective in the lesson.
+  const linked = check(
+    await ctx.client
+      .from('cee_lesson_questions')
+      .select('cee_question_revisions!inner(objective_id)')
+      .eq('lesson_revision_id', revisionId)
+      .not('cee_question_revisions.objective_id', 'is', null)
+  ) as unknown as { cee_question_revisions: { objective_id: string } | { objective_id: string }[] }[];
+  const keep = linked.map((r) => oneEmbed(r.cee_question_revisions)?.objective_id).filter((id): id is string => Boolean(id));
+  if (keep.some((id) => !input.content.objectiveIds.includes(id))) {
+    throw new CeeApiError('INVALID_REQUEST', 'A question in this draft checks an objective you unticked. Remove that question first, or keep the objective.');
+  }
 
   const updated = check(
     await ctx.client
@@ -795,12 +922,20 @@ export const QuestionCreate = z.strictObject({
   answerKey: z.enum(['A', 'B', 'C', 'D']),
   rationale: z.string().min(5).max(4000),
   difficulty: z.enum(['easy', 'medium', 'hard']).optional(),
+  /** One of the lesson's objectives (as saved in the draft) that this question checks. */
+  objectiveId: z.uuid().nullable().optional(),
 });
 
 export async function addQuestion(ctx: StaffContext, revisionId: string, input: z.infer<typeof QuestionCreate>) {
   const { rev, lesson, subjectId, topic } = await revisionWithScope(ctx.client, revisionId);
   authorize(ctx, 'question:edit', lesson.program_code, subjectId);
   if (rev.status !== 'DRAFT') throw new CeeApiError('STATE_CONFLICT', 'Questions can only be added to a draft.');
+  if (input.objectiveId) {
+    const saved = LessonDraftContent.safeParse(rev.content);
+    if (!saved.success || !saved.data.objectiveIds.includes(input.objectiveId)) {
+      throw new CeeApiError('INVALID_REQUEST', 'That objective isn’t one of this lesson’s objectives. Choose it for the lesson and save first.');
+    }
+  }
   const q = check(
     await ctx.client
       .from('cee_question_revisions')
@@ -814,6 +949,7 @@ export async function addQuestion(ctx: StaffContext, revisionId: string, input: 
         answer_key: input.answerKey,
         rationale: input.rationale,
         difficulty: input.difficulty ?? null,
+        objective_id: input.objectiveId ?? null,
         created_by: ctx.user.id,
       })
       .select('id')

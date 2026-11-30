@@ -48,7 +48,9 @@ const ID = {
 };
 
 /** The fixture lesson with a 50% pass mark, so the score rule is exercised. */
-const lessonForIt = { ...fixtureLesson, completion: { ...fixtureLesson.completion, minScorePercent: 50 } };
+// Two test objectives (placeholder wording, not real content); the first is checked by q1.
+const OBJ = { one: '57000000-0000-4000-8000-000000000001', two: '57000000-0000-4000-8000-000000000002' };
+const lessonForIt = { ...fixtureLesson, objectiveIds: [OBJ.one, OBJ.two], completion: { ...fixtureLesson.completion, minScorePercent: 50 } };
 
 const sql = (text: string) => execSync(`${process.env.CEE_IT_PSQL} -v ON_ERROR_STOP=1 -q -At`, { input: text }).toString().trim();
 const json = (v: unknown) => `$json$${JSON.stringify(v)}$json$::jsonb`;
@@ -68,6 +70,9 @@ INSERT INTO cee_curriculum_nodes (id, syllabus_version_id, parent_id, node_type,
  ('${ID.physiology}', '${ID.syllabus}', '${ID.biology}', 'CHAPTER', 'human-physiology', 'Human Physiology', 1, '${ID.editor}'),
  ('${ID.circulatory}', '${ID.syllabus}', '${ID.physiology}', 'TOPIC', 'circulatory-system', 'Circulatory System', 1, '${ID.editor}'),
  ('${ID.heart}', '${ID.syllabus}', '${ID.circulatory}', 'TOPIC', 'human-heart', 'Human Heart', 1, '${ID.editor}');
+INSERT INTO cee_learning_objectives (id, node_id, code, text) VALUES
+ ('${OBJ.one}', '${ID.heart}', 'lo-1', 'Test objective one (fixture, not real content)'),
+ ('${OBJ.two}', '${ID.heart}', 'lo-2', 'Test objective two (fixture, not real content)');
 -- Verified the only way the schema allows: by a separate academic director, through the function.
 INSERT INTO cee_role_assignments (user_id, role_key, program_code, granted_by) VALUES ('${ID.director}', 'ACADEMIC_DIRECTOR', 'cee_medical', '${ID.director}');
 SELECT cee_verify_syllabus('${ID.syllabus}', '${ID.director}', 'https://example.org/integration-test-document', repeat('a', 64));
@@ -89,10 +94,10 @@ DO $$ DECLARE v uuid; g text; rid uuid; BEGIN
     END LOOP;
   END LOOP;
 END $$;
-INSERT INTO cee_question_revisions (id, question_key, revision_number, program_code, node_id, stem, options, answer_key, rationale, status, created_by) VALUES
- ('${ID.q1}', gen_random_uuid(), 1, 'cee_medical', '${ID.heart}', 'In the player test scene, which shape is in the centre?',
+INSERT INTO cee_question_revisions (id, question_key, revision_number, program_code, node_id, objective_id, stem, options, answer_key, rationale, status, created_by) VALUES
+ ('${ID.q1}', gen_random_uuid(), 1, 'cee_medical', '${ID.heart}', '${OBJ.one}', 'In the player test scene, which shape is in the centre?',
   '["Cube","Sphere","Cone","Base"]', 'B', 'The sphere sits between the cube and the cone.', 'APPROVED', '${ID.editor}'),
- ('${ID.q2}', gen_random_uuid(), 1, 'cee_medical', '${ID.heart}', 'Which layer hides the cube and the cone?',
+ ('${ID.q2}', gen_random_uuid(), 1, 'cee_medical', '${ID.heart}', NULL, 'Which layer hides the cube and the cone?',
   '["Sphere","Base","Cube and cone","None"]', 'C', 'Switching off the “Cube and cone” layer hides both shapes.', 'APPROVED', '${ID.editor}');
 INSERT INTO cee_lesson_revisions (id, lesson_id, revision_number, content, created_by)
 VALUES ('${ID.revision}', '${ID.lesson}', 1, ${json(lessonForIt)}, '${ID.editor}');
@@ -181,7 +186,11 @@ describe.skipIf(!enabled)('CEE visual student API (real PostgREST)', () => {
     expect(r.body.data.visual.fallbackUrl).toContain('/published/f/1/');
     expect(r.body.data.visual.manifest).toEqual(fixtureManifest);
     expect(r.body.data.lesson.questions.map((q: any) => q.options.map((o: any) => o.key).join(''))).toEqual(['ABCD', 'ABCD']);
-    expect(r.body.data.progress).toMatchObject({ state: 'IN_PROGRESS' });
+    expect(r.body.data.progress).toMatchObject({ state: 'IN_PROGRESS', objectivesMet: [] });
+    expect(r.body.data.lesson.objectives).toEqual([
+      { id: OBJ.one, text: 'Test objective one (fixture, not real content)' },
+      { id: OBJ.two, text: 'Test objective two (fixture, not real content)' },
+    ]);
     expect(r.body.meta.requestId).toMatch(/^req_/);
   });
 
@@ -279,6 +288,7 @@ describe.skipIf(!enabled)('CEE visual student API (real PostgREST)', () => {
     const r = await call(routes.attempts.POST(post(right, { 'Idempotency-Key': 'attempt-0003' }), params({ id: ID.lesson })));
     expect(r.body.data).toMatchObject({ score: 2, percent: 100 });
     expect(r.body.data.progress).toMatchObject({ state: 'COMPLETED', missing: [], bestScorePercent: 100 });
+    expect([...r.body.data.progress.objectivesMet].sort()).toEqual([OBJ.one, OBJ.two]);
 
     const mine = await call(routes.myProgress.GET(get()));
     expect(mine.body.data.progress).toEqual([expect.objectContaining({ lessonId: ID.lesson, state: 'COMPLETED', bestScorePercent: 100 })]);

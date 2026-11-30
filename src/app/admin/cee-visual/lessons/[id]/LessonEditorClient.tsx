@@ -38,11 +38,19 @@ interface Detail {
   lesson: { id: string; slug: string; title: string; program: string; topic: { id: string; path: string[] } | null };
   revisions: { id: string; number: number; status: string; createdAt: string; submittedAt: string | null }[];
   latest: { id: string; number: number; status: string; content: Partial<DraftContent>; updatedAt: string; createdBy: string } | null;
-  questions: { id: string; stem: string; options: string[]; answerKey: string; rationale: string; status: string }[];
+  questions: { id: string; stem: string; options: string[]; answerKey: string; rationale: string; status: string; objectiveId: string | null }[];
+  objectives: Objective[];
   reviews: { requestId: string; gate: string; status: string; decision: { decision: string; comments: string | null; decidedAt: string } | null }[];
   publications: { id: string; revisionId: string; publishedAt: string; active: boolean }[];
   attached: AttachedVisual[];
   permissions: { edit: boolean; publish: boolean };
+}
+
+interface Objective {
+  id: string;
+  code: string;
+  text: string;
+  nodeTitle: string;
 }
 
 const normalise = (c: Partial<DraftContent> | undefined): DraftContent => ({
@@ -71,6 +79,12 @@ export default function LessonEditorClient({ lessonId }: { lessonId: string }) {
   const d = detail.data;
   const latest = d?.latest ?? null;
   const editable = Boolean(latest && latest.status === 'DRAFT' && d?.permissions.edit);
+  const available = d?.objectives ?? [];
+  const objectiveById = new Map(available.map((o) => [o.id, o]));
+  // Questions can only point at objectives the server has saved for this draft.
+  const [savedObjectives, setSavedObjectives] = useState<string[]>([]);
+  const savedObjectiveIds = savedObjectives.filter((id) => objectiveById.has(id));
+  const linkedObjectives = new Set((d?.questions ?? []).map((x) => x.objectiveId).filter(Boolean));
 
   const [content, setContent] = useState<DraftContent>(normalise(undefined));
   const [baseUpdatedAt, setBaseUpdatedAt] = useState<string | null>(null);
@@ -82,6 +96,7 @@ export default function LessonEditorClient({ lessonId }: { lessonId: string }) {
   useEffect(() => {
     if (!latest) return;
     setContent(normalise(latest.content));
+    setSavedObjectives(normalise(latest.content).objectiveIds);
     setBaseUpdatedAt(latest.updatedAt);
     setDirty(false);
   }, [latest]);
@@ -89,6 +104,13 @@ export default function LessonEditorClient({ lessonId }: { lessonId: string }) {
   const edit = (next: Partial<DraftContent>) => {
     setContent((c) => ({ ...c, ...next }));
     setDirty(true);
+  };
+  const toggleObjective = (id: string, on: boolean) => {
+    const chosen = new Set(content.objectiveIds);
+    if (on) chosen.add(id);
+    else chosen.delete(id);
+    // Keep syllabus order, so students see them in the order the syllabus lists them.
+    edit({ objectiveIds: available.filter((o) => chosen.has(o.id)).map((o) => o.id) });
   };
   const editSection = (i: number, next: Partial<Section>) =>
     edit({ sections: content.sections.map((s, j) => (j === i ? { ...s, ...next } : s)) });
@@ -119,6 +141,7 @@ export default function LessonEditorClient({ lessonId }: { lessonId: string }) {
       try {
         const r = await ceeAdmin<{ updatedAt: string }>(`/lesson-revisions/${latest.id}`, { method: 'PATCH', json: { content, baseUpdatedAt } });
         setBaseUpdatedAt(r.updatedAt);
+        setSavedObjectives(content.objectiveIds);
         setDirty(false);
         return `Saved at ${new Date(r.updatedAt).toLocaleTimeString()}.`;
       } catch (e) {
@@ -129,12 +152,16 @@ export default function LessonEditorClient({ lessonId }: { lessonId: string }) {
       }
     });
 
-  const [q, setQ] = useState({ stem: '', options: ['', '', '', ''], answerKey: 'A', rationale: '' });
+  const blankQuestion = { stem: '', options: ['', '', '', ''], answerKey: 'A', rationale: '', objectiveId: '' };
+  const [q, setQ] = useState(blankQuestion);
   const addQuestion = () =>
     run('question', async () => {
       if (!latest) return;
-      await ceeAdmin(`/lesson-revisions/${latest.id}/questions`, { method: 'POST', json: { ...q, options: q.options.map((o) => o.trim()) } });
-      setQ({ stem: '', options: ['', '', '', ''], answerKey: 'A', rationale: '' });
+      await ceeAdmin(`/lesson-revisions/${latest.id}/questions`, {
+        method: 'POST',
+        json: { ...q, options: q.options.map((o) => o.trim()), objectiveId: q.objectiveId || null },
+      });
+      setQ(blankQuestion);
       await detail.reload();
       return 'Question added.';
     });
@@ -306,6 +333,54 @@ export default function LessonEditorClient({ lessonId }: { lessonId: string }) {
             </label>
           </section>
 
+          <section className="rounded-xl border border-border bg-card p-5 space-y-3" aria-labelledby="obj-h">
+            <h2 id="obj-h" className="text-lg font-semibold">
+              Learning objectives
+            </h2>
+            <p className="text-sm text-muted-foreground">
+              Students see the ticked objectives at the top of the lesson. An objective counts as met when they answer every question linked to it correctly, or, if no question is linked, when they complete the lesson.
+            </p>
+            {available.length === 0 ? (
+              <p className="text-sm">
+                {d.lesson.topic ? 'No objectives are written for this topic yet. ' : 'Map this lesson to a syllabus topic first. '}
+                Objectives are written on the{' '}
+                <Link href="/admin/cee-visual/curriculum" className="text-primary underline">
+                  Syllabus page
+                </Link>
+                , under the chapter or topic they belong to.
+              </p>
+            ) : (
+              <ul className="space-y-2">
+                {available.map((o, i) => (
+                  <li key={o.id}>
+                    {(i === 0 || available[i - 1].nodeTitle !== o.nodeTitle) && <p className="mt-2 text-xs font-medium text-muted-foreground">{o.nodeTitle}</p>}
+                    <label className="flex items-start gap-2 text-sm">
+                      <input
+                        type="checkbox"
+                        className="mt-1"
+                        checked={content.objectiveIds.includes(o.id)}
+                        disabled={!editable || (linkedObjectives.has(o.id) && content.objectiveIds.includes(o.id))}
+                        title={linkedObjectives.has(o.id) ? 'A question in this draft checks this objective.' : undefined}
+                        onChange={(e) => toggleObjective(o.id, e.target.checked)}
+                      />
+                      <span>
+                        <span className="font-medium">{o.code}</span> {o.text}
+                        {linkedObjectives.has(o.id) && content.objectiveIds.includes(o.id) && (
+                          <span className="text-muted-foreground"> (a question checks this; remove the question to untick it)</span>
+                        )}
+                      </span>
+                    </label>
+                  </li>
+                ))}
+              </ul>
+            )}
+            {content.objectiveIds.some((id) => !objectiveById.has(id)) && (
+              <p className="rounded-lg bg-warning-light p-3 text-sm">
+                This draft lists an objective that no longer belongs to the lesson’s topic. Untick and re-tick any objective, then save, to clear it.
+              </p>
+            )}
+          </section>
+
           <section className="rounded-xl border border-border bg-card p-5 space-y-4" aria-labelledby="q-h">
             <h2 id="q-h" className="text-lg font-semibold">
               Questions
@@ -332,6 +407,11 @@ export default function LessonEditorClient({ lessonId }: { lessonId: string }) {
                     })}
                   </ul>
                   <p className="text-muted-foreground">Why: {qq.rationale}</p>
+                  {qq.objectiveId && objectiveById.has(qq.objectiveId) && (
+                    <p className="text-muted-foreground">
+                      Checks: <span className="font-medium text-foreground">{objectiveById.get(qq.objectiveId)!.code}</span> {objectiveById.get(qq.objectiveId)!.text}
+                    </p>
+                  )}
                   {editable && (
                     <button type="button" className={buttonSecondary} onClick={() => removeQuestion(qq.id)} disabled={busy !== null}>
                       Remove from this draft
@@ -352,6 +432,20 @@ export default function LessonEditorClient({ lessonId }: { lessonId: string }) {
                   </label>
                 ))}
                 <textarea className={inputClass} aria-label="Why the correct answer is correct" rows={2} placeholder="Why the correct answer is correct" value={q.rationale} onChange={(e) => setQ({ ...q, rationale: e.target.value })} />
+                <label className="block space-y-1 text-sm">
+                  <span className="font-medium">Objective this question checks (optional)</span>
+                  <select className={inputClass} value={q.objectiveId} onChange={(e) => setQ({ ...q, objectiveId: e.target.value })}>
+                    <option value="">None</option>
+                    {savedObjectiveIds.map((id) => (
+                      <option key={id} value={id}>
+                        {objectiveById.get(id)!.nodeTitle}, {objectiveById.get(id)!.code}: {objectiveById.get(id)!.text}
+                      </option>
+                    ))}
+                  </select>
+                  {dirty && content.objectiveIds.some((id) => !savedObjectiveIds.includes(id)) && (
+                    <span className="block text-muted-foreground">Save the draft to link questions to objectives you’ve just ticked.</span>
+                  )}
+                </label>
                 <button type="button" className={buttonSecondary} onClick={addQuestion} disabled={busy !== null || !q.stem.trim() || q.options.some((o) => !o.trim()) || !q.rationale.trim()}>
                   {busy === 'question' ? 'Adding…' : 'Add question'}
                 </button>

@@ -390,6 +390,52 @@ export default function CurriculumClient() {
     });
   };
 
+  // Learning objectives: written under a chapter or topic; allowed after verification
+  // because they describe teaching aims, not the syllabus itself.
+  const [objForm, setObjForm] = useState<{ nodeId: string; objectiveId: string | null } | null>(null);
+  const [objText, setObjText] = useState('');
+  const [confirmDelete, setConfirmDelete] = useState<string | null>(null);
+  const openObjective = (nodeId: string, o?: { id: string; text: string }) => {
+    setObjForm({ nodeId, objectiveId: o?.id ?? null });
+    setObjText(o?.text ?? '');
+    setConfirmDelete(null);
+  };
+  const saveObjective = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!objForm) return;
+    const text = objText.trim();
+    void run(async () => {
+      if (objForm.objectiveId) await ceeAdmin(`/objectives/${objForm.objectiveId}`, { method: 'PATCH', json: { text } });
+      else await ceeAdmin(`/curriculum/nodes/${objForm.nodeId}/objectives`, { method: 'POST', json: { text } });
+      setObjForm(null);
+      setObjText('');
+      return objForm.objectiveId ? 'Objective updated.' : 'Objective added.';
+    });
+  };
+  const deleteObjective = (o: { id: string; code: string }) =>
+    void run(async () => {
+      setConfirmDelete(null);
+      await ceeAdmin(`/objectives/${o.id}`, { method: 'DELETE' });
+      return `Deleted objective ${o.code}.`;
+    });
+
+  const objectiveForm = () => (
+    <form onSubmit={saveObjective} className="mt-2 max-w-xl space-y-2">
+      <label className="block space-y-1">
+        <span className="text-xs">Objective, as students should read it (“Describe…”, “Explain…”)</span>
+        <textarea className={inputClass} rows={2} maxLength={500} value={objText} onChange={(e) => setObjText(e.target.value)} />
+      </label>
+      <div className="flex gap-2">
+        <button type="submit" className={buttonPrimary} disabled={busy || objText.trim().length < 3}>
+          Save objective
+        </button>
+        <button type="button" className={buttonSecondary} onClick={() => setObjForm(null)}>
+          Cancel
+        </button>
+      </div>
+    </form>
+  );
+
   const link = (n: Node, chapterId: string) =>
     void run(async () => {
       await ceeAdmin(`/curriculum/nodes/${n.id}`, { method: 'PATCH', json: { legacyChapterId: chapterId || null } });
@@ -425,6 +471,11 @@ export default function CurriculumClient() {
                   Add {typeWord(childType(n.type))}
                 </button>
               )}
+              {n.type !== 'SUBJECT' && (
+                <button type="button" className="text-xs text-primary hover:underline" onClick={() => openObjective(n.id)}>
+                  Add objective
+                </button>
+              )}
               {n.type === 'CHAPTER' && (
                 <button type="button" className="text-xs text-primary hover:underline" onClick={() => setLinking(linking === n.id ? null : n.id)}>
                   {n.legacyChapterId ? 'Change course link' : 'Link to a course chapter'}
@@ -444,6 +495,41 @@ export default function CurriculumClient() {
                 </select>
               </label>
             )}
+            {n.objectives.length > 0 && (
+              <ul className="mt-1 space-y-1" aria-label={`Objectives for ${n.title}`}>
+                {n.objectives.map((o) => (
+                  <li key={o.id} className="text-sm">
+                    {objForm?.objectiveId === o.id ? (
+                      objectiveForm()
+                    ) : (
+                      <div className="flex flex-wrap items-baseline gap-x-2">
+                        <span className="text-muted-foreground">Objective {o.code}:</span>
+                        <span>{o.text}</span>
+                        <button type="button" className="text-xs text-primary hover:underline" onClick={() => openObjective(n.id, o)}>
+                          Edit
+                        </button>
+                        {confirmDelete === o.id ? (
+                          <span className="text-xs">
+                            Delete {o.code}?{' '}
+                            <button type="button" className="text-error hover:underline" disabled={busy} onClick={() => deleteObjective(o)}>
+                              Delete
+                            </button>{' '}
+                            <button type="button" className="text-primary hover:underline" onClick={() => setConfirmDelete(null)}>
+                              Keep
+                            </button>
+                          </span>
+                        ) : (
+                          <button type="button" className="text-xs text-primary hover:underline" onClick={() => setConfirmDelete(o.id)}>
+                            Delete
+                          </button>
+                        )}
+                      </div>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            )}
+            {objForm?.nodeId === n.id && objForm.objectiveId === null && objectiveForm()}
             {renderTree(s, n.id, depth + 1)}
           </li>
         ))}

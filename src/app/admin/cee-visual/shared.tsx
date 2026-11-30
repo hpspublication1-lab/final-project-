@@ -222,7 +222,17 @@ export interface CurriculumView {
     sourceSha256: string | null;
     verifiedAt: string | null;
     enteredByMe: boolean;
-    nodes: { id: string; parentId: string | null; type: string; code: string; title: string; sortKey: number; sourceRef: string | null; legacyChapterId: string | null }[];
+    nodes: {
+      id: string;
+      parentId: string | null;
+      type: string;
+      code: string;
+      title: string;
+      sortKey: number;
+      sourceRef: string | null;
+      legacyChapterId: string | null;
+      objectives: { id: string; code: string; text: string }[];
+    }[];
   }[];
 }
 

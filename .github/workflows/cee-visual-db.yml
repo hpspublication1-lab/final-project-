@@ -104,6 +104,8 @@ jobs:
           npx vitest run --no-file-parallelism src/lib/cee-visual/__tests__/admin.integration.test.ts 2>&1 | tee it-admin.log
           scripts/cee/it-setup.sh > /dev/null
           npx vitest run --no-file-parallelism src/lib/cee-visual/__tests__/assets.integration.test.ts 2>&1 | tee it-assets.log
+          scripts/cee/it-setup.sh > /dev/null
+          npx vitest run --no-file-parallelism src/lib/cee-visual/__tests__/objectives.integration.test.ts 2>&1 | tee it-objectives.log
 
       # Logs as annotations, so a failure can be read from the checks page without downloading anything.
       - name: Service logs on failure
@@ -112,7 +114,7 @@ jobs:
           note() { [ -s "$2" ] && echo "::error title=$1::$(tail -c 3000 "$2" | sed 's/%/%25/g' | sed ':a;N;$!ba;s/\n/%0A/g')" || true; }
           note postgrest.log /tmp/cee-it/postgrest.log
           note proxy.log /tmp/cee-it/proxy.log
-          grep -h '\[cee-visual\]' it-api.log it-admin.log it-assets.log 2>/dev/null | head -20 > app-errors.txt || true
+          grep -h '\[cee-visual\]' it-api.log it-admin.log it-assets.log it-objectives.log 2>/dev/null | head -20 > app-errors.txt || true
           note app-errors app-errors.txt
           node --version
 
