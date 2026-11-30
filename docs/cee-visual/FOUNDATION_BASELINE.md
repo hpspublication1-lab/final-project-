@@ -57,14 +57,14 @@ Format: `Requirement | status | code path | commit/PR | tests executed | result 
 | F1 | Repository and data model audited; reuse plan approved | VERIFIED | `docs/cee-visual/*` | PR #5 (in #6) | Reference check (50 refs, 35 cited lines); Mermaid parse 16/16 | Pass | Owner approved D1–D6 (23 Nov) and the base build (24 Nov) | 24 Nov | D7 open |
 | F2 | Syllabus version, program scope and curriculum mappings validated | PARTIAL | `cee_syllabus_versions`, `cee_curriculum_nodes`, `cee_check_node`, `cee_check_mapping`; admin syllabus screen | `1f5a961` | SQL (shape, scope, cycle, depth, cross-program); admin test (syllabus verify, separation of duties) | Pass | — | 25 Nov | Import and verification workflow built and tested (M6, `docs/cee-visual/SYLLABUS_WORKFLOW.md`). **No official MEC syllabus entered or verified yet**: needs the document from mec.gov.np and two academic directors |
 | F3 | Additive migrations: dry-run and rollback documented | PARTIAL | `supabase/proposed/*`, `DATABASE_DESIGN.md` §6 | `1a01ca7` | Apply / rollback / re-apply on scratch Postgres | Pass | — | 24 Nov | **Not dry-run on a production-shaped schema yet** (needs staging, M2–M4) |
-| F4 | Secure asset upload, quarantine, scanning and processing operational | PARTIAL | `validators/glb.ts`, `validators/svg.ts`, `validators/manifest.ts` | `b98f1a9` | 43 validator tests incl. 27 malicious SVGs and bad GLBs; Khronos validator | Pass | — | 24 Nov | **Upload pipeline, storage buckets and scanner not built** (M7); scanner needs D7 |
-| F5 | Versioned manifest validation; immutable published asset storage | PARTIAL | `schemas.ts`, `cee_guard_asset_version`, `cee_lock_on_review` | `b98f1a9` | Manifest schema and cross-check tests; SQL immutability checks | Pass | — | 24 Nov | Content-addressed promotion to a published bucket not built (M7) |
+| F4 | Secure asset upload, quarantine, scanning and processing operational | PARTIAL | `validators/glb.ts`, `validators/svg.ts`, `validators/manifest.ts` | `b98f1a9` | 43 validator tests incl. 27 malicious SVGs and bad GLBs; Khronos validator | Pass | — | 24 Nov; 27 Nov | Upload pipeline and private buckets built and tested (M7, below). **Scanner not integrated: needs decision D7**; until then nothing is promoted |
+| F5 | Versioned manifest validation; immutable published asset storage | PARTIAL | `schemas.ts`, `cee_guard_asset_version`, `cee_lock_on_review` | `b98f1a9` | Manifest schema and cross-check tests; SQL immutability checks | Pass | — | 24 Nov; 27 Nov | Content-addressed promotion built (M7); a database CHECK allows it only after a CLEAN scan |
 | F6 | Universal player renders approved 3D and 2D, with accessible fallback | VERIFIED (local) | `src/components/visual-player/*` | `b75b0d1` | Chrome scenarios (see above) | Pass | — | 24 Nov | Only a geometric test model so far; no real anatomy model; no reference-device benchmark |
-| F7 | Draft/review/approval/publish tested with scoped RBAC | VERIFIED (local) | `admin.server.ts`, `cee_submit_revision`, `cee_decide_review`, `cee_publish_revision` | `1f5a961` | `admin.integration` 10/10; SQL 86/86; Chrome full flow | Pass | — | 24 Nov | Asset review gates go through the same requests, but the decision API covers lesson revisions only (M7) |
+| F7 | Draft/review/approval/publish tested with scoped RBAC | VERIFIED (local) | `admin.server.ts`, `cee_submit_revision`, `cee_decide_review`, `cee_publish_revision` | `1f5a961` | `admin.integration` 10/10; SQL 86/86; Chrome full flow | Pass | — | 24 Nov; 27 Nov | Asset decisions added in M7 (three gates, shared queue) |
 | F8 | No cross-program leakage in queries, search or CMS | VERIFIED (local) | `authz.ts`, `service.server.ts`, course isolation (PR #4, live) | `1f5a961`, `a16e0bd` | `authz` tests (IELTS/IOE/Physics denied); admin test (IELTS editor denied); course isolation verified live 23 Nov | Pass | — | 24 Nov | Search isn't part of the CEE visual API yet |
 | F9 | Mobile bridge validated on reference devices, including resume and errors | PARTIAL | `bridge.ts` | `b98f1a9` | 4 protocol tests | Pass | — | 24 Nov | **BLOCKED: mobile app code (G1)**; no device harness |
 | F10 | Server-validated, deduplicated progress events | VERIFIED (local) | `completion.ts`, `recordEvents`, `cee_player_events` PK | `b98f1a9` | `api.integration` (duplicates earn nothing, foreign events rejected, other students isolated) | Pass | — | 24 Nov | Section reads still come from the browser (documented limit) |
-| F11 | Critical E2E, security and accessibility tests pass with recorded evidence | PARTIAL | `__tests__/*.integration.test.ts`; browser scripts kept outside the repo | `1f5a961` | Local only | Pass locally | — | 24 Nov | **No staging E2E** (M5). The CI job for the DB and integration tests is written and passes locally, but hasn't run on GitHub yet; browser checks aren't yet in the repo's test runner |
+| F11 | Critical E2E, security and accessibility tests pass with recorded evidence | PARTIAL | `__tests__/*.integration.test.ts`; browser scripts kept outside the repo | `1f5a961`…`a64a0a2` | Local; GitHub Actions (`cee-visual-db.yml`: SQL, rollback, snapshot, staging runner, four PostgREST integration suites) | Pass | — | 30 Nov | **No staging E2E** (M5). Browser checks run from scripts outside the repo's test runner |
 | F12 | Staging rollout and rollback tested; academic pilot sign-off | BLOCKED | — | — | — | — | — | — | **Needs a staging project (M2), real content (M9) and academic reviewers** |
 
 ## Critical scenarios
@@ -89,9 +89,9 @@ Format: `Requirement | status | code path | commit/PR | tests executed | result 
 | Step | Status | Blocker |
 |---|---|---|
 | Editor creates a verified CEE topic and draft | Built | Official syllabus not loaded (M6) |
-| Uploads an approved heart model, captions and fallback | Not possible yet | Upload pipeline (M7); a licensed model (M9); scanner (D7) |
-| Author configures chambers, valves, vessels, hotspots and flow animation | Player supports it; no authoring screen | Manifest editor (M11); real model (M9) |
-| Expert and publisher approve | Built for lessons | Asset decisions (M7); named reviewers |
+| Uploads an approved heart model, captions and fallback | Pipeline built (M7) | A licensed model (M9); scanner (D7) |
+| Author configures chambers, valves, vessels, hotspots and flow animation | Editor built (M11): parts, layers, guided tour, views | Real model (M9); flow animation inside the GLB is played as the model's own animation, not yet authorable |
+| Expert and publisher approve | Built for lessons and visuals | Named reviewers |
 | Student loads the published revision on web and mobile | Web built | Mobile app code (G1) |
 | Labels, timeline and MCQs work; score and progress saved | Built and tested with the test model | Real content |
 | Unrelated programs unaffected | Verified | — |
@@ -119,6 +119,22 @@ upload stays NOT_SCANNED, nothing is promoted, and no lesson using it can be pub
 PNG and WebP are checked by header (type, dimensions), not fully decoded on the server. The server
 reads each file into memory to check it; the 25 MB GLB cap keeps this inside a 60-second function.
 
+## M11: learning objectives, parts, layers and guided tours (30 Nov)
+
+| Evidence | Environment | Result |
+|---|---|---|
+| `objectives.integration.test.ts`: scope (subject, course, role), refused on a whole subject, automatic codes, curriculum view, lesson offered only its topic's objectives, duplicates and other topics refused, a question may only check an objective the saved draft lists, unticking one a question still checks refused, rewording allowed only while everything using it is a draft, deleting refused while used, audit | PostgREST 12 | **7/7** |
+| `api.integration.test.ts` extended: the student payload lists the lesson's objectives in order; completing the lesson marks them met | PostgREST 12 | **12/12** |
+| `gltfNames.test.ts`: parts found by the names written in the file, matching the upload checks | Node, three.js GLTFLoader | 2/2 |
+| `assets.integration.test.ts` extended: preview returns the model's part names | PostgREST 12 + storage stand-in | 11/11 |
+| Chrome, objectives: add, reword and delete on the Syllabus page; tick in the lesson editor; link a question; delete refused while used; student sees “What you'll learn” (✓ after completion, ○ before) | Chrome, dev build | Pass, no page errors |
+| Chrome, editor: part picked by clicking the 3D view, parts and layers from the model's list, starting view and step views from the camera, tour with highlights and per-step layers, live preview, save, reload, problems block saving, editor gone after review | Chrome (SwiftShader WebGL), dev build | **19/19**, no page errors |
+
+**Not authorable yet:** questions about the visual's state (“switch off a layer, then answer”) were left
+out, because a question that changes the view can give the answer away; it needs a design with the
+subject experts. 2D diagrams have no part editor: the player doesn't place markers on images, so
+their labels belong in the image itself. One guided tour per visual (the player shows the first).
+
 ## Were the superseded migrations ever installed? (objective 3)
 
 **Not yet answerable for production**: it needs read access (the Supabase connector sign-in, or
@@ -134,7 +150,7 @@ someone running `check_superseded.sql`). What the code shows:
 - The commits were pushed to the production branch but not deployed, and nothing in the repo applies
   migrations on deploy. That makes an install less likely, but it doesn't prove one never happened.
 
-## Defects found and fixed during M2–M6 (25 Nov)
+## Defects found and fixed (M2–M6 on 25 Nov; no. 6 during M11 on 30 Nov)
 
 | # | Severity | Finding | Fix | Evidence |
 |---|---|---|---|---|
@@ -143,6 +159,7 @@ someone running `check_superseded.sql`). What the code shows:
 | 3 | Medium (workflow blocker) | The admin middleware let teachers and content managers open only an allowlist of admin paths, and `/admin/cee-visual` wasn't on it. Only full admins could reach the CMS. | Added to the academic-staff allowlist. Data access is still decided per request by scoped CEE roles. | Chrome: a teacher reaches the page, a teacher without a CEE role sees no data, a teacher is still kept out of `/admin/users` |
 | 4 | Test harness | A SQL check whose condition was NULL was shown as FAIL but not counted, so the run could still pass. | NULL now counts as a failure. | — |
 | 5 | Low (UX) | The syllabus, review queue and roles screens confirmed an action before reloading. For a moment the screen still showed the old state, e.g. the request just decided, so a quick second click gave a confusing error. Found by the browser walkthrough. | Reload first, then confirm. | Chrome walkthrough, repeated runs |
+| 6 | High for real content (latent) | three.js renames glTF parts when it loads a model: spaces become `_`, and `. : / [ ]` are dropped. Manifests and the upload checks use the names written in the file. A part called “Left Ventricle” or “heart.001” would pass the checks and review, then fail silently for students: no highlight, no hide, no label. The geometric test model had simple names, so nothing showed it. Found while building the M11 editor. | The player maps objects by the file's node names (`gltfNames.ts`), the same names the checks read. | `gltfNames.test.ts`; Chrome: a part named “Test cube A” is labelled and highlighted in 3D |
 
 Also found: the superseded migration `…000001` can't apply to this schema (see above), and MEC's
 Bachelor-level syllabus was revised again on 28 April 2026, per a mirrored copy of MEC's document. The existing course chapters may predate that revision.
@@ -150,7 +167,7 @@ Bachelor-level syllabus was revised again on 28 April 2026, per a mirrored copy 
 ## Remaining criteria, in dependency order
 
 1. **Staging project** (owner: finish the Supabase connector sign-in, or create a separate staging project) → F3, F11, F12, CEE-012. Everything else for M2–M5 is built and tested: once access exists it's one snapshot command and one validation command (`scripts/cee/staging/README.md`).
-2. **Upload pipeline** (M7, in progress) → F4, F5, CEE-003; then **D7 scanner choice** (owner) to make it operational.
+2. **D7 scanner choice** (owner) → F4 operational. The pipeline (M7) and the editor (M11) are built.
 3. **The official MEC syllabus document plus two academic directors** (one enters, the other verifies; the workflow is ready, M6) → F2 and every publication.
 4. **A licensed heart model and named reviewers** (owner and academic staff) → the pilot and F12.
 5. **Mobile app code** (owner) → F9.

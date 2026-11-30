@@ -95,9 +95,12 @@ Next.js route handlers under `src/app/api/v1/cee/…`. This adapts `05_API_CONTR
 | `POST /admin/curriculum/nodes` | `ACADEMIC_DIRECTOR` or `EDITOR` scoped to the subject | `DRAFT` syllabus only (409 `CURRICULUM_FROZEN`); optional `sourceRef`; 422 `CURRICULUM_INVALID` on shape, scope or cycle |
 | `PATCH /admin/curriculum/nodes/:id` | `ACADEMIC_DIRECTOR` or `EDITOR` scoped to the subject | Chapters only: `{legacyChapterId}` links to an existing course chapter page. Allowed after verification (not syllabus content) |
 | `PATCH /admin/curriculum/nodes/:id` | Same | `revision` required |
+| `POST /admin/curriculum/nodes/:id/objectives` | `ACADEMIC_DIRECTOR` or `EDITOR` scoped to the subject | Chapters and topics only (400 on a subject). `{text, code?}`; code defaults to the next free `lo-N`. Allowed after verification (teaching aims, not syllabus content) |
+| `PATCH /admin/objectives/:id` | Same | `{text}`. 409 `IN_USE` once a lesson or question using it has left draft |
+| `DELETE /admin/objectives/:id` | Same | 409 `IN_USE` while any lesson or question uses it |
 | `POST /admin/lessons` | `EDITOR` for the program | Creates the lesson and revision 1 (`DRAFT`) |
 | `POST /admin/lessons/:id/revisions` | `EDITOR` | New `DRAFT`, copied from the latest revision |
-| `PATCH /admin/lesson-revisions/:id` | `EDITOR`, revision must be `DRAFT` | 409 otherwise |
+| `PATCH /admin/lesson-revisions/:id` | `EDITOR`, revision must be `DRAFT` | 409 otherwise. `objectiveIds` must come from the mapped topic or below, once each, and must keep every objective a question in the draft checks (400) |
 | `POST /admin/lesson-revisions/:id/mappings` | `EDITOR` proposes; `ACADEMIC_DIRECTOR` approves | Cross-program needs `cross_program: true` and its own review |
 | `POST /admin/lesson-revisions/:id/submit` | `EDITOR` | `DRAFT → IN_REVIEW`; opens the six gate requests |
 | `GET /admin/lessons/:id/history` | Any CEE CMS role for the program | Revisions, decisions, publications, audit |
@@ -105,7 +108,7 @@ Next.js route handlers under `src/app/api/v1/cee/…`. This adapts `05_API_CONTR
 | `POST /admin/assets/:id/upload-init` | Same | Body `{mimeType, sizeBytes, sha256}`. Allowlist: `model/gltf-binary` ≤ 25 MB, `image/svg+xml` ≤ 2 MB, `image/png` and `image/webp` ≤ 5 MB, `video/mp4` → Bunny instead. Returns a signed upload URL for `cee-quarantine` (10 min) and `assetVersionId` |
 | `POST /admin/uploads/:assetVersionId/complete` | Same | Recomputes sha256 and size, runs validators, requests a scan, promotes on success; returns the validation report |
 | `POST /admin/asset-versions/:id/validate` | Same | Retries failed steps (≤ 3) |
-| `GET /admin/asset-versions/:id/preview` | Any CEE CMS role | Signed URL to the **quarantine or published** object for authorised staff only |
+| `GET /admin/asset-versions/:id/preview` | Any CEE CMS role | Signed URL to the **quarantine or published** object for authorised staff only; for 3D, the model's part names as written in the file (`nodes`) |
 | `PATCH /admin/asset-versions/:id/manifest` | `ANIMATOR` or `EDITOR` | Rejected once locked; node names checked against the GLB |
 | `POST /admin/question-revisions` | `EDITOR` | Optional `sourceQuestionId` to import an existing question for review |
 | `GET /admin/reviews?gate=&status=` | The reviewer role for that gate | Queue filtered by the caller's scope |

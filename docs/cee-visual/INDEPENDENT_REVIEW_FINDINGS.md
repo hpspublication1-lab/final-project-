@@ -1,4 +1,4 @@
-# Independent track (Antigravity): findings reviewed, 27 Nov 2026
+# Independent track (Antigravity): findings reviewed, 27 Nov 2026 (updated 30 Nov)
 
 Antigravity works on `support/*` branches as the independent audit, test and
 documentation track. Each finding below was checked against PR #6
@@ -31,6 +31,28 @@ are integrated here, credited. Nothing was integrated that duplicates PR #6.
 | VULN-003 / PATCH-002 | Admin roles API reads `user_metadata` before `app_metadata` (rated Medium) | Read every use | True, but it only feeds the "already has this role" comparison and audit, not authorisation. **Low** | Integrated: server-written `app_metadata` checked first |
 | VULN-004 / PATCH-003 | CEE content APIs lack rate limits | Looked for the target files | **Not applicable**: both routes belong to the superseded parallel build and aren't in PR #6. PR #6's student routes already rate-limit | None |
 | VULN-001, VULN-005 | Route-level guards; build during dev | — | Design note / local operations | None |
+
+## Update 30 Nov 2026: commit `06efd4e` on `support/security-and-qa` (29 Nov)
+
+“Complete Phase 3 academic CMS, 8 canonical visual lessons, and student discovery hub”,
+2,251 lines across 15 files. Checked file by file. **It must not be merged**, in whole or
+in part:
+
+| What it adds | Problem |
+|---|---|
+| A second lesson editor at `src/app/admin/cee-visual/lessons/[id]/` (`VisualLessonEditorClient.tsx`, 793 lines) | **Duplicate implementation.** PR #6 already has its editor at that exact path (`page.tsx` collides). The track's remit is audit, tests and docs, not a parallel CMS |
+| A second admin API, `/api/cee/admin/lessons/[id]` | Writes `cee_lessons` with a **site-wide** role check (`visual:author` or `admin:access` from `user_profiles.role`). That bypasses PR #6's course- and subject-scoped roles, separation of duties and review gates; PR #6's only write path is `/api/v1/cee/admin`, enforced again in the database |
+| `src/lib/cee/visual/canonicalLessons.ts`: eight lessons (heart, nephron, gas exchange, synapse, reflex arc, nerve signals, brain, eye) typed `status: 'PUBLISHED'` | **Unreviewed content presented as published.** No academic review, no sources, no licence records. The heart lesson contains both SA-node statements still under review (“anterolateral wall”, line 91; “posterolateral wall”, line 173), and its image paths point at the unreviewed images PR #6 moved out of `public/` |
+| `/learn/visual` discovery page and links from the subjects and chapter pages | Shows those eight lessons to students straight from the code: **no feature flag, no review, no publication record**. It would put the content live with the next deploy of that branch |
+| `tsconfig.json`, `.gitignore` (`worktrees/`) | Harmless on their own; not needed |
+
+It is not deployed (production is still `a16e0bd`). Nothing in it was integrated. The useful
+part of the idea, a discovery page, already exists in PR #6 as the chapter-page entry points
+behind `cee_visual_enabled`, which list only lessons published through the review workflow.
+
+Raised with the owner: the independent track should go back to auditing and testing PR #6
+and should not add product code, routes or content. Content reaches students only through
+writer → reviewer → publisher in PR #6.
 
 ## Recommendations in the handoff that must not be followed
 
