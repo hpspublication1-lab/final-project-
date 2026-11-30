@@ -7,7 +7,8 @@
  * science, clarity and rights, and only then can be published — and only once
  * it has been scanned for malware (not set up until decision D7).
  */
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import ManifestEditor, { type EditorPreview } from './ManifestEditor';
 import { AccessNotice, buttonPrimary, buttonSecondary, ceeAdmin, CeeAdminError, inputClass, PageShell, StatusBadge, useCeeData } from '../shared';
 
 type Kind = 'MODEL_3D' | 'DIAGRAM_2D';
@@ -174,7 +175,7 @@ function DescribePanel({ asset, version, fallbacks, run, onClose }: { asset: Ass
             },
           });
           onClose();
-          return `Described version ${version.number}. Hotspots, layers and guided tours can be added before review.`;
+          return `Described version ${version.number}.${is3d ? ' Add its parts, layers and tour before sending it for review.' : ''}`;
         });
       }}
     >
@@ -214,6 +215,32 @@ function DescribePanel({ asset, version, fallbacks, run, onClose }: { asset: Ass
         </button>
       </div>
     </form>
+  );
+}
+
+// ── Parts, layers and tour (3D) ─────────────────────────────────────────────
+
+function ManifestPanel({ v, run, onClose }: { v: Version; run: Run; onClose: () => void }) {
+  const [preview, setPreview] = useState<EditorPreview | null>(null);
+  const [failed, setFailed] = useState<string | null>(null);
+  useEffect(() => {
+    ceeAdmin<EditorPreview>(`/asset-versions/${v.id}/preview`)
+      .then(setPreview)
+      .catch((e) => setFailed(e instanceof CeeAdminError ? e.message : String(e)));
+  }, [v.id]);
+  if (failed) return <p role="alert" className="rounded-lg border border-error bg-error-light p-3 text-sm">The preview couldn’t be opened: {failed}</p>;
+  if (!preview) return <p className="text-sm text-muted-foreground">Opening the preview…</p>;
+  return (
+    <ManifestEditor
+      versionId={v.id}
+      versionNumber={v.number}
+      preview={preview}
+      onClose={onClose}
+      onSaved={async (message) => {
+        onClose();
+        await run(async () => message);
+      }}
+    />
   );
 }
 
@@ -279,6 +306,11 @@ function VersionRow({ asset, v, fallbacks, run, openPanel, panel }: {
             {described ? 'Edit description' : 'Describe'}
           </button>
         )}
+        {canDescribe && described && asset.kind === 'MODEL_3D' && (
+          <button type="button" className={buttonSecondary} onClick={() => openPanel(panel === `manifest:${v.id}` ? null : `manifest:${v.id}`)}>
+            Parts, layers and tour
+          </button>
+        )}
         {v.status === 'VALIDATED' && (
           <button
             type="button"
@@ -341,6 +373,7 @@ function VersionRow({ asset, v, fallbacks, run, openPanel, panel }: {
         </div>
       )}
       {panel === `describe:${v.id}` && <DescribePanel asset={asset} version={v} fallbacks={fallbacks} run={run} onClose={() => openPanel(null)} />}
+      {panel === `manifest:${v.id}` && <ManifestPanel v={v} run={run} onClose={() => openPanel(null)} />}
     </li>
   );
 }

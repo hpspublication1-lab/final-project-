@@ -402,6 +402,8 @@ export async function previewVersion(ctx: StaffContext, versionId: string) {
     license: a.license,
     sourceCredit: a.source_credit,
     manifest: parsed.success ? parsed.data : null,
+    /** 3D only: part names as the file writes them, for naming parts, layers and highlights. */
+    nodes: a.kind === 'MODEL_3D' ? (modelForChecks(v) as { nodeNames: string[]; duplicateNodeNames: string[] } | null) : null,
     scanned: v.scan_status === 'CLEAN',
     expiresInSeconds: SIGNED_URL_SECONDS,
   };

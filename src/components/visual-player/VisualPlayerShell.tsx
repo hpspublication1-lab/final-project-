@@ -13,7 +13,7 @@ import dynamic from 'next/dynamic';
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { initialPlayerState, playerReducer, shows3D, showsFallback, type FallbackReason } from '@/lib/cee-visual/playerMachine';
 import type { PlayerEventType, ResolvedVisual } from '@/lib/cee-visual/schemas';
-import type { CameraPose, Model3DRendererProps } from './Model3DRenderer';
+import type { CameraPose, EditorHooks, Model3DRendererProps } from './Model3DRenderer';
 
 const Model3DRenderer = dynamic<Model3DRendererProps>(() => import('./Model3DRenderer'), { ssr: false });
 
@@ -31,6 +31,8 @@ export interface VisualPlayerShellProps {
   /** Lab only: behave as if the device had no WebGL. */
   forceNoWebGL?: boolean;
   onDebugReady?(api: { loseContext(): void }): void;
+  /** Visual editor only (admin): current-view and click-to-pick hooks for the 3D view. */
+  editor?: EditorHooks;
 }
 
 const LOAD_TIMEOUT_MS = 30_000;
@@ -68,7 +70,7 @@ const FALLBACK_COPY: Record<FallbackReason, string> = {
   USER_CHOICE: 'You’re viewing the 2D diagram.',
 };
 
-export default function VisualPlayerShell({ visual, onEvent, serverCompleted, forceNoWebGL, onDebugReady }: VisualPlayerShellProps) {
+export default function VisualPlayerShell({ visual, onEvent, serverCompleted, forceNoWebGL, onDebugReady, editor }: VisualPlayerShellProps) {
   const { manifest } = visual;
   const [state, dispatch] = useReducer(playerReducer, initialPlayerState);
   const reducedMotion = useReducedMotion();
@@ -277,6 +279,7 @@ export default function VisualPlayerShell({ visual, onEvent, serverCompleted, fo
                 onContextRestored={() => dispatch({ type: 'CONTEXT_RESTORED' })}
                 onInteract={onInteract}
                 onDebugReady={onDebugReady}
+                editor={editor}
               />
             </div>
           )}

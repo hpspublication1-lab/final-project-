@@ -12,8 +12,9 @@ import { Canvas, useFrame, useThree, type ThreeEvent } from '@react-three/fiber'
 import { Html, OrbitControls } from '@react-three/drei';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { GLTFLoader, type GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import type { VisualAssetManifest } from '@/lib/cee-visual/schemas';
+import { fileNodeNames } from './gltfNames';
 
 type Vec3 = [number, number, number];
 export interface CameraPose {
@@ -40,6 +41,14 @@ export interface Model3DRendererProps {
   onInteract(): void;
   /** Lab only: lets the test page simulate a lost WebGL context. */
   onDebugReady?(api: { loseContext(): void }): void;
+  /** Visual editor only: read the current view, and hear which part was clicked. */
+  editor?: EditorHooks;
+}
+
+export interface EditorHooks {
+  onReady(api: { getCamera(): CameraPose }): void;
+  /** The file name of the clicked part (nearest named node), and the point clicked in model space. */
+  onPick(pick: { nodeName: string | null; point: Vec3 }): void;
 }
 
 // Bytes are kept per URL for the page's lifetime, so recovering from a lost
@@ -76,17 +85,20 @@ async function fetchModel(url: string, onProgress: (f: number | null) => void, s
 
 interface LoadedModel {
   scene: THREE.Group;
-  /** node name → meshes under it */
+  /** node name (as written in the file) → meshes under it */
   meshesByNode: Map<string, THREE.Mesh[]>;
   objectsByNode: Map<string, THREE.Object3D>;
+  /** object → node name as written in the file */
+  nameOf: Map<THREE.Object3D, string>;
   bounds: THREE.Sphere;
 }
 
-function prepare(scene: THREE.Group): LoadedModel {
+function prepare(gltf: GLTF): LoadedModel {
+  const scene = gltf.scene;
   const meshesByNode = new Map<string, THREE.Mesh[]>();
-  const objectsByNode = new Map<string, THREE.Object3D>();
+  // By the file's names: three.js rewrites names with spaces, dots, colons or slashes.
+  const { objectsByName: objectsByNode, nameOf } = fileNodeNames(gltf);
   scene.traverse((o) => {
-    if (o.name && !objectsByNode.has(o.name)) objectsByNode.set(o.name, o);
     if ((o as THREE.Mesh).isMesh) {
       const mesh = o as THREE.Mesh;
       // Own copy of each material, so highlighting one part never tints another that shares it.
@@ -101,7 +113,7 @@ function prepare(scene: THREE.Group): LoadedModel {
     meshesByNode.set(name, meshes);
   }
   const bounds = new THREE.Box3().setFromObject(scene).getBoundingSphere(new THREE.Sphere());
-  return { scene, meshesByNode, objectsByNode, bounds };
+  return { scene, meshesByNode, objectsByNode, nameOf, bounds };
 }
 
 function dispose(scene: THREE.Object3D) {
@@ -213,6 +225,17 @@ function CameraRig({
   return null;
 }
 
+/** Gives the visual editor the current view, for "use this view" buttons. */
+function EditorBridge({ hooks }: { hooks: EditorHooks }) {
+  const camera = useThree((s) => s.camera);
+  const controls = useThree((s) => s.controls) as unknown as { target: THREE.Vector3 } | null;
+  useEffect(() => {
+    const r = (v: THREE.Vector3): Vec3 => [v.x, v.y, v.z].map((x) => Math.round(x * 1000) / 1000) as Vec3;
+    hooks.onReady({ getCamera: () => ({ position: r(camera.position), target: r(controls?.target ?? new THREE.Vector3()) }) });
+  }, [hooks, camera, controls]);
+  return null;
+}
+
 function Scene(props: Model3DRendererProps & { model: LoadedModel }) {
   const { model, manifest, visibleLayers, highlight, selectedHotspotId, onSelectHotspot, onInteract } = props;
   const invalidate = useThree((s) => s.invalidate);
@@ -253,9 +276,16 @@ function Scene(props: Model3DRendererProps & { model: LoadedModel }) {
   const pick = (e: ThreeEvent<MouseEvent>) => {
     if (e.delta > 6) return; // a drag, not a click
     e.stopPropagation();
+    if (props.editor) {
+      let n: THREE.Object3D | null = e.object;
+      while (n && !model.nameOf.has(n)) n = n.parent;
+      const r = (x: number) => Math.round(x * 1000) / 1000;
+      props.editor.onPick({ nodeName: n ? model.nameOf.get(n)! : null, point: [r(e.point.x), r(e.point.y), r(e.point.z)] });
+    }
     let o: THREE.Object3D | null = e.object;
     while (o) {
-      const id = hotspotByNode.get(o.name);
+      const name = model.nameOf.get(o);
+      const id = name === undefined ? undefined : hotspotByNode.get(name);
       if (id) {
         onSelectHotspot(id);
         return;
@@ -286,6 +316,7 @@ function Scene(props: Model3DRendererProps & { model: LoadedModel }) {
         </Html>
       )}
       <CameraRig pose={props.camera} nonce={props.cameraNonce} reducedMotion={props.reducedMotion} defaultTarget={model.bounds.center} />
+      {props.editor && <EditorBridge hooks={props.editor} />}
       <OrbitControls
         makeDefault
         enableDamping={!props.reducedMotion}
@@ -320,7 +351,7 @@ export default function Model3DRenderer(props: Model3DRendererProps) {
         const bytes = await fetchModel(url, (f) => callbacks.current.onProgress(f), ctrl.signal);
         const gltf = await new GLTFLoader().parseAsync(bytes, '');
         if (ctrl.signal.aborted) return dispose(gltf.scene);
-        loaded = prepare(gltf.scene);
+        loaded = prepare(gltf);
         setModel(loaded);
       } catch (e) {
         if (ctrl.signal.aborted) return;

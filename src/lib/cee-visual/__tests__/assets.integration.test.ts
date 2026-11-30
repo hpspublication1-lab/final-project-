@@ -209,6 +209,9 @@ INSERT INTO cee_lesson_revisions (id, lesson_id, revision_number, content, creat
     const p = await call(r.preview.GET(req('GET'), params({ id: ids.modelV })));
     expect(p.status).toBe(200);
     expect(p.body.data.scanned).toBe(false);
+    // Part names for the editor, as the file writes them.
+    expect(p.body.data.nodes.nodeNames).toEqual(JSON.parse(sql(`SELECT validation_report->'modelNodes'->'nodeNames' FROM cee_asset_versions WHERE id = '${ids.modelV}'`)));
+    expect(p.body.data.nodes.nodeNames.length).toBeGreaterThan(0);
     const got = new Uint8Array(await (await fetch(p.body.data.url)).arrayBuffer());
     expect(sha(got)).toBe(sha(glb));
   });
