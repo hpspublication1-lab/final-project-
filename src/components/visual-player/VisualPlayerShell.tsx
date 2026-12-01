@@ -174,6 +174,20 @@ export default function VisualPlayerShell({ visual, onEvent, serverCompleted, fo
 
   // ── Parts ───────────────────────────────────────────────────────────────
   const selected = manifest.hotspots.find((h) => h.id === selectedId) ?? null;
+  // Long part lists are grouped under their layer's name; short ones stay one list.
+  const partGroups = useMemo(() => {
+    const hs = manifest.hotspots;
+    if (hs.length <= 12 || layers.length < 2) return [{ key: 'all', label: null as string | null, items: hs }];
+    const seen = new Set<string>();
+    const groups = layers.map((l) => {
+      const items = hs.filter((h) => !seen.has(h.id) && h.targetNode !== undefined && l.nodeNames.includes(h.targetNode));
+      items.forEach((h) => seen.add(h.id));
+      return { key: l.key, label: l.label as string | null, items };
+    });
+    const rest = hs.filter((h) => !seen.has(h.id));
+    if (rest.length) groups.push({ key: 'other', label: 'Other parts', items: rest });
+    return groups.filter((g) => g.items.length > 0);
+  }, [manifest.hotspots, layers]);
   const select = useCallback(
     (id: string) => {
       setSelectedId((prev) => (prev === id ? null : id));
@@ -379,23 +393,7 @@ export default function VisualPlayerShell({ visual, onEvent, serverCompleted, fo
               <p className="mt-2 text-sm text-muted-foreground">Part names are hidden while you practise.</p>
             ) : (
               <>
-            <ul className="mt-2 flex flex-wrap gap-2">
-              {manifest.hotspots.map((h) => (
-                <li key={h.id}>
-                  <button
-                    type="button"
-                    aria-pressed={selectedId === h.id}
-                    onClick={() => select(h.id)}
-                    className={`rounded-full border px-3 py-1 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary ${
-                      selectedId === h.id ? 'border-primary bg-primary text-primary-foreground' : 'border-border text-foreground hover:bg-muted'
-                    }`}
-                  >
-                    {h.label}
-                  </button>
-                </li>
-              ))}
-            </ul>
-            <div aria-live="polite" className="mt-3 min-h-[2.5rem] text-sm">
+            <div aria-live="polite" className="mt-2 min-h-[2.5rem] text-sm">
               {selected ? (
                 <p>
                   <span className="font-semibold text-foreground">{selected.label}. </span>
@@ -405,6 +403,27 @@ export default function VisualPlayerShell({ visual, onEvent, serverCompleted, fo
                 <p className="text-muted-foreground">Choose a part to learn about it.</p>
               )}
             </div>
+            {partGroups.map((g) => (
+              <div key={g.key} className={g.label ? 'mt-3' : undefined}>
+                {g.label && <h4 className="text-xs font-medium text-muted-foreground">{g.label}</h4>}
+                <ul className="mt-2 flex flex-wrap gap-2" aria-label={g.label ?? undefined}>
+                  {g.items.map((h) => (
+                    <li key={h.id}>
+                      <button
+                        type="button"
+                        aria-pressed={selectedId === h.id}
+                        onClick={() => select(h.id)}
+                        className={`rounded-full border px-3 py-1 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary ${
+                          selectedId === h.id ? 'border-primary bg-primary text-primary-foreground' : 'border-border text-foreground hover:bg-muted'
+                        }`}
+                      >
+                        {h.label}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
               </>
             )}
           </section>

@@ -1,0 +1,549 @@
+{
+  "schemaVersion": "1.0",
+  "kind": "MODEL_3D",
+  "title": "Human heart (BodyParts3D 4.0), preview",
+  "model": {
+    "format": "glb",
+    "initialCamera": {
+      "position": [
+        0.0,
+        0.6,
+        7.0
+      ],
+      "target": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "layers": [
+      {
+        "key": "heart-wall",
+        "label": "Heart wall",
+        "nodeNames": [
+          "Wall of left atrium",
+          "Wall of right atrium",
+          "Wall of ventricle"
+        ],
+        "visibleByDefault": true
+      },
+      {
+        "key": "chambers",
+        "label": "Chambers (cavities)",
+        "nodeNames": [
+          "Cavity of left ventricle",
+          "Cavity of right ventricle",
+          "Cavity of right atrium",
+          "Cavity of left atrium"
+        ],
+        "visibleByDefault": true
+      },
+      {
+        "key": "valves",
+        "label": "Valves",
+        "nodeNames": [
+          "Pulmonary valve",
+          "Mitral valve",
+          "Tricuspid valve",
+          "Aortic valve"
+        ],
+        "visibleByDefault": true
+      },
+      {
+        "key": "papillary-muscles",
+        "label": "Papillary muscles",
+        "nodeNames": [
+          "Anterolateral head of lateral papillary muscle of left ventricle",
+          "Anterior papillary muscle of right ventricle",
+          "Lateral papillary muscle of left ventricle",
+          "Posterior papillary muscle of right ventricle",
+          "Septal papillary muscle of right ventricle"
+        ],
+        "visibleByDefault": true
+      },
+      {
+        "key": "coronary-arteries",
+        "label": "Coronary arteries",
+        "nodeNames": [
+          "Trunk of anterior interventricular branch of left coronary artery",
+          "First right anterior branch of anterior interventricular branch of left coronary artery",
+          "Diagonal branch of anterior descending branch of left coronary artery",
+          "Third right anterior branch of anterior interventricular branch of left coronary artery",
+          "Conus branch of anterior interventricular branch of left coronary artery",
+          "Second right anterior branch of anterior interventricular branch of left coronary artery",
+          "Circumflex branch of left coronary artery",
+          "Marginal branch of right coronary artery",
+          "Right conus artery",
+          "First anterior ventricular branch of right coronary artery",
+          "Posterior interventricular branch of right coronary artery",
+          "First posterior ventricular branch of right coronary artery",
+          "Trunk of right coronary artery",
+          "Trunk of left coronary artery"
+        ],
+        "visibleByDefault": true
+      },
+      {
+        "key": "cardiac-veins",
+        "label": "Cardiac veins",
+        "nodeNames": [
+          "Coronary sinus",
+          "Great cardiac vein",
+          "Small cardiac vein",
+          "Right marginal vein",
+          "Anterior interventricular vein",
+          "Middle cardiac vein",
+          "Posterior vein of left ventricle",
+          "Left marginal vein",
+          "Anterior cardiac vein"
+        ],
+        "visibleByDefault": true
+      },
+      {
+        "key": "great-vessels",
+        "label": "Great vessels",
+        "nodeNames": [
+          "Ascending aorta",
+          "Arch of aorta",
+          "Pulmonary trunk",
+          "Left pulmonary artery",
+          "Right pulmonary artery",
+          "Superior vena cava",
+          "Inferior vena cava",
+          "Left superior pulmonary vein",
+          "Left inferior pulmonary vein",
+          "Right superior pulmonary vein",
+          "Right inferior pulmonary vein"
+        ],
+        "visibleByDefault": true
+      }
+    ]
+  },
+  "hotspots": [
+    {
+      "id": "wall-of-left-atrium",
+      "label": "Wall of left atrium",
+      "targetNode": "Wall of left atrium",
+      "explanation": "Name from BodyParts3D 4.0 (FMA9531). Teaching text has not been written yet; it needs expert review."
+    },
+    {
+      "id": "wall-of-right-atrium",
+      "label": "Wall of right atrium",
+      "targetNode": "Wall of right atrium",
+      "explanation": "Name from BodyParts3D 4.0 (FMA9457). Teaching text has not been written yet; it needs expert review."
+    },
+    {
+      "id": "wall-of-ventricle",
+      "label": "Wall of ventricle",
+      "targetNode": "Wall of ventricle",
+      "explanation": "Name from BodyParts3D 4.0 (FMA13884). Teaching text has not been written yet; it needs expert review."
+    },
+    {
+      "id": "cavity-of-left-ventricle",
+      "label": "Cavity of left ventricle",
+      "targetNode": "Cavity of left ventricle",
+      "explanation": "Name from BodyParts3D 4.0 (FMA9466). Teaching text has not been written yet; it needs expert review."
+    },
+    {
+      "id": "cavity-of-right-ventricle",
+      "label": "Cavity of right ventricle",
+      "targetNode": "Cavity of right ventricle",
+      "explanation": "Name from BodyParts3D 4.0 (FMA9291). Teaching text has not been written yet; it needs expert review."
+    },
+    {
+      "id": "cavity-of-right-atrium",
+      "label": "Cavity of right atrium",
+      "targetNode": "Cavity of right atrium",
+      "explanation": "Name from BodyParts3D 4.0 (FMA11359). Teaching text has not been written yet; it needs expert review."
+    },
+    {
+      "id": "cavity-of-left-atrium",
+      "label": "Cavity of left atrium",
+      "targetNode": "Cavity of left atrium",
+      "explanation": "Name from BodyParts3D 4.0 (FMA9465). Teaching text has not been written yet; it needs expert review."
+    },
+    {
+      "id": "pulmonary-valve",
+      "label": "Pulmonary valve",
+      "targetNode": "Pulmonary valve",
+      "explanation": "Name from BodyParts3D 4.0. Teaching text has not been written yet; it needs expert review."
+    },
+    {
+      "id": "mitral-valve",
+      "label": "Mitral valve",
+      "targetNode": "Mitral valve",
+      "explanation": "Name from BodyParts3D 4.0. Teaching text has not been written yet; it needs expert review."
+    },
+    {
+      "id": "tricuspid-valve",
+      "label": "Tricuspid valve",
+      "targetNode": "Tricuspid valve",
+      "explanation": "Name from BodyParts3D 4.0. Teaching text has not been written yet; it needs expert review."
+    },
+    {
+      "id": "aortic-valve",
+      "label": "Aortic valve",
+      "targetNode": "Aortic valve",
+      "explanation": "Name from BodyParts3D 4.0. Teaching text has not been written yet; it needs expert review."
+    },
+    {
+      "id": "anterolateral-head-of-lateral-papillary-muscle-of-left-ventricle",
+      "label": "Anterolateral head of lateral papillary muscle of left ventricle",
+      "targetNode": "Anterolateral head of lateral papillary muscle of left ventricle",
+      "explanation": "Name from BodyParts3D 4.0 (FMA7265). Teaching text has not been written yet; it needs expert review."
+    },
+    {
+      "id": "anterior-papillary-muscle-of-right-ventricle",
+      "label": "Anterior papillary muscle of right ventricle",
+      "targetNode": "Anterior papillary muscle of right ventricle",
+      "explanation": "Name from BodyParts3D 4.0 (FMA7260). Teaching text has not been written yet; it needs expert review."
+    },
+    {
+      "id": "lateral-papillary-muscle-of-left-ventricle",
+      "label": "Lateral papillary muscle of left ventricle",
+      "targetNode": "Lateral papillary muscle of left ventricle",
+      "explanation": "Name from BodyParts3D 4.0 (FMA7264). Teaching text has not been written yet; it needs expert review."
+    },
+    {
+      "id": "posterior-papillary-muscle-of-right-ventricle",
+      "label": "Posterior papillary muscle of right ventricle",
+      "targetNode": "Posterior papillary muscle of right ventricle",
+      "explanation": "Name from BodyParts3D 4.0 (FMA7261). Teaching text has not been written yet; it needs expert review."
+    },
+    {
+      "id": "septal-papillary-muscle-of-right-ventricle",
+      "label": "Septal papillary muscle of right ventricle",
+      "targetNode": "Septal papillary muscle of right ventricle",
+      "explanation": "Name from BodyParts3D 4.0 (FMA7262). Teaching text has not been written yet; it needs expert review."
+    },
+    {
+      "id": "trunk-of-anterior-interventricular-branch-of-left-coronary-arter",
+      "label": "Trunk of anterior interventricular branch of left coronary artery",
+      "targetNode": "Trunk of anterior interventricular branch of left coronary artery",
+      "explanation": "Name from BodyParts3D 4.0 (FMA74912). Teaching text has not been written yet; it needs expert review."
+    },
+    {
+      "id": "first-right-anterior-branch-of-anterior-interventricular-branch",
+      "label": "First right anterior branch of anterior interventricular branch of left coronary artery",
+      "targetNode": "First right anterior branch of anterior interventricular branch of left coronary artery",
+      "explanation": "Name from BodyParts3D 4.0 (FMA3872). Teaching text has not been written yet; it needs expert review."
+    },
+    {
+      "id": "diagonal-branch-of-anterior-descending-branch-of-left-coronary-a",
+      "label": "Diagonal branch of anterior descending branch of left coronary artery",
+      "targetNode": "Diagonal branch of anterior descending branch of left coronary artery",
+      "explanation": "Name from BodyParts3D 4.0 (FMA3860). Teaching text has not been written yet; it needs expert review."
+    },
+    {
+      "id": "third-right-anterior-branch-of-anterior-interventricular-branch",
+      "label": "Third right anterior branch of anterior interventricular branch of left coronary artery",
+      "targetNode": "Third right anterior branch of anterior interventricular branch of left coronary artery",
+      "explanation": "Name from BodyParts3D 4.0 (FMA3876). Teaching text has not been written yet; it needs expert review."
+    },
+    {
+      "id": "conus-branch-of-anterior-interventricular-branch-of-left-coronar",
+      "label": "Conus branch of anterior interventricular branch of left coronary artery",
+      "targetNode": "Conus branch of anterior interventricular branch of left coronary artery",
+      "explanation": "Name from BodyParts3D 4.0 (FMA3868). Teaching text has not been written yet; it needs expert review."
+    },
+    {
+      "id": "second-right-anterior-branch-of-anterior-interventricular-branch",
+      "label": "Second right anterior branch of anterior interventricular branch of left coronary artery",
+      "targetNode": "Second right anterior branch of anterior interventricular branch of left coronary artery",
+      "explanation": "Name from BodyParts3D 4.0 (FMA3874). Teaching text has not been written yet; it needs expert review."
+    },
+    {
+      "id": "circumflex-branch-of-left-coronary-artery",
+      "label": "Circumflex branch of left coronary artery",
+      "targetNode": "Circumflex branch of left coronary artery",
+      "explanation": "Name from BodyParts3D 4.0 (FMA3895). Teaching text has not been written yet; it needs expert review."
+    },
+    {
+      "id": "marginal-branch-of-right-coronary-artery",
+      "label": "Marginal branch of right coronary artery",
+      "targetNode": "Marginal branch of right coronary artery",
+      "explanation": "Name from BodyParts3D 4.0 (FMA3818). Teaching text has not been written yet; it needs expert review."
+    },
+    {
+      "id": "right-conus-artery",
+      "label": "Right conus artery",
+      "targetNode": "Right conus artery",
+      "explanation": "Name from BodyParts3D 4.0 (FMA3807). Teaching text has not been written yet; it needs expert review."
+    },
+    {
+      "id": "first-anterior-ventricular-branch-of-right-coronary-artery",
+      "label": "First anterior ventricular branch of right coronary artery",
+      "targetNode": "First anterior ventricular branch of right coronary artery",
+      "explanation": "Name from BodyParts3D 4.0 (FMA3815). Teaching text has not been written yet; it needs expert review."
+    },
+    {
+      "id": "posterior-interventricular-branch-of-right-coronary-artery",
+      "label": "Posterior interventricular branch of right coronary artery",
+      "targetNode": "Posterior interventricular branch of right coronary artery",
+      "explanation": "Name from BodyParts3D 4.0 (FMA3840). Teaching text has not been written yet; it needs expert review."
+    },
+    {
+      "id": "first-posterior-ventricular-branch-of-right-coronary-artery",
+      "label": "First posterior ventricular branch of right coronary artery",
+      "targetNode": "First posterior ventricular branch of right coronary artery",
+      "explanation": "Name from BodyParts3D 4.0 (FMA3837). Teaching text has not been written yet; it needs expert review."
+    },
+    {
+      "id": "trunk-of-right-coronary-artery",
+      "label": "Trunk of right coronary artery",
+      "targetNode": "Trunk of right coronary artery",
+      "explanation": "Name from BodyParts3D 4.0 (FMA3802). Teaching text has not been written yet; it needs expert review."
+    },
+    {
+      "id": "trunk-of-left-coronary-artery",
+      "label": "Trunk of left coronary artery",
+      "targetNode": "Trunk of left coronary artery",
+      "explanation": "Name from BodyParts3D 4.0 (FMA3855). Teaching text has not been written yet; it needs expert review."
+    },
+    {
+      "id": "coronary-sinus",
+      "label": "Coronary sinus",
+      "targetNode": "Coronary sinus",
+      "explanation": "Name from BodyParts3D 4.0 (FMA4706). Teaching text has not been written yet; it needs expert review."
+    },
+    {
+      "id": "great-cardiac-vein",
+      "label": "Great cardiac vein",
+      "targetNode": "Great cardiac vein",
+      "explanation": "Name from BodyParts3D 4.0 (FMA4707). Teaching text has not been written yet; it needs expert review."
+    },
+    {
+      "id": "small-cardiac-vein",
+      "label": "Small cardiac vein",
+      "targetNode": "Small cardiac vein",
+      "explanation": "Name from BodyParts3D 4.0 (FMA4714). Teaching text has not been written yet; it needs expert review."
+    },
+    {
+      "id": "right-marginal-vein",
+      "label": "Right marginal vein",
+      "targetNode": "Right marginal vein",
+      "explanation": "Name from BodyParts3D 4.0 (FMA4716). Teaching text has not been written yet; it needs expert review."
+    },
+    {
+      "id": "anterior-interventricular-vein",
+      "label": "Anterior interventricular vein",
+      "targetNode": "Anterior interventricular vein",
+      "explanation": "Name from BodyParts3D 4.0 (FMA66403). Teaching text has not been written yet; it needs expert review."
+    },
+    {
+      "id": "middle-cardiac-vein",
+      "label": "Middle cardiac vein",
+      "targetNode": "Middle cardiac vein",
+      "explanation": "Name from BodyParts3D 4.0 (FMA4713). Teaching text has not been written yet; it needs expert review."
+    },
+    {
+      "id": "posterior-vein-of-left-ventricle",
+      "label": "Posterior vein of left ventricle",
+      "targetNode": "Posterior vein of left ventricle",
+      "explanation": "Name from BodyParts3D 4.0 (FMA4712). Teaching text has not been written yet; it needs expert review."
+    },
+    {
+      "id": "left-marginal-vein",
+      "label": "Left marginal vein",
+      "targetNode": "Left marginal vein",
+      "explanation": "Name from BodyParts3D 4.0 (FMA4708). Teaching text has not been written yet; it needs expert review."
+    },
+    {
+      "id": "anterior-cardiac-vein",
+      "label": "Anterior cardiac vein",
+      "targetNode": "Anterior cardiac vein",
+      "explanation": "Name from BodyParts3D 4.0 (FMA76767). Teaching text has not been written yet; it needs expert review."
+    },
+    {
+      "id": "ascending-aorta",
+      "label": "Ascending aorta",
+      "targetNode": "Ascending aorta",
+      "explanation": "Name from BodyParts3D 4.0 (FMA3736). Teaching text has not been written yet; it needs expert review."
+    },
+    {
+      "id": "arch-of-aorta",
+      "label": "Arch of aorta",
+      "targetNode": "Arch of aorta",
+      "explanation": "Name from BodyParts3D 4.0 (FMA3768). Teaching text has not been written yet; it needs expert review."
+    },
+    {
+      "id": "pulmonary-trunk",
+      "label": "Pulmonary trunk",
+      "targetNode": "Pulmonary trunk",
+      "explanation": "Name from BodyParts3D 4.0 (FMA8612). Teaching text has not been written yet; it needs expert review."
+    },
+    {
+      "id": "left-pulmonary-artery",
+      "label": "Left pulmonary artery",
+      "targetNode": "Left pulmonary artery",
+      "explanation": "Name from BodyParts3D 4.0 (FMA50873). Teaching text has not been written yet; it needs expert review."
+    },
+    {
+      "id": "right-pulmonary-artery",
+      "label": "Right pulmonary artery",
+      "targetNode": "Right pulmonary artery",
+      "explanation": "Name from BodyParts3D 4.0 (FMA50872). Teaching text has not been written yet; it needs expert review."
+    },
+    {
+      "id": "superior-vena-cava",
+      "label": "Superior vena cava",
+      "targetNode": "Superior vena cava",
+      "explanation": "Name from BodyParts3D 4.0 (FMA4720). Teaching text has not been written yet; it needs expert review."
+    },
+    {
+      "id": "inferior-vena-cava",
+      "label": "Inferior vena cava",
+      "targetNode": "Inferior vena cava",
+      "explanation": "Name from BodyParts3D 4.0 (FMA10951). Teaching text has not been written yet; it needs expert review."
+    },
+    {
+      "id": "left-superior-pulmonary-vein",
+      "label": "Left superior pulmonary vein",
+      "targetNode": "Left superior pulmonary vein",
+      "explanation": "Name from BodyParts3D 4.0 (FMA49916). Teaching text has not been written yet; it needs expert review."
+    },
+    {
+      "id": "left-inferior-pulmonary-vein",
+      "label": "Left inferior pulmonary vein",
+      "targetNode": "Left inferior pulmonary vein",
+      "explanation": "Name from BodyParts3D 4.0 (FMA49913). Teaching text has not been written yet; it needs expert review."
+    },
+    {
+      "id": "right-superior-pulmonary-vein",
+      "label": "Right superior pulmonary vein",
+      "targetNode": "Right superior pulmonary vein",
+      "explanation": "Name from BodyParts3D 4.0 (FMA49914). Teaching text has not been written yet; it needs expert review."
+    },
+    {
+      "id": "right-inferior-pulmonary-vein",
+      "label": "Right inferior pulmonary vein",
+      "targetNode": "Right inferior pulmonary vein",
+      "explanation": "Name from BodyParts3D 4.0 (FMA49911). Teaching text has not been written yet; it needs expert review."
+    }
+  ],
+  "sequences": [
+    {
+      "key": "tour",
+      "title": "Guided tour",
+      "steps": [
+        {
+          "atMs": 0,
+          "caption": "Front view of the whole model.",
+          "camera": {
+            "position": [
+              0.0,
+              0.6,
+              7.0
+            ],
+            "target": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "visibleLayers": [
+            "heart-wall",
+            "chambers",
+            "valves",
+            "papillary-muscles",
+            "coronary-arteries",
+            "cardiac-veins",
+            "great-vessels"
+          ]
+        },
+        {
+          "atMs": 3500,
+          "caption": "Heart wall hidden: Cavity of right atrium, Cavity of right ventricle, Cavity of left atrium and Cavity of left ventricle.",
+          "camera": {
+            "position": [
+              0.0,
+              0.6,
+              7.0
+            ],
+            "target": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "visibleLayers": [
+            "chambers",
+            "great-vessels"
+          ]
+        },
+        {
+          "atMs": 7000,
+          "caption": "Walls and cavities hidden: the valves and the papillary muscles.",
+          "camera": {
+            "position": [
+              0.19,
+              1.74,
+              5.91
+            ],
+            "target": [
+              0.19,
+              -0.26,
+              0.31
+            ]
+          },
+          "visibleLayers": [
+            "valves",
+            "papillary-muscles"
+          ]
+        },
+        {
+          "atMs": 10500,
+          "caption": "Coronary arteries and cardiac veins on their own.",
+          "camera": {
+            "position": [
+              0.0,
+              0.6,
+              7.0
+            ],
+            "target": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "visibleLayers": [
+            "coronary-arteries",
+            "cardiac-veins"
+          ]
+        },
+        {
+          "atMs": 14000,
+          "caption": "Back to the whole model.",
+          "camera": {
+            "position": [
+              0.0,
+              0.6,
+              7.0
+            ],
+            "target": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "visibleLayers": [
+            "heart-wall",
+            "chambers",
+            "valves",
+            "papillary-muscles",
+            "coronary-arteries",
+            "cardiac-veins",
+            "great-vessels"
+          ]
+        }
+      ]
+    }
+  ],
+  "fallback": {
+    "assetVersionId": "6b0e3f1c-5a2d-4e8f-9c71-2d4a8b6e0f02",
+    "kind": "png"
+  },
+  "accessibility": {
+    "description": "A 3D model of the human heart seen from the front, built from the BodyParts3D 4.0 dataset. The outside shows the heart wall with the coronary arteries and cardiac veins on its surface, and the great vessels at the top. The cavities of the four chambers, the four valves and the papillary muscles are inside; switch the heart wall layer off to see them. Every part can also be chosen from the Parts list.",
+    "reducedMotionSupported": true
+  }
+}

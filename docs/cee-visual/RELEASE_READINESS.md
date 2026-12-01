@@ -2,6 +2,18 @@
 
 30 November 2026 · PR #6 (`feat/cee-visual-foundation` → `recovery/production-nov12`) at `3239045`
 
+## Update, 1 Dec: a real heart model in the preview lab
+
+- The player lab (previews only; production answers 404) now shows a **real 3D human heart** instead of test shapes:
+  BodyParts3D 4.0, the release `HEART_PILOT_PLAN.md` recommends, under CC BY 4.0 with the licensor's exact
+  attribution and a list of changes. 62 named parts, 7 layers, 50 selectable parts, a 5-step tour, a 2D front view
+  for devices without 3D, and five "find the part" practice tasks. It passes the same checks as an upload.
+- **No teaching text was written.** Part names are the dataset's own; every part and practice answer says its
+  explanation still needs an author and expert review. The source project's own descriptions were not used.
+- The files live in `content/cee-visual-pilot/heart/` (not `public/`) until a rights reviewer signs off the
+  checklist in its `ATTRIBUTION.md`. It is not in the asset library and not in any lesson.
+- Objective 9 moves from "plan ready" to "candidate model in preview, awaiting rights and expert review".
+
 ## Update, 30 Nov evening
 
 - **Decision 3 is done.** You approved deploying PR #6. It was merged (`a15e0f9`) and is live on samyakcee.com
@@ -51,7 +63,7 @@ expert for the Human Heart pilot and the SA-node question, and a rights reviewer
 | 6 | MEC syllabus ingestion and verification | Workflow built | CSV import with dry run, document fingerprint, two-director verification, frozen once verified (`SYLLABUS_WORKFLOW.md`) | The official MEC document and two directors |
 | 7 | Secure visual upload pipeline | Done | Signed single-use uploads, private quarantine, server checks, three-gate review, promotion only after a clean scan | — |
 | 8 | Malware scanning | Slot ready | Every upload stays "not scanned" and unpublishable until a scanner is set | D7 (decision 2) |
-| 9 | Human Heart pilot, licensed assets | Plan ready, no content made | `HEART_PILOT_PLAN.md`: licences checked at source; one candidate excluded (non-commercial), two cited IDs not found | Your choice of model, a rights reviewer |
+| 9 | Human Heart pilot, licensed assets | Candidate model in the preview lab (1 Dec); no teaching content made | `HEART_PILOT_PLAN.md`; BodyParts3D 4.0 heart (CC BY 4.0) built by `scripts/cee/pilot/build_heart_glb.py`, checked by `pilotHeart.test.ts` and 19 browser checks | A rights reviewer, then a subject expert and authors |
 | 10 | SA-node inconsistency | Review packet ready | `SA_NODE_REVIEW_PACKET.md`: both draft statements, six sources, a decision record | A qualified reviewer |
 | 11 | Hotspots, layers, tours, objectives, assessments | Done (30 Nov) | Objectives on the syllabus, in lessons, linked to questions, shown to students; parts, layers and tour editor with live preview | — |
 | 12 | Writer → reviewer → publisher → student | Done locally, development and production builds | See below | A staging run |
