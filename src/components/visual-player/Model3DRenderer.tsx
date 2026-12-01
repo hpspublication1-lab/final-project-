@@ -36,6 +36,8 @@ export interface Model3DRendererProps {
   onProgress(fraction: number | null): void;
   onError(code: string): void;
   onSelectHotspot(id: string): void;
+  /** Practice: every click on the model, as the listed part it hit (null if none). */
+  onModelClick?(hotspotId: string | null): void;
   onContextLost(): void;
   onContextRestored(): void;
   onInteract(): void;
@@ -287,11 +289,13 @@ function Scene(props: Model3DRendererProps & { model: LoadedModel }) {
       const name = model.nameOf.get(o);
       const id = name === undefined ? undefined : hotspotByNode.get(name);
       if (id) {
+        props.onModelClick?.(id);
         onSelectHotspot(id);
         return;
       }
       o = o.parent;
     }
+    props.onModelClick?.(null);
   };
 
   return (
@@ -303,7 +307,7 @@ function Scene(props: Model3DRendererProps & { model: LoadedModel }) {
       {manifest.hotspots
         .filter((h) => !h.targetNode && h.position)
         .map((h) => (
-          <mesh key={h.id} position={h.position} onClick={(e) => (e.stopPropagation(), onSelectHotspot(h.id))}>
+          <mesh key={h.id} position={h.position} onClick={(e) => (e.stopPropagation(), props.onModelClick?.(h.id), onSelectHotspot(h.id))}>
             <sphereGeometry args={[0.06, 16, 16]} />
             <meshStandardMaterial color={h.id === selectedHotspotId ? '#00BFA5' : '#5243E0'} />
           </mesh>

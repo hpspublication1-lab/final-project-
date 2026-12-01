@@ -69,3 +69,14 @@ GROUP BY 1 HAVING count(*) >= 5 ORDER BY 3 DESC LIMIT 20;
 \echo '10. Review backlog: open reviews by gate, and the oldest'
 SELECT gate, count(*) AS open, min(requested_at) AS oldest
 FROM cee_review_requests WHERE status = 'OPEN' GROUP BY 1 ORDER BY 3;
+
+\echo '11. Practice: parts most often missed (first tries and all tries, live lessons)'
+SELECT t.id AS task_id, left(t.prompt, 60) AS prompt, t.target_hotspot_id AS answer,
+       count(*) AS tries,
+       round(100.0 * count(*) FILTER (WHERE NOT a.correct) / count(*), 1) AS pct_wrong,
+       mode() WITHIN GROUP (ORDER BY a.picked_hotspot_id) FILTER (WHERE NOT a.correct) AS most_common_wrong_pick
+FROM cee_identify_attempts a
+JOIN cee_identify_tasks t ON t.id = a.task_id
+JOIN cee_publications p ON p.id = a.publication_id AND p.superseded_at IS NULL AND p.archived_at IS NULL
+WHERE a.submitted_at > now() - make_interval(days => :days)
+GROUP BY t.id, t.prompt, t.target_hotspot_id HAVING count(*) >= 5 ORDER BY pct_wrong DESC LIMIT 20;

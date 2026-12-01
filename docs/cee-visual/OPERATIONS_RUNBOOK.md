@@ -22,7 +22,7 @@
 **Daily while the pilot runs**, and after every change:
 
 - **Vercel runtime errors** for the project, routes `/api/v1/cee`, `/cee/visual` and `/admin/cee-visual`. Every unexpected error is logged as `[cee-visual] <route> <requestId> unexpected error: …`, and the same `requestId` is in the response the user got, so a screenshot from a user leads straight to the log line.
-- **`scripts/cee/ops/health.sql`** (read-only), against the production database:
+- **`scripts/cee/ops/health.sql`** (read-only, eleven checks), against the production database:
 
 | # | Shows | Act when |
 |---|---|---|
@@ -36,6 +36,7 @@
 | 8 | Opened and completed per live lesson | A lesson opened often but rarely completed: ask the subject expert to look |
 | 9 | Questions most often answered wrong | Over 70 % wrong on 5+ answers: ask the question reviewer to check the key and wording |
 | 10 | Open reviews by gate, oldest first | Anything older than a week |
+| 11 | Practice tasks most often missed, with the most common wrong click | Over 60 % wrong on 5+ tries: the prompt may be unclear or the part hard to reach; ask the subject expert |
 
 The blueprint also asks for API p95 latency, player startup time and worker queue depth. Vercel's observability shows
 p95 latency per route. Startup time needs a timing field on `PLAYER_READY`, which the player doesn't send yet. There is

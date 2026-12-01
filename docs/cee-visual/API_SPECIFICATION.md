@@ -81,6 +81,7 @@ Next.js route handlers under `src/app/api/v1/cee/…`. This adapts `05_API_CONTR
 | `GET /api/v1/cee/me/lessons/:id/progress` | Own progress for one lesson | Signed in | |
 | `POST /api/v1/cee/me/lessons/:id/events` | Up to 50 events per call | Signed in | Each `{eventId: uuid, type, occurredAt, assetVersionId?, payload ≤ 8 KB}`; duplicates reported `{duplicate: true}`, no credit |
 | `POST /api/v1/cee/me/lessons/:id/attempts` | Submit MCQ answers | Signed in | `Idempotency-Key` required. Graded on the server against the pinned revisions, reusing the grading in `src/app/api/exams/submit/route.ts:185`. Returns score, the correct option and the rationale **after** submission |
+| `POST /api/v1/cee/me/lessons/:id/practice` | Answer a "find the part" practice task | Signed in | `Idempotency-Key` required. Body `{taskId, hotspotId|null}`. Checked on the server; returns `{correct, correctHotspotId, explanation, replay}`, the answer only after the click. Practice only: never changes progress. The lesson payload's `practice` lists prompts only |
 | `POST /api/v1/cee/me/lessons/:id/complete` | Ask the server to recompute completion | Signed in | Body ignored; the server decides from events, objectives and best attempt |
 
 ## 4. CMS routes (`/api/v1/cee/admin/…`)
@@ -103,6 +104,8 @@ Next.js route handlers under `src/app/api/v1/cee/…`. This adapts `05_API_CONTR
 | `PATCH /admin/lesson-revisions/:id` | `EDITOR`, revision must be `DRAFT` | 409 otherwise. `objectiveIds` must come from the mapped topic or below, once each, and must keep every objective a question in the draft checks (400) |
 | `POST /admin/lesson-revisions/:id/mappings` | `EDITOR` proposes; `ACADEMIC_DIRECTOR` approves | Cross-program needs `cross_program: true` and its own review |
 | `POST /admin/lesson-revisions/:id/submit` | `EDITOR` | `DRAFT → IN_REVIEW`; opens the six gate requests |
+| `POST /admin/lesson-revisions/:id/practice` | `EDITOR` (scoped), draft only | "Find the part" practice task `{prompt, targetHotspotId, explanation?}`. 422 `PRACTICE_INVALID` without a 3D model as the main visual or for a part it doesn't list; at most 30 per lesson. Lesson detail returns `practiceTasks` (with the answer's label) and `practiceParts`. Tasks carry into the next revision |
+| `DELETE /admin/lesson-revisions/:id/practice/:taskId` | Same | Draft only |
 | `POST /admin/publications/:id/archive` | `PUBLISHER` or `ACADEMIC_DIRECTOR` for the course (no separation-of-duties check: it's a safety action) | Body `{reason}` (10–500 characters, audited). Takes the live lesson offline: the revision becomes `ARCHIVED` and students get 404; progress is kept. Retrying is harmless; a replaced publication answers 409. Bringing it back means a new revision through review |
 | `GET /admin/lessons/:id/history` | Any CEE CMS role for the program | Revisions, decisions, publications, audit |
 | `POST /admin/assets` | `ANIMATOR` or `EDITOR` | Kind, title, licence, credit |
@@ -116,7 +119,6 @@ Next.js route handlers under `src/app/api/v1/cee/…`. This adapts `05_API_CONTR
 | `POST /admin/reviews/:id/assign` | `ACADEMIC_DIRECTOR` | |
 | `POST /admin/reviews/:id/decision` | The gate's reviewer role; not the creator | Appends a decision; `REQUEST_CHANGES` moves the revision to `CHANGES_REQUESTED` |
 | `POST /admin/publications` | `PUBLISHER`; not the author | `Idempotency-Key` required; calls `cee_publish_revision` |
-| `POST /admin/publications/:id/archive` | `PUBLISHER` | Keeps history; student attempts untouched |
 | `GET/POST /admin/roles` | Super admin only | Grants and revokes scoped CEE roles; audited |
 | `GET /admin/audit` | `audit:view` + CEE scope | |
 | `PUT /admin/settings/cee_visual_enabled` | Super admin | Feature flag |

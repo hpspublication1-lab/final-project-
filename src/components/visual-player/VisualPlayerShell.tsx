@@ -33,6 +33,17 @@ export interface VisualPlayerShellProps {
   onDebugReady?(api: { loseContext(): void }): void;
   /** Visual editor only (admin): current-view and click-to-pick hooks for the 3D view. */
   editor?: EditorHooks;
+  /** "Find the part" practice: while a prompt is set, part names and the tour are hidden and clicks go to onPick. */
+  practice?: PracticeHooks;
+  /** Tells the page whether the 3D view is showing (practice needs it). */
+  onViewChange?(in3D: boolean): void;
+}
+
+export interface PracticeHooks {
+  prompt: string | null;
+  /** After an answer: the part that was asked for, highlighted and labelled. */
+  reveal: string | null;
+  onPick(hotspotId: string | null): void;
 }
 
 const LOAD_TIMEOUT_MS = 30_000;
@@ -70,7 +81,7 @@ const FALLBACK_COPY: Record<FallbackReason, string> = {
   USER_CHOICE: 'You’re viewing the 2D diagram.',
 };
 
-export default function VisualPlayerShell({ visual, onEvent, serverCompleted, forceNoWebGL, onDebugReady, editor }: VisualPlayerShellProps) {
+export default function VisualPlayerShell({ visual, onEvent, serverCompleted, forceNoWebGL, onDebugReady, editor, practice, onViewChange }: VisualPlayerShellProps) {
   const { manifest } = visual;
   const [state, dispatch] = useReducer(playerReducer, initialPlayerState);
   const reducedMotion = useReducedMotion();
@@ -227,6 +238,16 @@ export default function VisualPlayerShell({ visual, onEvent, serverCompleted, fo
 
   // ── Render ──────────────────────────────────────────────────────────────
   const in3D = shows3D(state);
+  useEffect(() => onViewChange?.(in3D), [in3D, onViewChange]);
+  const practising = Boolean(practice?.prompt);
+  useEffect(() => {
+    if (!practising) return;
+    // Labels, the tour and a chosen part would give the answer away.
+    setStepIndex(null);
+    setPlaying(false);
+    setSelectedId(null);
+  }, [practising]);
+  const shownSelectedId = practising ? (practice?.reveal ?? null) : selectedId;
   const inFallback = showsFallback(state);
   const imageUrl = manifest.kind === 'DIAGRAM_2D' ? (state.name === 'ERROR' ? undefined : visual.diagramUrl) : inFallback ? visual.fallbackUrl : undefined;
   const loading = state.name === 'LOADING' || state.name === 'RECOVERING';
@@ -263,7 +284,7 @@ export default function VisualPlayerShell({ visual, onEvent, serverCompleted, fo
                 manifest={manifest}
                 visibleLayers={visibleLayers}
                 highlight={highlight}
-                selectedHotspotId={selectedId}
+                selectedHotspotId={shownSelectedId}
                 camera={cameraPose}
                 cameraNonce={cameraNonce}
                 reducedMotion={reducedMotion}
@@ -274,7 +295,8 @@ export default function VisualPlayerShell({ visual, onEvent, serverCompleted, fo
                 }}
                 onProgress={setProgress}
                 onError={(code) => dispatch({ type: 'LOAD_FAILED', code })}
-                onSelectHotspot={select}
+                onSelectHotspot={practising ? () => {} : select}
+                onModelClick={practising ? practice?.onPick : undefined}
                 onContextLost={() => dispatch({ type: 'CONTEXT_LOST' })}
                 onContextRestored={() => dispatch({ type: 'CONTEXT_RESTORED' })}
                 onInteract={onInteract}
@@ -318,6 +340,12 @@ export default function VisualPlayerShell({ visual, onEvent, serverCompleted, fo
             </div>
           )}
 
+          {practising && in3D && (
+            <p className="absolute inset-x-3 top-3 rounded-lg bg-[rgba(9,13,26,0.88)] px-3 py-2 text-sm font-medium text-white" aria-hidden="true">
+              Find: {practice?.prompt}
+            </p>
+          )}
+
           {step && (
             <p className="absolute inset-x-3 bottom-3 rounded-lg bg-[rgba(9,13,26,0.82)] px-3 py-2 text-sm text-white" aria-hidden="true">
               {step.caption}
@@ -347,6 +375,10 @@ export default function VisualPlayerShell({ visual, onEvent, serverCompleted, fo
             <h3 id="vp-parts" className="text-sm font-semibold text-foreground">
               Parts
             </h3>
+            {practising ? (
+              <p className="mt-2 text-sm text-muted-foreground">Part names are hidden while you practise.</p>
+            ) : (
+              <>
             <ul className="mt-2 flex flex-wrap gap-2">
               {manifest.hotspots.map((h) => (
                 <li key={h.id}>
@@ -373,6 +405,8 @@ export default function VisualPlayerShell({ visual, onEvent, serverCompleted, fo
                 <p className="text-muted-foreground">Choose a part to learn about it.</p>
               )}
             </div>
+              </>
+            )}
           </section>
         )}
 
@@ -403,6 +437,10 @@ export default function VisualPlayerShell({ visual, onEvent, serverCompleted, fo
             <h3 id="vp-tour" className="text-sm font-semibold text-foreground">
               {sequence.title}
             </h3>
+            {practising ? (
+              <p className="mt-1 text-sm text-muted-foreground">The guided tour is paused while you practise.</p>
+            ) : (
+              <>
             <p className="mt-1 text-xs text-muted-foreground">
               {stepIndex === null ? `${sequence.steps.length} steps` : `Step ${stepIndex + 1} of ${sequence.steps.length}`}
             </p>
@@ -450,6 +488,8 @@ export default function VisualPlayerShell({ visual, onEvent, serverCompleted, fo
                 </>
               )}
             </div>
+                        </>
+            )}
           </section>
         )}
 

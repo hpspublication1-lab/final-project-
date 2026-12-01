@@ -160,6 +160,32 @@ on the development build only. On Vercel, storage URLs are on the Supabase HTTPS
 **Publishing a lesson that uses an uploaded visual stays blocked by D7**, by design: no file is
 promoted until a scanner reports it clean.
 
+## Next phase, Biology pilot: find-the-part practice (1 Dec)
+
+Blueprint: practice mode "hotspot identification" and Human Heart pilot scene 7 ("label-identification exercise").
+Built as practice only, as the blueprint asks ("do not equate clicking a hotspot with mastery"): it never counts
+toward completion or objectives.
+
+| What | How |
+|---|---|
+| Writing tasks | Lesson editor → Find-the-part practice: what to find, the part that answers it (from the main 3D visual's listed parts), an optional explanation. Draft only; carried into the next revision; reviewers see each task with its answer |
+| Keeping the answer secret | The student lesson lists prompts only; the page loader never selects the answer; the server checks the click and only then names the part |
+| Fair practice | While a task is open, part names, labels and the guided tour are hidden; layers stay usable to reach inner parts |
+| Publishing | Refused for tasks without a 3D model as the main visual, or naming a part it doesn't list; submitting refuses them earlier with the task named |
+| Accessibility | WCAG 1.1.1 exempts tests that would be invalid as text. It's never required, and without the 3D view the panel says so |
+| Monitoring | `health.sql` query 11: parts most often missed and the most common wrong click |
+
+| Evidence | Environment | Result |
+|---|---|---|
+| SQL: tasks freeze with the revision, part ids validated, attempts append-only and once per key, publication refuses broken tasks, the live lesson stays live | Postgres 16 | 118/118 (8 new) |
+| Student API: prompts only in the lesson and in every database response during the page load; checked on the server; idempotent; conflicts refused; unknown task 404; no course, no practice; progress unchanged | PostgREST 12 | 14/14 |
+| Authoring API: course scope, roles, parts of the main visual only, no main visual → refused, remove, carried into the next revision, audited | PostgREST 12 | 12/12 |
+| Chrome: student practises (wrong click, explanation, the right part labelled in 3D, correct click, summary, names and tour back after, 2D says it needs 3D); editor sees the task, starts a revision, adds and removes tasks | Chrome (SwiftShader), dev build | 22/22, axe clean on three states |
+
+Found while checking contrast: the theme's green (#10B981, 2.5:1 on white) was used for five small texts and the
+objective tick in the student lesson, and axe hadn't flagged them because it couldn't resolve their backgrounds.
+They now use an additive `--success-strong` (5.5:1; dark mode 12.4:1).
+
 ## Were the superseded migrations ever installed? (objective 3)
 
 **Not yet answerable for production**: it needs read access (the Supabase connector sign-in, or

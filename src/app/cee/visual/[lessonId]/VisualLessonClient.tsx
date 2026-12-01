@@ -9,6 +9,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import LessonSections from '@/components/visual-player/LessonSections';
 import VisualPlayerShell, { type PlayerEventDraft } from '@/components/visual-player/VisualPlayerShell';
 import VisualQuizPanel, { type GradedView } from '@/components/visual-player/VisualQuizPanel';
+import PracticePanel, { usePractice } from './PracticePanel';
 import { describeMissing } from '@/components/visual-player/completionCopy';
 import { EventQueue, resultForStatus } from '@/lib/cee-visual/eventQueue';
 import type { PlayerEvent, ResolvedVisual } from '@/lib/cee-visual/schemas';
@@ -29,6 +30,10 @@ export default function VisualLessonClient({
   const [progress, setProgress] = useState(initialProgress);
   const [visual, setVisual] = useState(initialVisual);
   const refreshed = useRef(false);
+  const [in3D, setIn3D] = useState(false);
+  const hasPractice = lesson.practice.length > 0 && visual?.manifest.kind === 'MODEL_3D';
+  const partLabel = useCallback((id: string) => visual?.manifest.hotspots.find((h) => h.id === id)?.label ?? 'part', [visual]);
+  const practice = usePractice(lesson.id, lesson.practice, partLabel);
 
   // Sections read on this visit, plus required sections the server no longer lists as missing.
   // (The server only tracks required sections, so optional ones show as read only once read here.)
@@ -143,7 +148,7 @@ export default function VisualLessonClient({
                 const met = progress.objectivesMet.includes(o.id);
                 return (
                   <li key={o.id} className="flex gap-2">
-                    <span aria-hidden className={met ? 'text-success' : 'text-muted-foreground'}>
+                    <span aria-hidden className={met ? 'text-success-strong' : 'text-muted-foreground'}>
                       {met ? '✓' : '○'}
                     </span>
                     <span className="text-foreground">
@@ -160,7 +165,8 @@ export default function VisualLessonClient({
 
       {visual ? (
         <div className="mt-6">
-          <VisualPlayerShell visual={visual} onEvent={onEvent} serverCompleted={complete} />
+          <VisualPlayerShell visual={visual} onEvent={onEvent} serverCompleted={complete} practice={hasPractice ? practice.hooks : undefined} onViewChange={setIn3D} />
+          {hasPractice && <PracticePanel tasks={lesson.practice} in3D={in3D} practice={practice} />}
         </div>
       ) : null}
 
@@ -173,7 +179,7 @@ export default function VisualLessonClient({
           <section aria-live="polite" className="rounded-xl border border-border bg-card p-4 lg:sticky lg:top-24">
             <h2 className="text-sm font-semibold text-foreground">Your progress</h2>
             {complete ? (
-              <p className="mt-2 text-sm font-medium text-success">Lesson complete.</p>
+              <p className="mt-2 text-sm font-medium text-success-strong">Lesson complete.</p>
             ) : (
               <>
                 <p className="mt-2 text-sm text-muted-foreground">To finish this lesson:</p>

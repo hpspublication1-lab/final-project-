@@ -40,6 +40,8 @@ interface Detail {
   latest: { id: string; number: number; status: string; content: Partial<DraftContent>; updatedAt: string; createdBy: string } | null;
   questions: { id: string; stem: string; options: string[]; answerKey: string; rationale: string; status: string; objectiveId: string | null }[];
   objectives: Objective[];
+  practiceTasks: { id: string; prompt: string; targetHotspotId: string; targetLabel: string | null; explanation: string | null }[];
+  practiceParts: { id: string; label: string }[] | null;
   reviews: { requestId: string; gate: string; status: string; decision: { decision: string; comments: string | null; decidedAt: string } | null }[];
   publications: { id: string; revisionId: string; publishedAt: string; active: boolean }[];
   attached: AttachedVisual[];
@@ -165,6 +167,27 @@ export default function LessonEditorClient({ lessonId }: { lessonId: string }) {
 
   const blankQuestion = { stem: '', options: ['', '', '', ''], answerKey: 'A', rationale: '', objectiveId: '' };
   const [q, setQ] = useState(blankQuestion);
+  const blankPractice = { prompt: '', targetHotspotId: '', explanation: '' };
+  const [pt, setPt] = useState(blankPractice);
+  const addPractice = () =>
+    run('practice', async () => {
+      if (!latest) return;
+      await ceeAdmin(`/lesson-revisions/${latest.id}/practice`, {
+        method: 'POST',
+        json: { prompt: pt.prompt.trim(), targetHotspotId: pt.targetHotspotId, ...(pt.explanation.trim() ? { explanation: pt.explanation.trim() } : {}) },
+      });
+      setPt(blankPractice);
+      await detail.reload();
+      return 'Practice task added.';
+    });
+  const removePractice = (taskId: string) =>
+    run('practice', async () => {
+      if (!latest) return;
+      await ceeAdmin(`/lesson-revisions/${latest.id}/practice/${taskId}`, { method: 'DELETE' });
+      await detail.reload();
+      return 'Practice task removed.';
+    });
+
   const addQuestion = () =>
     run('question', async () => {
       if (!latest) return;
@@ -476,6 +499,70 @@ export default function LessonEditorClient({ lessonId }: { lessonId: string }) {
           {latest && (
             <LessonVisuals revisionId={latest.id} program={d.lesson.program} editable={editable} attached={d.attached ?? []} onChanged={detail.reload} />
           )}
+
+          <section className="rounded-xl border border-border bg-card p-5 space-y-3" aria-labelledby="practice-h">
+            <h2 id="practice-h" className="text-lg font-semibold">
+              Find-the-part practice
+            </h2>
+            <p className="text-sm text-muted-foreground">
+              Students are asked for a part and click it in the 3D model; the answer stays on the server until they’ve clicked. Practice only: it doesn’t count toward finishing the lesson.
+            </p>
+            {d.practiceTasks.length > 0 && (
+              <ol className="space-y-2 text-sm">
+                {d.practiceTasks.map((t, i) => (
+                  <li key={t.id} className="rounded-lg border border-border p-3">
+                    <p className="font-medium">
+                      {i + 1}. {t.prompt}
+                    </p>
+                    {t.targetLabel ? (
+                      <p className="text-muted-foreground">
+                        Answer: <span className="font-medium text-foreground">{t.targetLabel}</span>
+                      </p>
+                    ) : (
+                      <p className="text-error-strong">The main visual no longer lists this part ({t.targetHotspotId}). Remove this task, or attach a version that has it.</p>
+                    )}
+                    {t.explanation && <p className="text-muted-foreground">After answering: {t.explanation}</p>}
+                    {editable && (
+                      <button type="button" className="mt-1 text-xs text-error-strong hover:underline" disabled={busy !== null} onClick={() => removePractice(t.id)}>
+                        Remove task {i + 1}
+                      </button>
+                    )}
+                  </li>
+                ))}
+              </ol>
+            )}
+            {d.practiceParts === null ? (
+              <p className="text-sm">Attach a 3D model as the main visual to write practice tasks.</p>
+            ) : d.practiceParts.length === 0 ? (
+              <p className="text-sm">The main visual lists no parts yet. Parts are added in Visuals → Parts, layers and tour, before the version is reviewed.</p>
+            ) : editable ? (
+              <fieldset className="space-y-2 border-t border-border pt-3">
+                <legend className="text-sm font-medium">Add a practice task</legend>
+                <label className="block space-y-1 text-sm">
+                  <span>What to find, as students read it</span>
+                  <input className={inputClass} maxLength={300} value={pt.prompt} onChange={(e) => setPt({ ...pt, prompt: e.target.value })} />
+                </label>
+                <label className="block space-y-1 text-sm">
+                  <span>The part that answers it</span>
+                  <select className={inputClass} value={pt.targetHotspotId} onChange={(e) => setPt({ ...pt, targetHotspotId: e.target.value })}>
+                    <option value="">Choose a part</option>
+                    {d.practiceParts.map((p) => (
+                      <option key={p.id} value={p.id}>
+                        {p.label}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label className="block space-y-1 text-sm">
+                  <span>Shown after answering (optional)</span>
+                  <textarea className={inputClass} rows={2} maxLength={1000} value={pt.explanation} onChange={(e) => setPt({ ...pt, explanation: e.target.value })} />
+                </label>
+                <button type="button" className={buttonPrimary} disabled={busy !== null || pt.prompt.trim().length < 3 || !pt.targetHotspotId} onClick={addPractice}>
+                  {busy === 'practice' ? 'Adding…' : 'Add practice task'}
+                </button>
+              </fieldset>
+            ) : null}
+          </section>
         </div>
 
         <aside className="space-y-4">

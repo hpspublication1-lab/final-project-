@@ -54,6 +54,8 @@
   --warning-light: #FFFBEB;
   --success: #10B981;
   --success-light: #ECFDF5;
+  /* Small green text: #10B981 is 2.5:1 on white, below WCAG AA. */
+  --success-strong: #047857;
 }
 
 .dark {
@@ -90,6 +92,7 @@
   --error-strong: #FCA5A5;
   --warning-light: #261A02;
   --success-light: #032A18;
+  --success-strong: #6EE7B7;
 }
 
 @layer base {

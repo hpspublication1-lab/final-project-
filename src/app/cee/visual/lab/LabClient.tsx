@@ -100,7 +100,7 @@ export default function LabClient() {
           <section className="rounded-xl border border-border bg-card p-4" aria-live="polite">
             <h2 className="text-sm font-semibold text-foreground">Completion</h2>
             {completion.state === 'COMPLETED' ? (
-              <p className="mt-2 text-sm font-medium text-success">Complete. A real lesson would now record this on the server.</p>
+              <p className="mt-2 text-sm font-medium text-success-strong">Complete. A real lesson would now record this on the server.</p>
             ) : (
               <>
                 <p className="mt-2 text-sm text-muted-foreground">Still to do:</p>
