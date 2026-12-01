@@ -14,14 +14,30 @@ interface Task {
   id: string;
   prompt: string;
 }
-interface Result {
+export interface PracticeResult {
   correct: boolean;
   correctHotspotId: string;
   explanation: string | null;
 }
+type Result = PracticeResult;
+export type PracticeCheck = (taskId: string, hotspotId: string | null) => Promise<PracticeResult>;
+
+/** The real check: the server compares the click with the answer it alone holds. */
+export function serverCheck(lessonId: string): PracticeCheck {
+  return async (taskId, hotspotId) => {
+    const res = await fetch(`/api/v1/cee/me/lessons/${lessonId}/practice`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'idempotency-key': `practice-${crypto.randomUUID()}` },
+      body: JSON.stringify({ taskId, hotspotId }),
+    });
+    const body = (await res.json()) as { data?: PracticeResult; error?: { message: string } };
+    if (!res.ok || !body.data) throw new Error(body.error?.message ?? `The server answered ${res.status}.`);
+    return body.data;
+  };
+}
 type Phase = { name: 'idle' } | { name: 'asking'; index: number; busy: boolean; error: string | null } | { name: 'answered'; index: number; result: Result } | { name: 'done' };
 
-export function usePractice(lessonId: string, tasks: Task[], partLabel: (hotspotId: string) => string) {
+export function usePractice(tasks: Task[], check: PracticeCheck, partLabel: (hotspotId: string) => string) {
   const [phase, setPhase] = useState<Phase>({ name: 'idle' });
   const [firstTry, setFirstTry] = useState<Record<string, boolean>>({});
 
@@ -29,21 +45,14 @@ export function usePractice(lessonId: string, tasks: Task[], partLabel: (hotspot
     async (index: number, hotspotId: string | null) => {
       setPhase({ name: 'asking', index, busy: true, error: null });
       try {
-        const res = await fetch(`/api/v1/cee/me/lessons/${lessonId}/practice`, {
-          method: 'POST',
-          headers: { 'content-type': 'application/json', 'idempotency-key': `practice-${crypto.randomUUID()}` },
-          body: JSON.stringify({ taskId: tasks[index].id, hotspotId }),
-        });
-        const body = (await res.json()) as { data?: Result; error?: { message: string } };
-        if (!res.ok || !body.data) throw new Error(body.error?.message ?? `The server answered ${res.status}.`);
-        const result = body.data;
+        const result = await check(tasks[index].id, hotspotId);
         setFirstTry((f) => (tasks[index].id in f ? f : { ...f, [tasks[index].id]: result.correct }));
         setPhase({ name: 'answered', index, result });
       } catch (e) {
         setPhase({ name: 'asking', index, busy: false, error: e instanceof Error ? e.message : String(e) });
       }
     },
-    [lessonId, tasks]
+    [check, tasks]
   );
 
   const hooks: PracticeHooks | undefined = useMemo(() => {

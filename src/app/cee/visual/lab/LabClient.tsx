@@ -12,6 +12,21 @@ import VisualPlayerShell, { type PlayerEventDraft } from '@/components/visual-pl
 import { describeMissing } from '@/components/visual-player/completionCopy';
 import { computeCompletion } from '@/lib/cee-visual/completion';
 import { fixtureLesson, fixtureManifest, fixtureVisual } from '@/lib/cee-visual/devFixture';
+import PracticePanel, { usePractice, type PracticeCheck } from '../[lessonId]/PracticePanel';
+
+// Lab only (never in production): practice against the test shapes, checked on this page.
+// A real lesson's answers stay on the server; there is no server here.
+const LAB_PRACTICE = [
+  { id: 'lab-cube', prompt: 'Find the cube (test shape)', answer: 'cube', explanation: 'The cube is on the left. (Lab test shapes, not real content.)' },
+  { id: 'lab-cone', prompt: 'Find the cone (test shape)', answer: 'cone', explanation: 'The cone is on the right. (Lab test shapes, not real content.)' },
+  { id: 'lab-base', prompt: 'Find the base (test shape)', answer: 'base', explanation: 'The base is the plinth under the shapes. (Lab test shapes, not real content.)' },
+];
+const labTasks = LAB_PRACTICE.map(({ id, prompt }) => ({ id, prompt }));
+const labCheck: PracticeCheck = async (taskId, hotspotId) => {
+  const t = LAB_PRACTICE.find((x) => x.id === taskId)!;
+  return { correct: hotspotId === t.answer, correctHotspotId: t.answer, explanation: t.explanation };
+};
+const labPartLabel = (id: string) => fixtureManifest.hotspots.find((h) => h.id === id)?.label ?? 'part';
 
 interface Logged extends PlayerEventDraft {
   at: string;
@@ -23,6 +38,8 @@ export default function LabClient() {
   const [events, setEvents] = useState<Logged[]>([{ type: 'LESSON_OPENED', payload: {}, at: new Date().toISOString() }]);
   const debug = useRef<{ loseContext(): void } | null>(null);
   const [canLoseContext, setCanLoseContext] = useState(false);
+  const [in3D, setIn3D] = useState(false);
+  const practice = usePractice(labTasks, labCheck, labPartLabel);
 
   const onEvent = useCallback((e: PlayerEventDraft) => setEvents((prev) => [...prev, { ...e, at: new Date().toISOString() }]), []);
   const readKeys = useMemo(
@@ -90,7 +107,10 @@ export default function LabClient() {
             debug.current = api;
             setCanLoseContext(true);
           }}
+          practice={practice.hooks}
+          onViewChange={setIn3D}
         />
+        <PracticePanel tasks={labTasks} in3D={in3D} practice={practice} />
       </div>
 
       <div className="mt-8 grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">

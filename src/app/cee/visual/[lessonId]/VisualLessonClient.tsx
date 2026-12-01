@@ -9,7 +9,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import LessonSections from '@/components/visual-player/LessonSections';
 import VisualPlayerShell, { type PlayerEventDraft } from '@/components/visual-player/VisualPlayerShell';
 import VisualQuizPanel, { type GradedView } from '@/components/visual-player/VisualQuizPanel';
-import PracticePanel, { usePractice } from './PracticePanel';
+import PracticePanel, { serverCheck, usePractice } from './PracticePanel';
 import { describeMissing } from '@/components/visual-player/completionCopy';
 import { EventQueue, resultForStatus } from '@/lib/cee-visual/eventQueue';
 import type { PlayerEvent, ResolvedVisual } from '@/lib/cee-visual/schemas';
@@ -33,7 +33,8 @@ export default function VisualLessonClient({
   const [in3D, setIn3D] = useState(false);
   const hasPractice = lesson.practice.length > 0 && visual?.manifest.kind === 'MODEL_3D';
   const partLabel = useCallback((id: string) => visual?.manifest.hotspots.find((h) => h.id === id)?.label ?? 'part', [visual]);
-  const practice = usePractice(lesson.id, lesson.practice, partLabel);
+  const check = useMemo(() => serverCheck(lesson.id), [lesson.id]);
+  const practice = usePractice(lesson.practice, check, partLabel);
 
   // Sections read on this visit, plus required sections the server no longer lists as missing.
   // (The server only tracks required sections, so optional ones show as read only once read here.)
