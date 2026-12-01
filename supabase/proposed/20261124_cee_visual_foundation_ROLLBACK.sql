@@ -28,7 +28,7 @@ DO $buckets$ BEGIN
     END IF;
   END IF;
 END $buckets$;
-DROP TABLE IF EXISTS public.cee_attempts, public.cee_player_events, public.cee_student_progress,
+DROP TABLE IF EXISTS public.cee_identify_attempts, public.cee_identify_tasks, public.cee_attempts, public.cee_player_events, public.cee_student_progress,
   public.cee_audit_logs, public.cee_role_assignments, public.cee_publications, public.cee_review_decisions,
   public.cee_review_requests, public.cee_lesson_questions, public.cee_question_revisions, public.cee_lesson_assets,
   public.cee_asset_jobs, public.cee_asset_versions, public.cee_visual_assets, public.cee_lesson_mappings,

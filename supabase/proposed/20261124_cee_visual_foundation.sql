@@ -294,6 +294,23 @@ CREATE TABLE public.cee_lesson_questions (
   PRIMARY KEY (lesson_revision_id, question_revision_id)
 );
 
+-- "Find the part" practice (blueprint: hotspot identification; Heart pilot scene 7).
+-- Written with the lesson, frozen with its revision and reviewed with it. The
+-- answer is a hotspot id of the revision's PRIMARY 3D visual; the student clicks
+-- a part in the model and the server compares. Practice only: it never counts
+-- toward completion or objectives.
+CREATE TABLE public.cee_identify_tasks (
+  id                  uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  lesson_revision_id  uuid NOT NULL REFERENCES public.cee_lesson_revisions(id) ON DELETE RESTRICT,
+  prompt              text NOT NULL CHECK (length(btrim(prompt)) BETWEEN 3 AND 300),
+  target_hotspot_id   text NOT NULL CHECK (target_hotspot_id ~ '^[a-z0-9][a-z0-9-]{0,63}$'),
+  explanation         text CHECK (explanation IS NULL OR length(explanation) <= 1000),
+  sort_key            integer NOT NULL DEFAULT 0,
+  created_by          uuid NOT NULL,
+  created_at          timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX cee_identify_tasks_rev ON public.cee_identify_tasks (lesson_revision_id, sort_key);
+
 -- ── Reviews: requests and append-only decisions ───────────────────────────
 CREATE TABLE public.cee_review_requests (
   id            uuid PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -396,6 +413,18 @@ CREATE TABLE public.cee_attempts (
   submitted_at     timestamptz NOT NULL DEFAULT now()
 );
 
+CREATE TABLE public.cee_identify_attempts (
+  id                 uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  student_id         uuid NOT NULL,
+  publication_id     uuid NOT NULL REFERENCES public.cee_publications(id) ON DELETE RESTRICT,
+  task_id            uuid NOT NULL REFERENCES public.cee_identify_tasks(id) ON DELETE RESTRICT,
+  picked_hotspot_id  text CHECK (picked_hotspot_id IS NULL OR picked_hotspot_id ~ '^[a-z0-9][a-z0-9-]{0,63}$'),
+  correct            boolean NOT NULL,
+  idempotency_key    text NOT NULL UNIQUE,
+  submitted_at       timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX cee_identify_attempts_student ON public.cee_identify_attempts (student_id, publication_id);
+
 -- ═══ Immutability and append-only rules ════════════════════════════════════
 
 -- Lesson revisions: content frozen from the moment it is submitted for review,
@@ -483,13 +512,13 @@ BEGIN
   IF TG_OP IN ('UPDATE','DELETE') THEN
     SELECT status INTO st FROM public.cee_lesson_revisions WHERE id = OLD.lesson_revision_id;
     IF st IS DISTINCT FROM 'DRAFT' THEN
-      RAISE EXCEPTION 'IMMUTABLE_REVISION: pinned assets and questions change only in a draft' USING ERRCODE = 'check_violation';
+      RAISE EXCEPTION 'IMMUTABLE_REVISION: pinned assets, questions and practice tasks change only in a draft' USING ERRCODE = 'check_violation';
     END IF;
   END IF;
   IF TG_OP IN ('INSERT','UPDATE') THEN
     SELECT status INTO st FROM public.cee_lesson_revisions WHERE id = NEW.lesson_revision_id;
     IF st IS DISTINCT FROM 'DRAFT' THEN
-      RAISE EXCEPTION 'IMMUTABLE_REVISION: pinned assets and questions change only in a draft' USING ERRCODE = 'check_violation';
+      RAISE EXCEPTION 'IMMUTABLE_REVISION: pinned assets, questions and practice tasks change only in a draft' USING ERRCODE = 'check_violation';
     END IF;
     RETURN NEW;
   END IF;
@@ -498,6 +527,8 @@ END $$;
 CREATE TRIGGER cee_guard_lesson_asset_pins BEFORE INSERT OR UPDATE OR DELETE ON public.cee_lesson_assets
   FOR EACH ROW EXECUTE FUNCTION public.cee_guard_revision_pins();
 CREATE TRIGGER cee_guard_lesson_question_pins BEFORE INSERT OR UPDATE OR DELETE ON public.cee_lesson_questions
+  FOR EACH ROW EXECUTE FUNCTION public.cee_guard_revision_pins();
+CREATE TRIGGER cee_guard_identify_task_pins BEFORE INSERT OR UPDATE OR DELETE ON public.cee_identify_tasks
   FOR EACH ROW EXECUTE FUNCTION public.cee_guard_revision_pins();
 
 -- An asset version's manifest freezes when its first review is requested.
@@ -523,6 +554,8 @@ CREATE TRIGGER cee_audit_append_only BEFORE UPDATE OR DELETE ON public.cee_audit
 CREATE TRIGGER cee_events_append_only BEFORE UPDATE OR DELETE ON public.cee_player_events
   FOR EACH ROW EXECUTE FUNCTION public.cee_append_only();
 CREATE TRIGGER cee_attempts_append_only BEFORE UPDATE OR DELETE ON public.cee_attempts
+  FOR EACH ROW EXECUTE FUNCTION public.cee_append_only();
+CREATE TRIGGER cee_identify_attempts_append_only BEFORE UPDATE OR DELETE ON public.cee_identify_attempts
   FOR EACH ROW EXECUTE FUNCTION public.cee_append_only();
 
 -- Separation of duties: nobody decides on a request for something they created.
@@ -560,7 +593,7 @@ $$;
 
 CREATE FUNCTION public.cee_publish_revision(p_revision uuid, p_publisher uuid, p_idempotency_key text)
 RETURNS uuid LANGUAGE plpgsql AS $$
-DECLARE rev record; existing uuid; pub uuid; g text; a record; q record; m record;
+DECLARE rev record; existing uuid; pub uuid; g text; a record; q record; m record; t record; primary_manifest jsonb;
 BEGIN
   SELECT id INTO existing FROM public.cee_publications WHERE idempotency_key = p_idempotency_key;
   IF existing IS NOT NULL THEN RETURN existing; END IF;            -- safe retry
@@ -612,6 +645,23 @@ BEGIN
            WHERE lq.lesson_revision_id = p_revision LOOP
     IF q.status <> 'APPROVED' THEN RAISE EXCEPTION 'QUESTION_NOT_APPROVED: %', q.id USING ERRCODE = 'check_violation'; END IF;
   END LOOP;
+
+  -- Practice tasks need the 3D visual they point into, and every part they name.
+  IF EXISTS (SELECT 1 FROM public.cee_identify_tasks WHERE lesson_revision_id = p_revision) THEN
+    SELECT av.manifest INTO primary_manifest FROM public.cee_lesson_assets la
+      JOIN public.cee_asset_versions av ON av.id = la.asset_version_id
+      JOIN public.cee_visual_assets va ON va.id = av.asset_id
+     WHERE la.lesson_revision_id = p_revision AND la.role = 'PRIMARY' AND va.kind = 'MODEL_3D';
+    IF primary_manifest IS NULL THEN
+      RAISE EXCEPTION 'IDENTIFY_NEEDS_3D: practice tasks need a 3D model attached as the main visual' USING ERRCODE = 'check_violation';
+    END IF;
+    FOR t IN SELECT * FROM public.cee_identify_tasks WHERE lesson_revision_id = p_revision LOOP
+      IF NOT EXISTS (SELECT 1 FROM jsonb_array_elements(coalesce(primary_manifest->'hotspots', '[]'::jsonb)) h
+                     WHERE h->>'id' = t.target_hotspot_id) THEN
+        RAISE EXCEPTION 'IDENTIFY_TARGET_MISSING: %', t.id USING ERRCODE = 'check_violation';
+      END IF;
+    END LOOP;
+  END IF;
 
   PERFORM set_config('cee.publishing', 'on', true);
   UPDATE public.cee_lesson_revisions SET status = 'SUPERSEDED'
@@ -890,7 +940,8 @@ BEGIN
   FOREACH t IN ARRAY ARRAY['cee_settings','cee_syllabus_versions','cee_curriculum_nodes','cee_learning_objectives',
     'cee_lessons','cee_lesson_revisions','cee_lesson_mappings','cee_visual_assets','cee_asset_versions','cee_asset_jobs',
     'cee_lesson_assets','cee_question_revisions','cee_lesson_questions','cee_review_requests','cee_review_decisions',
-    'cee_publications','cee_role_assignments','cee_audit_logs','cee_student_progress','cee_player_events','cee_attempts'] LOOP
+    'cee_publications','cee_role_assignments','cee_audit_logs','cee_student_progress','cee_player_events','cee_attempts',
+    'cee_identify_tasks','cee_identify_attempts'] LOOP
     EXECUTE format('ALTER TABLE public.%I ENABLE ROW LEVEL SECURITY', t);
     EXECUTE format('REVOKE ALL ON public.%I FROM PUBLIC', t);
     IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'anon') THEN EXECUTE format('REVOKE ALL ON public.%I FROM anon', t); END IF;

@@ -224,6 +224,10 @@ export const AttemptRequest = z
 export type AttemptRequest = z.infer<typeof AttemptRequest>;
 
 /** Idempotency keys: opaque, short, no whitespace. */
+/** A student's answer to a "find the part" practice task: the part clicked, or null for somewhere that isn't a listed part. */
+export const PracticeRequest = z.strictObject({ taskId: Uuid, hotspotId: Key.nullable() });
+export type PracticeRequest = z.infer<typeof PracticeRequest>;
+
 export const IdempotencyKey = z.string().regex(/^[A-Za-z0-9_-]{8,128}$/, '8–128 letters, digits, - or _');
 
 // ── Mobile WebView bridge ─────────────────────────────────────────────────

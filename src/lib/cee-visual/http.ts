@@ -33,6 +33,7 @@ export const ERROR_STATUS = {
   ASSET_NOT_READY: 422,
   FALLBACK_REQUIRED: 422,
   QUESTION_NOT_APPROVED: 422,
+  PRACTICE_INVALID: 422,
   ASSET_INVALID: 422,
   FEATURE_DISABLED: 423,
   RATE_LIMITED: 429,
@@ -64,6 +65,7 @@ const DEFAULT_MESSAGE: Record<CeeErrorCode, string> = {
   ASSET_NOT_READY: 'A visual is not validated, scanned and promoted yet.',
   FALLBACK_REQUIRED: 'A 3D lesson needs an approved 2D fallback.',
   QUESTION_NOT_APPROVED: 'Every question in the lesson must be approved.',
+  PRACTICE_INVALID: 'A practice task needs a 3D model as the main visual, and must name one of its parts.',
   ASSET_INVALID: 'The file failed validation.',
   FEATURE_DISABLED: 'Visual lessons are not switched on yet.',
   RATE_LIMITED: 'Too many requests. Wait a moment and try again.',
@@ -125,6 +127,7 @@ const DB_REASON: Array<[RegExp, CeeErrorCode]> = [
   [/^FALLBACK_REQUIRED\b/, 'FALLBACK_REQUIRED'],
   [/^QUESTION_NOT_APPROVED\b/, 'QUESTION_NOT_APPROVED'],
   [/^REASON_REQUIRED\b/, 'INVALID_REQUEST'],
+  [/^IDENTIFY_(NEEDS_3D|TARGET_MISSING)\b/, 'PRACTICE_INVALID'],
   [/^(IMMUTABLE_\w+|ILLEGAL_TRANSITION|PUBLISH_VIA_FUNCTION|VERIFY_VIA_FUNCTION|APPEND_ONLY|REVIEW_CLOSED|STATE_CONFLICT)\b/, 'STATE_CONFLICT'],
 ];
 

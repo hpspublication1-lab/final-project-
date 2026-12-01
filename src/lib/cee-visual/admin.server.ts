@@ -807,6 +807,7 @@ export async function lessonDetail(ctx: StaffContext, lessonId: string) {
     reviews,
     attached,
     objectives: (await objectivesForLesson(ctx.client, lessonId)).map((o) => ({ id: o.id, code: o.code, text: o.text, nodeTitle: o.nodeTitle })),
+    ...(await practiceForRevision(ctx.client, latest?.id ?? null)),
     publications: pubs.map((p) => ({ id: p.id, revisionId: p.lesson_revision_id, publishedAt: p.published_at, active: !p.superseded_at && !p.archived_at })),
     permissions: {
       edit: can('lesson:edit'),
@@ -872,6 +873,12 @@ export async function newRevision(ctx: StaffContext, lessonId: string) {
     const q = check(questions) as { question_revision_id: string; sort_key: number }[];
     if (a.length) check(await ctx.client.from('cee_lesson_assets').insert(a.map((x) => ({ ...x, lesson_revision_id: created.id }))));
     if (q.length) check(await ctx.client.from('cee_lesson_questions').insert(q.map((x) => ({ ...x, lesson_revision_id: created.id }))));
+    const t = check(
+      await ctx.client.from('cee_identify_tasks').select('prompt, target_hotspot_id, explanation, sort_key').eq('lesson_revision_id', latest.id)
+    ) as { prompt: string; target_hotspot_id: string; explanation: string | null; sort_key: number }[];
+    if (t.length) {
+      check(await ctx.client.from('cee_identify_tasks').insert(t.map((x) => ({ ...x, lesson_revision_id: created.id, created_by: ctx.user.id }))));
+    }
   }
   await audit(ctx, 'REVISION_CREATE', 'LESSON_REVISION', created.id, { lessonId, from: latest?.id ?? null });
   return { id: created.id, number: created.revision_number };
@@ -990,7 +997,101 @@ export async function submitRevision(ctx: StaffContext, revisionId: string) {
     const qs = check(await ctx.client.from('cee_lesson_questions').select('question_revision_id').eq('lesson_revision_id', revisionId)) as unknown[];
     if (qs.length === 0) throw new CeeApiError('INVALID_REQUEST', 'A pass mark is set but the lesson has no questions.');
   }
+  const practice = await practiceForRevision(ctx.client, revisionId);
+  if (practice.practiceTasks.length) {
+    if (!practice.practiceParts) throw new CeeApiError('PRACTICE_INVALID', 'Practice tasks need a 3D model attached as the main visual.');
+    const broken = practice.practiceTasks.find((t) => !t.targetLabel);
+    if (broken) throw new CeeApiError('PRACTICE_INVALID', `The practice task “${broken.prompt}” names a part the main 3D visual doesn’t have.`);
+  }
   check(await ctx.client.rpc('cee_submit_revision', { p_revision: revisionId, p_actor: ctx.user.id }));
+}
+
+// ── "Find the part" practice tasks ───────────────────────────────────────────
+// Practice only: never counted toward completion. The answer (a part of the
+// lesson's main 3D visual) stays on the server; students click, the server says.
+
+const MAX_PRACTICE_TASKS = 30;
+
+/** The parts students can be asked to find: the main 3D visual's listed parts. Null without a main 3D visual. */
+async function primaryModelParts(client: SupabaseClient, revisionId: string): Promise<{ id: string; label: string }[] | null> {
+  const rows = check(
+    await client
+      .from('cee_lesson_assets')
+      .select('cee_asset_versions!inner(manifest, cee_visual_assets!inner(kind))')
+      .eq('lesson_revision_id', revisionId)
+      .eq('role', 'PRIMARY')
+  ) as unknown as { cee_asset_versions: Embed<{ manifest: { hotspots?: { id: string; label: string }[] } | null; cee_visual_assets: Embed<{ kind: string }> }> }[];
+  const v = rows.map((r) => oneEmbed(r.cee_asset_versions)).find((x) => x && oneEmbed(x.cee_visual_assets)?.kind === 'MODEL_3D');
+  if (!v) return null;
+  return (v.manifest?.hotspots ?? []).map((h) => ({ id: h.id, label: h.label }));
+}
+
+async function practiceForRevision(client: SupabaseClient, revisionId: string | null) {
+  if (!revisionId) return { practiceTasks: [], practiceParts: null };
+  const [rows, parts] = await Promise.all([
+    client.from('cee_identify_tasks').select('id, prompt, target_hotspot_id, explanation, sort_key').eq('lesson_revision_id', revisionId).order('sort_key'),
+    primaryModelParts(client, revisionId),
+  ]);
+  const tasks = check(rows) as { id: string; prompt: string; target_hotspot_id: string; explanation: string | null }[];
+  const label = new Map((parts ?? []).map((p) => [p.id, p.label]));
+  return {
+    practiceTasks: tasks.map((t) => ({
+      id: t.id,
+      prompt: t.prompt,
+      targetHotspotId: t.target_hotspot_id,
+      /** null when the main visual no longer lists this part: submitting and publishing are refused until it's fixed */
+      targetLabel: label.get(t.target_hotspot_id) ?? null,
+      explanation: t.explanation,
+    })),
+    practiceParts: parts,
+  };
+}
+
+export const PracticeTaskCreate = z.strictObject({
+  prompt: z.string().trim().min(3).max(300),
+  targetHotspotId: z.string().regex(/^[a-z0-9][a-z0-9-]{0,63}$/),
+  explanation: z.string().trim().max(1000).optional(),
+});
+
+export async function addPracticeTask(ctx: StaffContext, revisionId: string, input: z.infer<typeof PracticeTaskCreate>) {
+  const { rev, lesson, subjectId } = await revisionWithScope(ctx.client, revisionId);
+  authorize(ctx, 'lesson:edit', lesson.program_code, subjectId);
+  if (rev.status !== 'DRAFT') throw new CeeApiError('STATE_CONFLICT', 'Practice tasks change only in a draft.');
+  const parts = await primaryModelParts(ctx.client, revisionId);
+  if (!parts) throw new CeeApiError('PRACTICE_INVALID', 'Attach a 3D model as the main visual first.');
+  if (!parts.some((p) => p.id === input.targetHotspotId)) {
+    throw new CeeApiError('PRACTICE_INVALID', 'Choose one of the parts listed for the main 3D visual.');
+  }
+  const existing = check(
+    await ctx.client.from('cee_identify_tasks').select('sort_key').eq('lesson_revision_id', revisionId).order('sort_key', { ascending: false })
+  ) as { sort_key: number }[];
+  if (existing.length >= MAX_PRACTICE_TASKS) throw new CeeApiError('INVALID_REQUEST', `A lesson can have at most ${MAX_PRACTICE_TASKS} practice tasks.`);
+  const created = check(
+    await ctx.client
+      .from('cee_identify_tasks')
+      .insert({
+        lesson_revision_id: revisionId,
+        prompt: input.prompt,
+        target_hotspot_id: input.targetHotspotId,
+        explanation: input.explanation || null,
+        sort_key: (existing[0]?.sort_key ?? 0) + 10,
+        created_by: ctx.user.id,
+      })
+      .select('id')
+      .single()
+  ) as { id: string };
+  await audit(ctx, 'PRACTICE_TASK_CREATE', 'LESSON_REVISION', revisionId, { taskId: created.id, target: input.targetHotspotId });
+  return { id: created.id };
+}
+
+export async function removePracticeTask(ctx: StaffContext, revisionId: string, taskId: string) {
+  const { rev, lesson, subjectId } = await revisionWithScope(ctx.client, revisionId);
+  authorize(ctx, 'lesson:edit', lesson.program_code, subjectId);
+  if (rev.status !== 'DRAFT') throw new CeeApiError('STATE_CONFLICT', 'Practice tasks change only in a draft.');
+  const gone = check(await ctx.client.from('cee_identify_tasks').delete().eq('id', taskId).eq('lesson_revision_id', revisionId).select('id')) as unknown[];
+  if (gone.length === 0) throw new CeeApiError('NOT_FOUND');
+  await audit(ctx, 'PRACTICE_TASK_DELETE', 'LESSON_REVISION', revisionId, { taskId });
+  return { deleted: true };
 }
 
 // ── Reviews ───────────────────────────────────────────────────────────────

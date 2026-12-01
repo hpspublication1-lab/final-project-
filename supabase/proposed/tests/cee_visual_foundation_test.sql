@@ -195,7 +195,16 @@ INSERT INTO cee_question_revisions (id, question_key, revision_number, program_c
 VALUES ('30000000-0000-0000-0000-000000000001', gen_random_uuid(), 1, 'cee_medical', 'a0000000-0000-0000-0000-000000000004',
   'DEV FIXTURE stem', '["a","b","c","d"]', 'B', 'DEV FIXTURE rationale', 'DRAFT', pg_temp.u('editor'));
 INSERT INTO cee_lesson_questions VALUES ('e0000000-0000-0000-0000-000000000004','30000000-0000-0000-0000-000000000001',1);
+-- one practice task, pointing at a part the model's manifest has
+INSERT INTO cee_identify_tasks (id, lesson_revision_id, prompt, target_hotspot_id, created_by)
+VALUES ('50000000-0000-0000-0000-000000000001','e0000000-0000-0000-0000-000000000004','DEV FIXTURE: find the left ventricle','left-ventricle',pg_temp.u('editor'));
+SELECT pg_temp.expect('a practice task needs a valid part id',
+  format($q$INSERT INTO cee_identify_tasks (lesson_revision_id, prompt, target_hotspot_id, created_by) VALUES ('e0000000-0000-0000-0000-000000000004','DEV FIXTURE','Left Ventricle!','%s')$q$, pg_temp.u('editor')), 'check constraint');
 UPDATE cee_lesson_revisions SET status = 'IN_REVIEW' WHERE id = 'e0000000-0000-0000-0000-000000000004';
+SELECT pg_temp.expect('practice tasks freeze when their revision is submitted',
+  $q$UPDATE cee_identify_tasks SET target_hotspot_id = 'right-atrium' WHERE id = '50000000-0000-0000-0000-000000000001'$q$, 'IMMUTABLE_REVISION');
+SELECT pg_temp.expect('a practice task cannot be added to a revision under review',
+  format($q$INSERT INTO cee_identify_tasks (lesson_revision_id, prompt, target_hotspot_id, created_by) VALUES ('e0000000-0000-0000-0000-000000000004','DEV FIXTURE late','left-ventricle','%s')$q$, pg_temp.u('editor')), 'IMMUTABLE_REVISION');
 DO $g$ DECLARE g text; rid uuid; BEGIN
   FOREACH g IN ARRAY ARRAY['SYLLABUS_MAPPING','SCIENTIFIC','VISUAL','ASSESSMENT','ACCESSIBILITY','RIGHTS'] LOOP
     INSERT INTO cee_review_requests (entity_type, entity_id, gate, requested_by)
@@ -211,7 +220,41 @@ SELECT pg_temp.expect('a question under review is frozen',
   $q$UPDATE cee_question_revisions SET answer_key = 'C' WHERE id = '30000000-0000-0000-0000-000000000001'$q$, 'IMMUTABLE_QUESTION');
 UPDATE cee_question_revisions SET status = 'APPROVED' WHERE id = '30000000-0000-0000-0000-000000000001';
 CREATE TEMP TABLE pub2 AS SELECT cee_publish_revision('e0000000-0000-0000-0000-000000000004', pg_temp.u('publisher'), 'k-r4') AS id;
-SELECT pg_temp.check('revision with model, fallback and approved question publishes', (SELECT id FROM pub2) IS NOT NULL);
+SELECT pg_temp.check('revision with model, fallback, approved question and a practice task publishes', (SELECT id FROM pub2) IS NOT NULL);
+-- practice attempts are append-only
+INSERT INTO cee_identify_attempts (student_id, publication_id, task_id, picked_hotspot_id, correct, idempotency_key)
+VALUES (pg_temp.u('student'), (SELECT id FROM pub2), '50000000-0000-0000-0000-000000000001', 'left-ventricle', true, 'idk-1');
+SELECT pg_temp.expect('a practice attempt cannot be changed afterwards',
+  $q$UPDATE cee_identify_attempts SET correct = false WHERE idempotency_key = 'idk-1'$q$, 'APPEND_ONLY');
+SELECT pg_temp.expect('a practice attempt cannot be recorded twice under one key',
+  format($q$INSERT INTO cee_identify_attempts (student_id, publication_id, task_id, correct, idempotency_key) VALUES ('%s','%s','50000000-0000-0000-0000-000000000001',false,'idk-1')$q$, pg_temp.u('student'), (SELECT id FROM pub2)), 'duplicate key');
+-- revisions 5 and 6: publication refuses practice tasks that can't work
+INSERT INTO cee_lesson_revisions (id, lesson_id, revision_number, content, created_by) VALUES
+ ('e0000000-0000-0000-0000-000000000005','c0000000-0000-0000-0000-000000000001',5,'{"v":5}', pg_temp.u('editor')),
+ ('e0000000-0000-0000-0000-000000000006','c0000000-0000-0000-0000-000000000001',6,'{"v":6}', pg_temp.u('editor'));
+INSERT INTO cee_lesson_assets (lesson_revision_id, asset_version_id, role) VALUES
+ ('e0000000-0000-0000-0000-000000000005','20000000-0000-0000-0000-000000000001','PRIMARY'),
+ ('e0000000-0000-0000-0000-000000000005','20000000-0000-0000-0000-000000000002','FALLBACK');
+INSERT INTO cee_identify_tasks (lesson_revision_id, prompt, target_hotspot_id, created_by) VALUES
+ ('e0000000-0000-0000-0000-000000000005','DEV FIXTURE: find the sinoatrial node','sa-node',pg_temp.u('editor')),
+ ('e0000000-0000-0000-0000-000000000006','DEV FIXTURE: find the left ventricle','left-ventricle',pg_temp.u('editor'));
+UPDATE cee_lesson_revisions SET status = 'IN_REVIEW' WHERE id IN ('e0000000-0000-0000-0000-000000000005','e0000000-0000-0000-0000-000000000006');
+DO $g$ DECLARE g text; rid uuid; r uuid; BEGIN
+  FOREACH r IN ARRAY ARRAY['e0000000-0000-0000-0000-000000000005'::uuid,'e0000000-0000-0000-0000-000000000006'::uuid] LOOP
+    FOREACH g IN ARRAY ARRAY['SYLLABUS_MAPPING','SCIENTIFIC','VISUAL','ASSESSMENT','ACCESSIBILITY','RIGHTS'] LOOP
+      INSERT INTO cee_review_requests (entity_type, entity_id, gate, requested_by)
+      VALUES ('LESSON_REVISION', r, g, pg_temp.u('editor')) RETURNING id INTO rid;
+      INSERT INTO cee_review_decisions (request_id, decision, reviewer_id) VALUES (rid, 'APPROVE', pg_temp.u('expert'));
+    END LOOP;
+  END LOOP;
+END $g$;
+UPDATE cee_lesson_revisions SET status = 'APPROVED' WHERE id IN ('e0000000-0000-0000-0000-000000000005','e0000000-0000-0000-0000-000000000006');
+SELECT pg_temp.expect('a practice task naming a part the 3D model lacks blocks publication',
+  format($q$SELECT cee_publish_revision('e0000000-0000-0000-0000-000000000005','%s','k-r5')$q$, pg_temp.u('publisher')), 'IDENTIFY_TARGET_MISSING');
+SELECT pg_temp.expect('practice tasks without a 3D model as the main visual block publication',
+  format($q$SELECT cee_publish_revision('e0000000-0000-0000-0000-000000000006','%s','k-r6')$q$, pg_temp.u('publisher')), 'IDENTIFY_NEEDS_3D');
+SELECT pg_temp.check('the refused publications left the live one in place',
+  (SELECT count(*) FROM cee_publications WHERE lesson_id='c0000000-0000-0000-0000-000000000001' AND superseded_at IS NULL AND archived_at IS NULL) = 1);
 SELECT pg_temp.check('the previous revision is superseded', (SELECT status FROM cee_lesson_revisions WHERE id='e0000000-0000-0000-0000-000000000002') = 'SUPERSEDED');
 SELECT pg_temp.expect('a pinned asset cannot be swapped out of a published revision',
   $q$DELETE FROM cee_lesson_assets WHERE lesson_revision_id = 'e0000000-0000-0000-0000-000000000004' AND role = 'FALLBACK'$q$, 'IMMUTABLE_REVISION');
