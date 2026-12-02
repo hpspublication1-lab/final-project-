@@ -2,7 +2,6 @@ import { NextRequest, NextResponse } from 'next/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { CANONICAL_EXAM_CATALOG } from '@/lib/exams/examRegistry';
 import { CEE_VERIFIED_PYQ_DATA } from '@/lib/data/ceePastPapersData';
-import { SEE_QUESTION_BANK } from '@/lib/data/seeQuestionBankData';
 
 export const dynamic = 'force-dynamic';
 
@@ -62,26 +61,14 @@ export async function GET(request: NextRequest) {
     // 2. Supplement from authentic verified question banks if needed
     const existingIds = new Set(questionsPool.map((q) => q.id));
 
+    // SEE: no filler. The SEE question bank holds written board questions
+    // (prove, derive, explain), not MCQs. They used to be shown here with four
+    // made-up options ("Option A: Apply standard board theorem" ...) and
+    // graded against the written model solution, so every answer was marked
+    // wrong (platform audit, 2 Dec 2026). A SEE exam now has only real
+    // published MCQs; if there are fewer than asked for, the response says so.
     if (isSee) {
-      for (const sq of SEE_QUESTION_BANK) {
-        if (questionsPool.length >= limit) break;
-        if (existingIds.has(sq.id)) continue;
-        existingIds.add(sq.id);
-        questionsPool.push({
-          id: sq.id,
-          question_text: sq.question,
-          option_a: 'Option A: Apply standard board theorem',
-          option_b: 'Option B: Derive from curriculum formula',
-          option_c: 'Option C: State equilibrium condition',
-          option_d: 'Option D: Calculate numerical equivalent',
-          correct_option: '', // STRICTLY REDACTED
-          explanation: '',    // STRICTLY REDACTED
-          subject: sq.subjectName || sq.subject,
-          chapter: sq.chapter,
-          marks: posMarks,
-          negativeMarks: negMarks,
-        });
-      }
+      // nothing to add
     } else {
       for (const cpq of CEE_VERIFIED_PYQ_DATA) {
         if (questionsPool.length >= limit) break;
@@ -111,6 +98,9 @@ export async function GET(request: NextRequest) {
       success: true,
       examId,
       totalQuestions: finalQuestions.length,
+      requestedQuestions: limit,
+      // True when there weren't enough real questions to fill the exam.
+      shortfall: finalQuestions.length < limit,
       questions: finalQuestions,
     });
   } catch (err: any) {
