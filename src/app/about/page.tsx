@@ -5,8 +5,11 @@ import PublicNav from '@/components/PublicNav';
 import HomepageFooter from '@/app/components/HomepageFooter';
 import { Target, Users, Trophy, BookOpen, Sparkles } from 'lucide-react';
 import { SUPPORT_CONFIG } from '@/lib/config/support';
+import { useContentCounts, withCount } from '@/lib/content/contentCounts';
 
 export default function AboutPage() {
+  // Real counts (the page used to claim "15,000+ MCQs" and "1,200+ notes").
+  const counts = useContentCounts();
   const [isDark, setIsDark] = React.useState(false);
 
   return (
@@ -43,7 +46,7 @@ export default function AboutPage() {
             </div>
             <h3 className="font-bold text-lg mb-2">Evidence-Based Platform</h3>
             <p className="text-sm text-muted-foreground leading-relaxed">
-              Powered by 15,000+ verified practice MCQs, 1,200+ sub-chapter notes, 8 specialized AI agents, and 100% curriculum alignment with NEB &amp; MEC syllabi.
+              Powered by {withCount(counts.practiceQuestions, 'practice MCQs')}, {withCount(counts.notes, 'sub-chapter notes')}, 8 specialized AI agents, and 100% curriculum alignment with NEB &amp; MEC syllabi.
             </p>
           </div>
         </div>

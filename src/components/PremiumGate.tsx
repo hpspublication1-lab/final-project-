@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
+import { useContentCounts, withCount, type ContentCounts } from '@/lib/content/contentCounts';
 import Link from 'next/link';
 import { Lock, Sparkles, Rocket, ShieldCheck, Loader2, ArrowRight, CheckCircle2, LogIn } from 'lucide-react';
 import PageTransitionWrapper from '@/components/PageTransitionWrapper';
@@ -12,12 +13,13 @@ type Status = 'loading' | 'allowed' | 'guest' | 'locked';
 
 const PAID_PLANS = ['student', 'pro', 'institution'];
 
-const CEE_PERKS = [
+/** CEE perks, with real counts (they used to claim "15,000+ MCQs" and "1,200+ notes"). */
+const cePerks = (counts: ContentCounts) => [
   'Real-time 1v1 Battle Arena',
   'Full-length 200-mark mock tests + analysis',
   'SamyakGURU AI Tutor & Mistake Analyser',
-  '15,000+ Topic-wise High Yield MCQs',
-  'All 1,200+ premium notes & flashcards',
+  withCount(counts.practiceQuestions, 'topic-wise MCQs'),
+  `All ${withCount(counts.notes, 'premium notes')} & flashcards`,
 ];
 
 const SEE_PERKS = [
@@ -42,6 +44,7 @@ export default function PremiumGate({
   children: React.ReactNode;
 }) {
   const [status, setStatus] = useState<Status>('loading');
+  const counts = useContentCounts();
   const { program: contextProgram } = useProgram();
   const canonicalId = normalizeCourseId(programProp || contextProgram);
   const isSee = canonicalId === 'see_class_10';
@@ -79,7 +82,7 @@ export default function PremiumGate({
 
   const currentPath = typeof window !== 'undefined' ? window.location.pathname + window.location.search : '/';
   const isGuest = status === 'guest';
-  const perks = isSee ? SEE_PERKS : CEE_PERKS;
+  const perks = isSee ? SEE_PERKS : cePerks(counts);
   const brandName = isSee ? 'Samyak SEE' : 'Samyak CEE';
   const upgradeHref = isSee ? '/checkout?plan=see-class-10-board-topper-batch' : '/checkout?plan=pro-monthly';
   const freePracticeHref = isSee ? '/see/question-bank' : '/practice';

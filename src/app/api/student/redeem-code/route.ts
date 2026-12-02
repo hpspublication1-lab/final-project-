@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getSessionUser } from '@/lib/supabase/route-auth';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { isRedeemableCodeFormat } from '@/lib/billing/bulkActivationCodesEngine';
+import { planAfterRedeeming } from '@/lib/billing/planExtension';
 import { AuditService } from '@/lib/services/auditService';
 import { enforceRateLimit } from '@/lib/security/rateLimiter';
 
@@ -80,8 +81,42 @@ export async function POST(req: NextRequest) {
     }
 
     const durationDays = codeRecord.duration_days || 30;
-    const newExpiresAt = new Date(Date.now() + durationDays * 24 * 60 * 60 * 1000).toISOString();
     const nowIso = new Date().toISOString();
+
+    // A code adds time; it never takes any away. The days go on top of an
+    // active plan, and the higher of the two plans is kept (owner decision,
+    // 2 Dec 2026: a 1-year Pro student redeeming a 30-day Student code used
+    // to be downgraded to Student for 30 days).
+    const { data: currentProfile } = await admin
+      .from('user_profiles')
+      .select('subscription_plan, subscription_expires_at')
+      .eq('id', user.id)
+      .maybeSingle();
+    const extension = planAfterRedeeming(
+      { plan: currentProfile?.subscription_plan ?? null, expiresAt: currentProfile?.subscription_expires_at ?? null },
+      { plan: codeRecord.plan, durationDays },
+      Date.now()
+    );
+    if (extension.kind === 'not_needed') {
+      return NextResponse.json(
+        {
+          success: false,
+          error: `You already have ${extension.plan.toUpperCase()} with no end date, so this code isn't needed. It hasn't been used.`,
+        },
+        { status: 409 }
+      );
+    }
+    if (extension.kind === 'would_replace_lifetime') {
+      return NextResponse.json(
+        {
+          success: false,
+          error: `You have ${extension.plan.toUpperCase()} with no end date. This code would replace it, so it hasn't been used. Please contact support to upgrade.`,
+        },
+        { status: 409 }
+      );
+    }
+    const newPlan = extension.plan;
+    const newExpiresAt = extension.expiresAt;
 
     // 4. Mark code as redeemed (single-use lock). The conditions make this
     //    atomic: if two people redeem the same code at once, only one update
@@ -109,7 +144,7 @@ export async function POST(req: NextRequest) {
     const { error: updateUserError } = await admin
       .from('user_profiles')
       .update({
-        subscription_plan: codeRecord.plan,
+        subscription_plan: newPlan,
         subscription_expires_at: newExpiresAt,
         updated_at: nowIso,
       })
@@ -139,18 +174,26 @@ export async function POST(req: NextRequest) {
       resourceId: codeRecord.id,
       changesDiff: {
         code: rawCode,
-        plan: codeRecord.plan,
+        codePlan: codeRecord.plan,
+        previousPlan: currentProfile?.subscription_plan ?? null,
+        previousExpiresAt: currentProfile?.subscription_expires_at ?? null,
+        plan: newPlan,
         durationDays,
         expiresAt: newExpiresAt,
       },
     }).catch(() => null);
 
+    const until = new Date(newExpiresAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
     return NextResponse.json({
       success: true,
-      plan: codeRecord.plan,
+      plan: newPlan,
       durationDays,
       expiresAt: newExpiresAt,
-      message: `Congratulations! Your ${codeRecord.plan.toUpperCase()} plan has been activated for ${durationDays} days.`,
+      extended: extension.kind === 'extended',
+      message:
+        extension.kind === 'extended'
+          ? `${durationDays} days added. Your ${newPlan.toUpperCase()} plan now runs until ${until}.`
+          : `Your ${newPlan.toUpperCase()} plan is active until ${until}.`,
     });
   } catch (err: any) {
     console.error('[RedeemCode] Error redeeming code:', err);
