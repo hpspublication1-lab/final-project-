@@ -3,9 +3,17 @@
 import React from 'react';
 import PublicNav from '@/components/PublicNav';
 import HomepageFooter from '@/app/components/HomepageFooter';
-import { Award, Star, CheckCircle2, TrendingUp, BookOpen } from 'lucide-react';
+import { Award } from 'lucide-react';
 
-const VERIFIED_CASE_STUDIES = [
+/**
+ * Hidden until confirmed (owner decision, 2 Dec 2026). These named results
+ * were hard-coded with no record of the students' consent or of the scores.
+ * Set SHOW_CASE_STUDIES to true only for entries that are confirmed real,
+ * with the student's permission.
+ */
+const SHOW_CASE_STUDIES = false;
+
+const CASE_STUDIES_PENDING_CONFIRMATION = [
   {
     name: 'Aayush Adhikari',
     badge: 'SEE 2081 Topper',
@@ -44,19 +52,22 @@ export default function ResultsPage() {
           <div className="text-center max-w-3xl mx-auto space-y-4">
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-500/10 text-emerald-600 border border-emerald-500/20 text-xs font-bold uppercase tracking-wider">
               <Award size={14} />
-              <span>Verified Academic Success</span>
+              <span>Student Results</span>
             </div>
             <h1 className="text-3xl sm:text-5xl font-extrabold text-foreground tracking-tight">
-              Real Results. Real Student Success.
+              Student results
             </h1>
             <p className="text-base text-muted-foreground leading-relaxed">
-              Transparent student case studies and verified outcomes from our SEE Class 10 and CEE Medical Entrance cohorts across Nepal.
+              {SHOW_CASE_STUDIES
+                ? 'Results shared by our students, with their permission.'
+                : "We publish a student's result only with their permission and proof of the score. Confirmed results will appear here."}
             </p>
           </div>
 
           {/* Case Studies Grid */}
+          {SHOW_CASE_STUDIES && (
           <div className="grid md:grid-cols-3 gap-8 max-w-5xl mx-auto items-stretch">
-            {VERIFIED_CASE_STUDIES.map((study, idx) => (
+            {CASE_STUDIES_PENDING_CONFIRMATION.map((study, idx) => (
               <div
                 key={idx}
                 className="bg-card border border-border/80 rounded-3xl p-6 sm:p-7 shadow-sm hover:shadow-md transition-all flex flex-col justify-between space-y-5"
@@ -86,6 +97,7 @@ export default function ResultsPage() {
               </div>
             ))}
           </div>
+          )}
 
         </div>
       </main>

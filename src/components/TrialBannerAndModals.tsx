@@ -4,6 +4,7 @@ import React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useTrial } from '@/contexts/TrialContext';
+import { useContentCounts, withCount } from '@/lib/content/contentCounts';
 import { Sparkles, Clock, Zap, CheckCircle2, ChevronRight, X, Lock, RefreshCw, Trophy, Star } from 'lucide-react';
 
 /**
@@ -40,6 +41,7 @@ export default function TrialBannerAndModals() {
     dismissExpiredModal,
     resetTrial,
   } = useTrial();
+  const counts = useContentCounts();
 
   const pathname = usePathname() || '';
 
@@ -71,7 +73,7 @@ export default function TrialBannerAndModals() {
 
             {/* Middle: Feature Unlocked Description */}
             <p className="hidden md:block text-xs font-medium text-white/95 truncate">
-              🎉 <strong>All Plans Unlocked!</strong> Access 1,200+ Notes, 300+ Videos, Live Classes, AI Tutor & Mock Exams.
+              🎉 <strong>All Plans Unlocked!</strong> Access {withCount(counts.notes, 'Notes')}, {withCount(counts.videoLectures, 'Videos')}, Live Classes, AI Tutor & Mock Exams.
             </p>
 
             {/* Right: Prebook CTA */}
@@ -122,10 +124,10 @@ export default function TrialBannerAndModals() {
             {/* Included features list */}
             <div className="grid grid-cols-2 gap-2 text-left my-5 p-3 rounded-2xl bg-muted/50 border border-border text-xs font-semibold text-foreground">
               <div className="flex items-center gap-1.5">
-                <CheckCircle2 size={14} className="text-success shrink-0" /> 1,200+ Sub-Chapter Notes
+                <CheckCircle2 size={14} className="text-success shrink-0" /> {withCount(counts.notes, 'Sub-Chapter Notes')}
               </div>
               <div className="flex items-center gap-1.5">
-                <CheckCircle2 size={14} className="text-success shrink-0" /> 300+ Video Lectures
+                <CheckCircle2 size={14} className="text-success shrink-0" /> {withCount(counts.videoLectures, 'Video Lectures')}
               </div>
               <div className="flex items-center gap-1.5">
                 <CheckCircle2 size={14} className="text-success shrink-0" /> Live Classes & Q&A

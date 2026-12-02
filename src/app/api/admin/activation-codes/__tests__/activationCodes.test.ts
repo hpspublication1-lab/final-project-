@@ -182,7 +182,8 @@ describe('redeeming (POST /api/student/redeem-code)', () => {
   const isLookup = (c: Call) => c.table === 'activation_codes' && c.ops.some((o) => o.method === 'maybeSingle');
   const isLock = (c: Call) => c.table === 'activation_codes' && c.ops.some((o) => o.method === 'update' && (o.args[0] as any).used_by);
   const isRelease = (c: Call) => c.table === 'activation_codes' && c.ops.some((o) => o.method === 'update' && (o.args[0] as any).used_by === null);
-  const isUpgrade = (c: Call) => c.table === 'user_profiles';
+  const isUpgrade = (c: Call) => c.table === 'user_profiles' && c.ops.some((o) => o.method === 'update');
+  const isProfileRead = (c: Call) => c.table === 'user_profiles' && c.ops.some((o) => o.method === 'maybeSingle');
 
   it('a legacy single code from the admin form can now be redeemed', async () => {
     sessionUser.mockResolvedValue(STUDENT);
@@ -229,5 +230,37 @@ describe('redeeming (POST /api/student/redeem-code)', () => {
     for (let i = 0; i < 6; i++) statuses.push((await redeem(post('http://x', { code: 'SAMYAK-ABCD-EFGH' }))).status);
     expect(statuses.slice(0, 5)).toEqual([404, 404, 404, 404, 404]);
     expect(statuses[5]).toBe(429);
+  });
+
+  describe('extends instead of replacing (owner decision, 2 Dec 2026)', () => {
+    const upgradeArgs = () => calls.find(isUpgrade)!.ops.find((o) => o.method === 'update')!.args[0] as any;
+
+    it('1-year Pro + 30-day Student code: stays Pro, 30 days added to the current end', async () => {
+      sessionUser.mockResolvedValue(STUDENT);
+      const end = Date.now() + 300 * 86400000;
+      respond = (c) =>
+        isLookup(c) ? { data: record({ plan: 'student', duration_days: 30 }) }
+        : isLock(c) ? { data: [{ id: 'code-1' }] }
+        : isProfileRead(c) ? { data: { subscription_plan: 'pro', subscription_expires_at: new Date(end).toISOString() } }
+        : {};
+      const res = await redeem(post('http://x', { code: 'SAMYAK-ABCD-EFGH' }));
+      const body = await res.json();
+      expect(res.status).toBe(200);
+      expect(upgradeArgs().subscription_plan).toBe('pro');
+      expect(new Date(upgradeArgs().subscription_expires_at).getTime()).toBe(end + 30 * 86400000);
+      expect(body.extended).toBe(true);
+    });
+
+    it('a plan with no end date: the code is refused and not used up', async () => {
+      sessionUser.mockResolvedValue(STUDENT);
+      respond = (c) =>
+        isLookup(c) ? { data: record({ plan: 'student' }) }
+        : isProfileRead(c) ? { data: { subscription_plan: 'pro', subscription_expires_at: null } }
+        : {};
+      const res = await redeem(post('http://x', { code: 'SAMYAK-ABCD-EFGH' }));
+      expect(res.status).toBe(409);
+      expect(calls.some(isLock)).toBe(false);
+      expect(calls.some(isUpgrade)).toBe(false);
+    });
   });
 });
