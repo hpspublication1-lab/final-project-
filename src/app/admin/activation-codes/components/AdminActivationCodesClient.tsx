@@ -34,12 +34,6 @@ const DURATION_OPTIONS = [
   { value: 365, label: '1 Year' },
 ];
 
-function generateCode(): string {
-  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-  const seg = () => Array.from({ length: 4 }, () => chars[Math.floor(Math.random() * chars.length)]).join('');
-  return `SAMYAK-${seg()}-${seg()}`;
-}
-
 export default function AdminActivationCodesClient() {
   const [codes, setCodes] = useState<ActivationCode[]>([]);
   const [loading, setLoading] = useState(true);
@@ -83,20 +77,23 @@ export default function AdminActivationCodesClient() {
     e.preventDefault();
     setGenerating(true);
     try {
-      const supabase = createClient();
-      const { data: userData } = await supabase.auth.getUser();
-      const code = generateCode();
-
-      const { error: insertError } = await supabase.from('activation_codes').insert({
-        code,
-        plan: newPlan,
-        duration_days: newDuration,
-        notes: newNotes.trim() || null,
-        expires_at: newExpiry ? new Date(newExpiry).toISOString() : null,
-        created_by: userData.user?.id ?? null,
+      // The server makes the code (secure random, with the checksum that
+      // redemption checks), saves it and records it in the audit log.
+      const res = await fetch('/api/admin/activation-codes/bulk', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          batchName: 'ADM',
+          count: 1,
+          plan: newPlan,
+          durationDays: newDuration,
+          notes: newNotes.trim(),
+          expiresInDays: null,
+          expiresAt: newExpiry ? new Date(newExpiry).toISOString() : null,
+        }),
       });
-
-      if (insertError) throw insertError;
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.success) throw new Error(data.error || 'Failed to generate code');
 
       setNewNotes('');
       setNewExpiry('');

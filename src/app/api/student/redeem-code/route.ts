@@ -1,8 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getSessionUser } from '@/lib/supabase/route-auth';
 import { createAdminClient } from '@/lib/supabase/admin';
-import { verifyCodeChecksum } from '@/lib/billing/bulkActivationCodesEngine';
+import { isRedeemableCodeFormat } from '@/lib/billing/bulkActivationCodesEngine';
 import { AuditService } from '@/lib/services/auditService';
+import { enforceRateLimit } from '@/lib/security/rateLimiter';
 
 export const dynamic = 'force-dynamic';
 
@@ -19,6 +20,15 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ success: false, error: 'Please log in to redeem your activation voucher.' }, { status: 401 });
     }
 
+    // Codes are guessable only by trying many: 5 attempts a minute per account.
+    const rateLimit = enforceRateLimit(req, 'login', `redeem:${user.id}`);
+    if (!rateLimit.allowed) {
+      return NextResponse.json(
+        { success: false, error: `Too many attempts. Please wait ${rateLimit.resetSeconds}s and try again.` },
+        { status: 429, headers: { 'Retry-After': String(rateLimit.resetSeconds) } }
+      );
+    }
+
     const body = await req.json().catch(() => ({}));
     const rawCode = String(body.code || '').trim().toUpperCase();
 
@@ -26,9 +36,9 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ success: false, error: 'Activation code is required.' }, { status: 400 });
     }
 
-    // 1. First-line cryptographic checksum validation
-    const hasValidChecksum = verifyCodeChecksum(rawCode);
-    if (!hasValidChecksum) {
+    // 1. Format pre-check (checksummed codes, plus legacy single codes that
+    //    have no checksum); the database lookup below is the real check.
+    if (!isRedeemableCodeFormat(rawCode)) {
       return NextResponse.json({
         success: false,
         error: 'Invalid activation code format or checksum. Please verify the code printed in your book.',
@@ -73,18 +83,26 @@ export async function POST(req: NextRequest) {
     const newExpiresAt = new Date(Date.now() + durationDays * 24 * 60 * 60 * 1000).toISOString();
     const nowIso = new Date().toISOString();
 
-    // 4. Mark code as redeemed (Single-use lock)
-    const { error: updateCodeError } = await admin
+    // 4. Mark code as redeemed (single-use lock). The conditions make this
+    //    atomic: if two people redeem the same code at once, only one update
+    //    matches an unused row.
+    const { data: locked, error: updateCodeError } = await admin
       .from('activation_codes')
       .update({
         used_by: user.id,
         used_at: nowIso,
         is_active: false,
       })
-      .eq('id', codeRecord.id);
+      .eq('id', codeRecord.id)
+      .is('used_by', null)
+      .eq('is_active', true)
+      .select('id');
 
     if (updateCodeError) {
       return NextResponse.json({ success: false, error: 'Failed to process redemption lock.' }, { status: 500 });
+    }
+    if (!locked || locked.length === 0) {
+      return NextResponse.json({ success: false, error: 'This activation code was just redeemed.' }, { status: 409 });
     }
 
     // 5. Upgrade student profile subscription plan
@@ -98,7 +116,18 @@ export async function POST(req: NextRequest) {
       .eq('id', user.id);
 
     if (updateUserError) {
-      console.warn('[RedeemCode] Profile upgrade warning:', updateUserError.message);
+      // Don't use up the code when the plan didn't change: release it so the
+      // student can try again.
+      console.warn('[RedeemCode] Profile upgrade failed, releasing code:', updateUserError.message);
+      await admin
+        .from('activation_codes')
+        .update({ used_by: null, used_at: null, is_active: true })
+        .eq('id', codeRecord.id)
+        .eq('used_by', user.id);
+      return NextResponse.json(
+        { success: false, error: 'Your plan could not be activated, so the code was not used. Please try again.' },
+        { status: 500 }
+      );
     }
 
     // 6. Record audit log
