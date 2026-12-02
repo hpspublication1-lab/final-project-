@@ -115,3 +115,27 @@ Changes made under the Master Platform Reorganisation directive. Each entry link
 - CEE course stats: "Live counts". Mock tests are counted as a CEE student sees them (built-in plus published CEE exams); video lessons are active CEE lectures. A tile with an unreadable count is left out.
 - Logo: "Keep the S monogram" until the real logo is sent. No change.
 - **Tests:** 7 new; 898 passed. Journeys 62/62, including J9: the course page figure equals the /mock-tests count (10 and 10 with sample data).
+
+## 3 December 2026 — fifth release (PR #22) and the next two PRs
+- Owner approved #22 ("Yes, deploy now"). Merged as `2e61812`; 0 files differ from the tested branch.
+- Production deployment `dpl_EPy7qAH93Zrj4JoYUomwTkBX2o4M`:
+  - samyakcee.com's CEE page shows **10 mock tests** (claimed 50+) and **181 video lessons** (claimed 180+).
+  - No runtime errors.
+  - Rollback: `dpl_FpiZ731Y44W13Gv1myak3SEqqFvu`.
+
+### Owner decisions (multiple choice)
+- Other course figures: "Live where countable" (drop the rest, and "Cambridge").
+- Share image: "Simple text card".
+- Next: "Phone and screen-size checks".
+
+### PR #23 `fix/course-figures-and-share-card` (open)
+- **SEE page:** past-paper figures come from the data: 8 papers, 2077–2081 BS, 5 years (it claimed 2072–2081, 10 years). Topic MCQs show 6 (claimed 10K+). Recorded lectures use the live SEE count. "80+ chapters" and "10,000+ model questions" lose their numbers (the SEE bank holds 19).
+- **IELTS page:** a live practice-test tile (hidden while there are none). Speaking-drill and module counts removed. "Cambridge" dropped from the course, detail, home and portal copy.
+- **CEE curriculum cards:** each shows its subject's live video count.
+- **Share card:** `public/og-image.png` is a 1200×630 text card on the brand violet, made by `scripts/brand/share-card.mjs`. The four course pages' missing share images point to it.
+- **Tests:** 905 unit; 68/68 journeys.
+
+### PR #24 `fix/narrow-screens` (open)
+- `scripts/qa/responsive.browser.mjs` covers 23 pages at 6 widths. The first run passed 118/138.
+- Fixes: the VIP-trial bar at 320 px, the home announcement bar at 320 px, and the Admin › Questions header at 320 and 375 px.
+- After: **138/138**. Details in `RESPONSIVE_TEST_REPORT.md`.

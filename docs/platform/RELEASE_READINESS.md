@@ -6,19 +6,23 @@
 | rc1: security and honesty fixes | #8, #10–#16 | `dpl_6MArWtJGAFnm6pKLup3Gx83hZMgG` | `12a0218` |
 | rc2: codes extend plans, /results hidden, live counts, admin menu | #17, #18 | `dpl_AV5GQADfnNgaYsrUp36xnAX8EUH2` | `f688c38` |
 | Real question count instead of "15,000+ MCQs" | #19 | `dpl_HzMjuvm437inSGNoNnBFx3P9bQ29` | `8d18cca` |
-| rc4: SEE mock fillers removed; failed submissions keep answers and offer a retry | #20, #21 | `dpl_FpiZ731Y44W13Gv1myak3SEqqFvu` (current) | `d023dfd` |
+| rc4: SEE mock fillers removed; failed submissions keep answers and offer a retry | #20, #21 | `dpl_FpiZ731Y44W13Gv1myak3SEqqFvu` | `d023dfd` |
+| Rank card hidden; live figures on the CEE course page | #22 | `dpl_EPy7qAH93Zrj4JoYUomwTkBX2o4M` (current) | `2e61812` |
 
 Rollback: redeploy the previous row's deployment. Checkpoint branch: `checkpoint/pre-platform-reorg-20261202`.
 
 ## Waiting for approval
 | Change | PR | Tests | Preview | Risk |
 |---|---|---|---|---|
-| Rank-predictor card hidden; CEE course page shows live mock-test and video counts (owner decisions) | #22 | 898 unit (7 new); 62/62 journeys | building | Low. The CEE page shows the real figures, which may be lower than "50+"/"180+" |
+| Counted figures on the SEE page, IELTS page and CEE curriculum cards; "Cambridge" dropped from the IELTS course copy; text share card | #23 | 905 unit; 68/68 journeys | `dpl_5U54ApFeqMkVxPRFr1Pb54MCsPwu` | Low. The pages show smaller, real figures (e.g. 8 SEE past papers over 5 years, 6 topic MCQs) |
+| No sideways scrolling on narrow phones; layout check | #24 | 898 unit; 138/138 page-widths; 68/68 journeys | `dpl_2zEUgmDdLPHHJANsPJbDEhw8YEqN` | Low. Small layout changes to the trial bar, announcement bar and Admin › Questions header |
 
 ## Open findings waiting on the owner
 | Finding | Where | Why it matters |
 |---|---|---|
-| Fixed figures on other course pages: SEE "4,000+ Practice MCQs", "500+ Model Papers", "147+ Video Chapters"; IELTS "40+ Cambridge Practice Tests", "100+ Speaking Mock Drills"; CEE curriculum lesson counts | `src/lib/courses/landingData.ts` | Not counted from the database. The CEE tiles were fixed in #22 |
+| "Cambridge" across the English section (74 mentions in 25 files), including `/english/cambridge`, FAQ and structured data ("official Cambridge Band Descriptors"), and AI tutor prompts claiming a "trained at Cambridge Assessment English" examiner | `src/app/english/**`, `src/app/api/english/**`, FAQ, `structuredData.ts` | Implies official Cambridge material or examiners. #23 covers the IELTS course copy only |
+| The IELTS portal lists three "full mock" tests; their buttons go to /mock-tests, where IELTS students get no tests | `IeltsPortalView.tsx` | A listing with nothing behind it |
+| Digital-marketing and AI-course pages: "12+ Practical Modules", "10+ Python & AI Modules", fixed module lesson counts; instructor "10+ years" claims in the catalog | `landingData.ts`, `catalog.ts` | Not counted; not covered by the owner's SEE/IELTS/CEE decision |
 | Share image for links | `/og-image.png` (404) | Links shared on social media have no preview image; the held file says "Samyak Tutor". Logo: owner chose to keep the "S" monogram until the real logo is sent |
 | Where the "verified" past-paper questions come from | `CEE_VERIFIED_PYQ_DATA` | Used by the question bank and the exam APIs; source not recorded |
 | S15: offline downloads fall back to a fixed signing secret when the variable is unset | `SECURITY_AUDIT.md` | Open, low traffic path |
@@ -54,7 +58,7 @@ Rollback: redeploy the previous row's deployment. Checkpoint branch: `checkpoint
 
 ## Not ready to claim
 
-These directive sections have **no evidence yet**, so they are not passed: responsive testing at 320/375/768/1024/1440/1920 (§13), performance and Core Web Vitals (§16), payment sandbox lifecycle (§15), database integrity against the live schema (§10), program isolation across all content APIs (§4). End-to-end journeys (§18) are partly covered: 58 checks in 8 journeys (see `REGRESSION_TEST_REPORT.md`); enrolment, lessons and payment are not. `RESPONSIVE_TEST_REPORT.md`, `REGRESSION_TEST_REPORT.md` and `PERFORMANCE_REPORT.md` will be written when those runs exist rather than as empty templates.
+Responsive testing (§13) now has evidence: 138/138 page-widths after PR #24 (see `RESPONSIVE_TEST_REPORT.md`). These directive sections have **no evidence yet**, so they are not passed: performance and Core Web Vitals (§16), payment sandbox lifecycle (§15), database integrity against the live schema (§10), program isolation across all content APIs (§4). End-to-end journeys (§18) are partly covered: 58 checks in 8 journeys (see `REGRESSION_TEST_REPORT.md`); enrolment, lessons and payment are not. `PERFORMANCE_REPORT.md` will be written when that run exists rather than as an empty template.
 
 ## Blockers
 
