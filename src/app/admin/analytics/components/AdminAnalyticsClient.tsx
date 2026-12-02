@@ -113,23 +113,23 @@ const navItems = [
   { label: 'Users',           href: '/admin/users',            icon: Users,           key: 'admin-users' },
   { label: 'Content',         key: 'admin-content',            icon: BookOpen,        children: [
     { label: 'Subjects & Chapters', href: '/admin/subjects',    icon: BookOpen,  key: 'admin-subjects' },
-    { label: 'Notes CMS',           href: '/admin/notes',       icon: FileText,  key: 'admin-notes' },
+    { label: 'PDF & Handouts',      href: '/admin/resources',   icon: FileText,  key: 'admin-resources' },
     { label: 'Samyak Guru App',     href: '/app-feature',       icon: Video,     key: 'admin-app' },
   ]},
   { label: 'Upload Manager',  href: '/admin/uploads',          icon: Upload,          key: 'admin-uploads' },
   { label: 'Questions',       href: '/admin/questions',        icon: Zap,             key: 'admin-questions' },
   { label: 'Exams',           href: '/admin/exams',            icon: FileText,        key: 'admin-exams' },
-  { label: 'Battle Arena',    href: '/admin/battles',          icon: Swords,          key: 'admin-battles' },
+  { label: 'Battle Arena',    href: '/admin/arena',            icon: Swords,          key: 'admin-arena' },
   { label: 'AI Tools',        key: 'admin-ai',                 icon: Zap,             children: [
     { label: 'Content Quality Review', href: '/admin/ai-review',  icon: Shield, key: 'admin-ai-review' },
     { label: 'MCQ Generator',          href: '/mcq-generator',    icon: Zap,    key: 'admin-mcq-gen' },
   ]},
   { label: 'Analytics',       href: '/admin/analytics',        icon: BarChart2,       key: 'admin-analytics' },
   { label: 'Activation Codes',href: '/admin/activation-codes', icon: KeyRound,        key: 'admin-activation' },
-  { label: 'Subscriptions',   href: '/admin/subscriptions',    icon: Package,         key: 'admin-subs' },
-  { label: 'Payments',        href: '/admin/payments',         icon: CreditCard,      key: 'admin-payments' },
+  { label: 'Enrollments',     href: '/admin/enrollments',      icon: Package,         key: 'admin-enrollments' },
+  { label: 'Orders & Payments', href: '/admin/orders',         icon: CreditCard,      key: 'admin-orders' },
   { label: 'Notifications',   href: '/admin/notifications',    icon: Bell,            key: 'admin-notifs' },
-  { label: 'Support',         href: '/admin/support',          icon: MessageSquare,   key: 'admin-support' },
+  { label: 'Doubts',          href: '/admin/doubts',           icon: MessageSquare,   key: 'admin-doubts' },
   { label: 'Settings',        href: '/admin/settings',         icon: Settings,        key: 'admin-settings' },
 ];
 
@@ -181,6 +181,19 @@ export default function AdminAnalyticsClient() {
     if (isDark) document.documentElement.classList.add('dark');
     else document.documentElement.classList.remove('dark');
   }, [isDark]);
+
+  // Who is signed in, for the sidebar (was a hard-coded "Admin User").
+  const [signedInEmail, setSignedInEmail] = useState<string | null>(null);
+  useEffect(() => {
+    createClient().auth.getUser().then(({ data }) => setSignedInEmail(data.user?.email ?? null)).catch(() => {});
+  }, []);
+
+  const handleSignOut = async () => {
+    try {
+      await createClient().auth.signOut();
+    } catch {}
+    window.location.href = '/admin/login';
+  };
 
   const fetchData = useCallback(async () => {
     const supabase = createClient();
@@ -414,14 +427,19 @@ export default function AdminAnalyticsClient() {
         })}
       </div>
       <div className="border-t border-border p-2 shrink-0">
-        <div className="flex items-center gap-2.5 px-2.5 py-2 mb-1">
-          <div className="w-8 h-8 rounded-full bg-error/10 flex items-center justify-center text-error font-bold text-sm">A</div>
-          <div>
-            <p className="text-xs font-semibold text-foreground">Admin User</p>
-            <p className="text-xs text-muted-foreground">Super Admin</p>
+        {signedInEmail && (
+          <div className="flex items-center gap-2.5 px-2.5 py-2 mb-1">
+            <div className="w-8 h-8 rounded-full bg-error/10 flex items-center justify-center text-error font-bold text-sm">
+              {signedInEmail.charAt(0).toUpperCase()}
+            </div>
+            <p className="text-xs font-semibold text-foreground truncate" title={signedInEmail}>{signedInEmail}</p>
           </div>
-        </div>
-        <button className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-error hover:bg-error-light transition-colors">
+        )}
+        <button
+          type="button"
+          onClick={handleSignOut}
+          className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-error hover:bg-error-light transition-colors"
+        >
           <LogOut size={16} /><span className="text-sm font-medium">Sign Out</span>
         </button>
       </div>

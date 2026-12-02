@@ -250,11 +250,14 @@ export default function TeacherDashboardClient() {
                     <Layers size={22} className="text-bio" /> Assigned Cohort Batches
                   </h2>
                   <p className="text-xs text-muted-foreground mt-0.5">
-                    Your assigned teaching batches and student rosters for academic year 2026.
+                    Batches on the platform. Which teacher takes which batch isn't recorded yet, so all of them are listed.
                   </p>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {(overview?.assignedBatches || []).length === 0 && (
+                    <p className="text-sm text-muted-foreground">No batches yet.</p>
+                  )}
                   {(overview?.assignedBatches || []).map((b: any) => (
                     <div key={b.id} className="bg-card border border-border rounded-2xl p-5 space-y-3 shadow-sm">
                       <div className="flex items-center justify-between">
@@ -264,22 +267,12 @@ export default function TeacherDashboardClient() {
                         <span className="text-xs font-bold text-foreground">Year {b.academic_year}</span>
                       </div>
                       <h3 className="font-bold text-base text-foreground">{b.title}</h3>
-                      <div className="space-y-1.5 text-xs text-muted-foreground border-t border-border pt-3">
-                        <div className="flex justify-between">
-                          <span>Enrolled Students:</span>
-                          <strong className="text-foreground">{b.student_count || 142} candidates</strong>
+                      {typeof b.student_count === 'number' && (
+                        <div className="flex justify-between text-xs text-muted-foreground border-t border-border pt-3">
+                          <span>Enrolled students</span>
+                          <strong className="text-foreground">{b.student_count}</strong>
                         </div>
-                        <div className="flex justify-between">
-                          <span>Syllabus Coverage:</span>
-                          <strong className="text-foreground">{b.syllabus_progress || 75}%</strong>
-                        </div>
-                      </div>
-                      <div className="w-full bg-muted rounded-full h-2 overflow-hidden">
-                        <div
-                          className="bg-bio h-full rounded-full transition-all"
-                          style={{ width: `${b.syllabus_progress || 75}%` }}
-                        />
-                      </div>
+                      )}
                     </div>
                   ))}
                 </div>
@@ -294,41 +287,29 @@ export default function TeacherDashboardClient() {
                     <Calendar size={22} className="text-bio" /> Faculty Weekly Timetable
                   </h2>
                   <p className="text-xs text-muted-foreground mt-0.5">
-                    Live interactive classes, revision clinics, and doubt-clearing sessions.
+                    Your next scheduled live classes.
                   </p>
                 </div>
 
-                <div className="bg-card border border-border rounded-2xl p-5 space-y-3 shadow-sm">
-                  <div className="divide-y divide-border text-xs">
-                    <div className="py-3 flex items-center justify-between">
-                      <div className="space-y-1">
-                        <div className="flex items-center gap-2">
-                          <span className="font-bold text-foreground">Monday · 07:00 AM - 08:30 AM</span>
-                          <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-primary/10 text-primary">LIVE NOW</span>
-                        </div>
-                        <p className="text-muted-foreground">Botany: Photosynthesis Light &amp; Dark Reactions · CEE 2026 Grand Cohort</p>
-                      </div>
-                      <button className="btn-primary py-1.5 px-3 text-xs font-bold flex items-center gap-1">
-                        <Play size={12} /> Enter Studio
-                      </button>
-                    </div>
-
-                    <div className="py-3 flex items-center justify-between">
-                      <div className="space-y-1">
-                        <span className="font-bold text-foreground">Wednesday · 05:00 PM - 06:30 PM</span>
-                        <p className="text-muted-foreground">Physics: Ray Optics Problem Workshop · SEE Class 10 Board Excellence</p>
-                      </div>
-                      <span className="text-muted-foreground font-semibold">Scheduled</span>
-                    </div>
-
-                    <div className="py-3 flex items-center justify-between">
-                      <div className="space-y-1">
-                        <span className="font-bold text-foreground">Friday · 06:00 PM - 07:30 PM</span>
-                        <p className="text-muted-foreground">Organic Chemistry: Reaction Mechanisms &amp; Named Reactions · CEE Batch</p>
-                      </div>
-                      <span className="text-muted-foreground font-semibold">Scheduled</span>
-                    </div>
-                  </div>
+                <div className="bg-card border border-border rounded-2xl p-5 shadow-sm">
+                  {(overview?.upcomingClasses || []).length === 0 ? (
+                    <p className="text-sm text-muted-foreground">No upcoming classes are scheduled.</p>
+                  ) : (
+                    <ul className="divide-y divide-border text-xs">
+                      {(overview?.upcomingClasses || []).map((c: any) => (
+                        <li key={c.id} className="py-3 flex items-center justify-between gap-3">
+                          <div className="space-y-1">
+                            <span className="font-bold text-foreground">
+                              {new Date(c.scheduled_start).toLocaleString(undefined, { weekday: 'long', hour: '2-digit', minute: '2-digit', day: 'numeric', month: 'short' })}
+                              {c.duration_minutes ? ` · ${c.duration_minutes} min` : ''}
+                            </span>
+                            <p className="text-muted-foreground">{c.subject ? `${c.subject}: ` : ''}{c.title}</p>
+                          </div>
+                          <span className="text-muted-foreground font-semibold capitalize">{c.status}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
                 </div>
               </div>
             )}
@@ -341,11 +322,14 @@ export default function TeacherDashboardClient() {
                     <Radio size={22} className="text-bio" /> Live Interactive Virtual Classes
                   </h2>
                   <p className="text-xs text-muted-foreground mt-0.5">
-                    Launch live class studio, invite cohort students, and track real-time attendance.
+                    Open the meeting link for each upcoming class.
                   </p>
                 </div>
 
                 <div className="space-y-3">
+                  {(overview?.upcomingClasses || []).length === 0 && (
+                    <p className="text-sm text-muted-foreground">No upcoming classes are scheduled.</p>
+                  )}
                   {(overview?.upcomingClasses || []).map((c: any) => (
                     <div key={c.id} className="bg-card border border-border rounded-2xl p-5 flex items-center justify-between shadow-sm">
                       <div className="space-y-1">
@@ -358,11 +342,19 @@ export default function TeacherDashboardClient() {
                           </span>
                         </div>
                         <h3 className="font-bold text-base text-foreground">{c.title}</h3>
-                        <p className="text-xs text-muted-foreground">Target Batch: {c.batch_title || 'Assigned Cohort'}</p>
                       </div>
-                      <button className="px-4 py-2 rounded-xl bg-bio hover:bg-bio/90 text-white font-bold text-xs flex items-center gap-1.5 transition-colors">
-                        <Play size={13} /> Launch Session
-                      </button>
+                      {c.meeting_url ? (
+                        <a
+                          href={c.meeting_url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="px-4 py-2 rounded-xl bg-bio hover:bg-bio/90 text-white font-bold text-xs flex items-center gap-1.5 transition-colors"
+                        >
+                          <Play size={13} /> Open meeting
+                        </a>
+                      ) : (
+                        <span className="text-xs text-muted-foreground">No meeting link set</span>
+                      )}
                     </div>
                   ))}
                 </div>
@@ -381,28 +373,10 @@ export default function TeacherDashboardClient() {
                   </p>
                 </div>
 
-                <div className="bg-card border border-border rounded-2xl p-5 space-y-4 shadow-sm">
-                  <div className="space-y-3 text-xs">
-                    <div className="p-3 bg-muted/40 rounded-xl space-y-2">
-                      <div className="flex justify-between font-bold text-foreground">
-                        <span>Botany: Plant Physiology (Chapter 4)</span>
-                        <span>4 / 5 Lessons Taught (80%)</span>
-                      </div>
-                      <div className="w-full bg-muted rounded-full h-2">
-                        <div className="bg-bio h-2 rounded-full w-4/5" />
-                      </div>
-                    </div>
-
-                    <div className="p-3 bg-muted/40 rounded-xl space-y-2">
-                      <div className="flex justify-between font-bold text-foreground">
-                        <span>Botany: Cell Biology &amp; Genetics (Chapter 1)</span>
-                        <span>6 / 6 Lessons Complete (100%)</span>
-                      </div>
-                      <div className="w-full bg-muted rounded-full h-2">
-                        <div className="bg-success h-2 rounded-full w-full" />
-                      </div>
-                    </div>
-                  </div>
+                <div className="bg-card border border-border rounded-2xl p-5 shadow-sm">
+                  <p className="text-sm text-muted-foreground">
+                    Lesson-by-lesson coverage isn't recorded yet, so there is nothing to show here.
+                  </p>
                 </div>
               </div>
             )}
@@ -424,9 +398,9 @@ export default function TeacherDashboardClient() {
                     <FileText size={32} className="mx-auto text-muted-foreground opacity-50" />
                     <p className="font-bold text-sm text-foreground">Upload Chapter PDF Handout</p>
                     <p className="text-xs text-muted-foreground">Select PDF notes or formula sheets to link directly to your active batch.</p>
-                    <button className="btn-primary py-2 px-4 text-xs font-bold mt-2">
-                      Choose File &amp; Upload
-                    </button>
+                    <Link href="/admin/resources" className="btn-primary py-2 px-4 text-xs font-bold mt-2 inline-block">
+                      Upload in the resource manager
+                    </Link>
                   </div>
                 </div>
               </div>
@@ -653,7 +627,9 @@ export default function TeacherDashboardClient() {
                   <CheckCircle2 size={36} className="mx-auto text-bio" />
                   <h3 className="font-bold text-base text-foreground">Teacher Rubric Grading Queue</h3>
                   <p className="text-xs text-muted-foreground max-w-md mx-auto">
-                    {overview?.pendingEvaluationsCount || 3} student papers are currently in the verification queue with AI draft markers pending teacher review.
+                    {typeof overview?.pendingEvaluationsCount === 'number'
+                      ? `${overview.pendingEvaluationsCount} ${overview.pendingEvaluationsCount === 1 ? 'paper is' : 'papers are'} waiting for your review.`
+                      : 'Open the queue to see papers waiting for your review.'}
                   </p>
                   <Link
                     href="/teacher/evaluations"

@@ -48,25 +48,7 @@ interface BillingRecord {
   invoice?: BillingInvoiceRecord;
 }
 
-interface StudyMaterial {
-  id: string;
-  title: string;
-  description: string;
-  category: string;
-  size: string;
-  icon: React.ElementType;
-  color: string;
-  locked: boolean;
-}
 
-const STUDY_MATERIALS: StudyMaterial[] = [
-  { id: 'sm-1', title: 'CEE 2025 Full Syllabus PDF', description: 'Complete syllabus breakdown for all subjects', category: 'Syllabus', size: '2.4 MB', icon: BookOpen, color: 'text-primary bg-primary/10', locked: false },
-  { id: 'sm-2', title: 'Biology Formula Sheet', description: 'Key formulas, diagrams & mnemonics', category: 'Biology', size: '1.8 MB', icon: FileText, color: 'text-bio bg-bio-light', locked: false },
-  { id: 'sm-3', title: 'Chemistry Reaction Handbook', description: 'All important reactions with mechanisms', category: 'Chemistry', size: '3.1 MB', icon: FileText, color: 'text-chem bg-chem-light', locked: true },
-  { id: 'sm-4', title: 'Physics Problem Sets (Vol. 1)', description: '500+ solved problems with step-by-step solutions', category: 'Physics', size: '5.2 MB', icon: FileText, color: 'text-phy bg-phy-light', locked: true },
-  { id: 'sm-5', title: 'Previous Year Papers (2018–2024)', description: '7 years of CEE papers with answer keys', category: 'Past Papers', size: '12.6 MB', icon: FileText, color: 'text-ma bg-ma-light', locked: true },
-  { id: 'sm-6', title: 'Quick Revision Notes', description: 'Last-minute revision notes for all chapters', category: 'Notes', size: '4.0 MB', icon: BookOpen, color: 'text-warning bg-warning-light', locked: false },
-];
 
 const PLAN_CONFIG: Record<string, { label: string; color: string; icon: React.ElementType; bg: string }> = {
   free: { label: 'Free Plan', color: 'text-muted-foreground', icon: Zap, bg: 'bg-muted' },
@@ -114,6 +96,12 @@ const UPGRADE_PLANS = [
 const PAYMENT_METHODS = [
   { key: 'fonepay', label: 'Fonepay Dynamic QR', color: 'text-primary', bg: 'bg-primary/10', icon: '📱' },
 ];
+
+/** WhatsApp link to support with a request written out (no self-service flow exists yet). */
+function supportRequestLink(request: string, email?: string | null): string {
+  const text = email ? `${request}\nAccount email: ${email}` : request;
+  return `https://wa.me/${SUPPORT_CONFIG.whatsappNumber}?text=${encodeURIComponent(text)}`;
+}
 
 type TabKey = 'subscription' | 'billing' | 'codes' | 'profile' | 'password' | 'privacy' | 'downloads';
 
@@ -1201,12 +1189,23 @@ export default function AccountManagementClient() {
                       You can request a copy of your data or permanently delete your account. Contact support via WhatsApp for these requests.
                     </p>
                     <div className="flex flex-wrap gap-2">
-                      <button className="px-3 py-1.5 text-xs font-medium border border-border rounded-lg text-foreground hover:bg-muted transition-colors">
-                        Request Data Export
-                      </button>
-                      <button className="px-3 py-1.5 text-xs font-medium border border-error/40 rounded-lg text-error hover:bg-error-light transition-colors">
-                        Delete Account
-                      </button>
+                      {/* No self-service flow exists yet: these open WhatsApp with the request written out. */}
+                      <a
+                        href={supportRequestLink('Please send me a copy of my Samyak Guru account data.', user?.email)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="px-3 py-1.5 text-xs font-medium border border-border rounded-lg text-foreground hover:bg-muted transition-colors"
+                      >
+                        Request data export on WhatsApp
+                      </a>
+                      <a
+                        href={supportRequestLink('Please permanently delete my Samyak Guru account and its data.', user?.email)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="px-3 py-1.5 text-xs font-medium border border-error/40 rounded-lg text-error hover:bg-error-light transition-colors"
+                      >
+                        Request account deletion on WhatsApp
+                      </a>
                     </div>
                   </div>
                 </div>
@@ -1219,62 +1218,12 @@ export default function AccountManagementClient() {
                 <h2 className="text-base font-semibold text-foreground mb-1 flex items-center gap-2">
                   <Download size={18} className="text-primary" /> Study Materials
                 </h2>
-                <p className="text-xs text-muted-foreground mb-4">
-                  {isPaid ? 'Download your study materials below.' : 'Upgrade your plan to unlock premium study materials.'}
+                <p className="text-sm text-muted-foreground mb-4">
+                  Notes, formula sheets and model questions are in the resource library, by course and subject.
                 </p>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  {STUDY_MATERIALS.map((mat) => {
-                    const MatIcon = mat.icon;
-                    const canDownload = !mat.locked || isPaid;
-                    return (
-                      <div
-                        key={mat.id}
-                        className={`relative flex items-start gap-3 p-4 rounded-xl border transition-all ${
-                          canDownload
-                            ? 'border-border bg-background hover:border-primary/40 hover:shadow-sm cursor-pointer'
-                            : 'border-border bg-muted/30 opacity-70'
-                        }`}
-                      >
-                        <div className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 ${mat.color}`}>
-                          <MatIcon size={16} />
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <p className="text-sm font-semibold text-foreground leading-snug">{mat.title}</p>
-                          <p className="text-xs text-muted-foreground mt-0.5 leading-relaxed">{mat.description}</p>
-                          <div className="flex items-center gap-2 mt-2">
-                            <span className="text-xs text-muted-foreground bg-muted px-2 py-0.5 rounded-full">{mat.category}</span>
-                            <span className="text-xs text-muted-foreground">{mat.size}</span>
-                          </div>
-                        </div>
-                        <div className="shrink-0">
-                          {canDownload ? (
-                            <button className="p-1.5 rounded-lg bg-primary/10 text-primary hover:bg-primary hover:text-primary-foreground transition-colors">
-                              <Download size={14} />
-                            </button>
-                          ) : (
-                            <div className="p-1.5 rounded-lg bg-muted text-muted-foreground">
-                              <Lock size={14} />
-                            </div>
-                          )}
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-                {!isPaid && (
-                  <div className="mt-4 p-4 rounded-xl bg-primary/5 border border-primary/20 flex items-center justify-between gap-4">
-                    <div>
-                      <p className="text-sm font-semibold text-foreground">Unlock all materials</p>
-                      <p className="text-xs text-muted-foreground mt-0.5">Upgrade to Student or Pro plan to download all resources</p>
-                    </div>
-                    <Link
-                      href="/#pricing"
-                      className="shrink-0 flex items-center gap-1.5 px-4 py-2 bg-primary text-primary-foreground rounded-lg text-sm font-semibold hover:bg-primary-dark transition-colors"
-                    >
-                      Upgrade <ExternalLink size={12} />
-                    </Link>
-                  </div>
-                )}
+                <Link href="/free-resources" className="inline-flex items-center gap-2 px-4 py-2 bg-primary text-primary-foreground rounded-lg text-sm font-semibold hover:bg-primary-dark transition-colors">
+                  Open the resource library
+                </Link>
               </div>
             )}
 
