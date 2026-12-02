@@ -1,9 +1,10 @@
 import { chromium } from 'playwright-core';
-const BASE = 'http://localhost:4032';
+import { USERS } from './fixtures.mjs';
+const BASE = process.env.BASE || 'http://localhost:4032';
 const b64url = (s) => Buffer.from(s).toString('base64url');
 const jwt = (tok) => `${b64url(JSON.stringify({ alg: 'HS256', typ: 'JWT' }))}.${b64url(JSON.stringify({ sub: tok, role: 'authenticated', aud: 'authenticated', exp: 4102444800 }))}.${tok}`;
 function cookieFor(tok) {
-  const session = { access_token: jwt(tok), token_type: 'bearer', expires_in: 3600, expires_at: 4102444800, refresh_token: 'r', user: { id: 'x', email: 'x' } };
+  const session = { access_token: jwt(tok), token_type: 'bearer', expires_in: 3600, expires_at: 4102444800, refresh_token: 'r', user: { id: USERS[tok].id, email: USERS[tok].email } };
   return { name: 'sb-127-auth-token', value: 'base64-' + b64url(JSON.stringify(session)), domain: 'localhost', path: '/' };
 }
 const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome' });
