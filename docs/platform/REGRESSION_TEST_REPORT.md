@@ -49,3 +49,19 @@ Progress page, signed out with no data (`evidence-progress-rc1.png`):
 - **Payment lifecycle:** needs sandbox credentials.
 - **Responsive testing** at 320, 768, 1024 and 1920.
 - **Lighthouse.**
+
+## Signed-in journeys (2 Dec 2026, night): `scripts/qa/journeys.browser.mjs`
+Run against a local build of PR #19 (production `f688c38` plus #19), pointed at `scripts/qa/mock-supabase.mjs`: a stand-in for Supabase auth with student, teacher and four staff users and empty data. No production data was involved.
+
+**44/44 pass.**
+
+| Journey | Checks | Result |
+|---|---|---|
+| J1 sign-in gates (visitor and student kept out of staff areas and admin APIs; another user's arena data is refused) | 8 | pass |
+| J2 student pages: dashboard, Progress, Account at 1360 and 390 wide (stay signed in, no invented figures) | 14 | pass |
+| J3 account data export and deletion requests (WhatsApp with the request written out) | 2 | pass |
+| J4 teacher (no invented classes or batches; content menu) | 4 | pass |
+| J5 staff access (payment, support, content and admin: own pages open, others redirect 307) | 7 | pass |
+| J6 public pages (no invented figures or unconfirmed names; metadata; no named reviews for search engines) | 9 | pass, after two fixes it found in #19 |
+
+**Not covered yet:** enrolment, a lesson, a mock exam and payment. These need content, so they need fixtures in the stand-in or a staging database.
