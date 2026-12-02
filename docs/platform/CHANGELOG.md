@@ -98,3 +98,20 @@ Changes made under the Master Platform Reorganisation directive. Each entry link
 - The countdown no longer resets to the full duration when it reaches 0.
 - QA harness: in-memory stand-in with made-up sample data; journeys J7 (exam scored 3.5 / 6) and J8 (failed submit, kept answers, retry).
 - **Tests:** 887 unit; 58/58 journeys; 46/46 admin-menu checks. J8 fails 4 of 6 checks on current production.
+
+## 2 December 2026, late — fourth release (PRs #20, #21)
+- Owner approved by multiple choice: "Both now".
+- **Release candidate 4** (`release/platform-fixes-rc4`, #20 + #21 on production, no conflicts):
+  - 891 unit tests pass; tsc is clean; `next build` succeeds.
+  - 58/58 signed-in journeys and 46/46 admin-menu checks against a local build with sample data.
+  - Preview `dpl_ENVTNjt7NX9dLd3o5cWuxbMKT2Cq`: home and /mock-tests 200; `/api/arena/admin` 401.
+- Merged as `bbb9054` (#20) and `d023dfd` (#21); 0 files differ from RC4.
+- Production deployment `dpl_FpiZ731Y44W13Gv1myak3SEqqFvu` on samyakcee.com:
+  - /mock-tests 200; `/api/arena/admin` 401; no runtime errors after release.
+  - Rollback: `dpl_HzMjuvm437inSGNoNnBFx3P9bQ29`.
+
+### Owner decisions (multiple choice) and PR #22 `fix/rank-card-and-course-stats` (open)
+- Rank-predictor card: "Hide it for now". It is off behind `SHOW_RANK_PREDICTOR`.
+- CEE course stats: "Live counts". Mock tests are counted as a CEE student sees them (built-in plus published CEE exams); video lessons are active CEE lectures. A tile with an unreadable count is left out.
+- Logo: "Keep the S monogram" until the real logo is sent. No change.
+- **Tests:** 7 new; 898 passed. Journeys 62/62, including J9: the course page figure equals the /mock-tests count (10 and 10 with sample data).

@@ -5,22 +5,21 @@
 |---|---|---|---|
 | rc1: security and honesty fixes | #8, #10–#16 | `dpl_6MArWtJGAFnm6pKLup3Gx83hZMgG` | `12a0218` |
 | rc2: codes extend plans, /results hidden, live counts, admin menu | #17, #18 | `dpl_AV5GQADfnNgaYsrUp36xnAX8EUH2` | `f688c38` |
-| Real question count instead of "15,000+ MCQs" | #19 | `dpl_HzMjuvm437inSGNoNnBFx3P9bQ29` (current) | `8d18cca` |
+| Real question count instead of "15,000+ MCQs" | #19 | `dpl_HzMjuvm437inSGNoNnBFx3P9bQ29` | `8d18cca` |
+| rc4: SEE mock fillers removed; failed submissions keep answers and offer a retry | #20, #21 | `dpl_FpiZ731Y44W13Gv1myak3SEqqFvu` (current) | `d023dfd` |
 
 Rollback: redeploy the previous row's deployment. Checkpoint branch: `checkpoint/pre-platform-reorg-20261202`.
 
 ## Waiting for approval
 | Change | PR | Tests | Preview | Risk |
 |---|---|---|---|---|
-| SEE mock exams no longer padded with written board questions shown as fake multiple choice; the student is told when an exam has fewer questions | #20 | 891 unit (4 new) | `dpl_C2k7ov7R8NjSQcpuf5ziNw4yg1dd` READY; /mock-tests 200 | Low. SEE exams with few published MCQs will show fewer questions |
-| A failed exam submission no longer shows a made-up score or wipes the answers; the student can retry. Countdown no longer resets to full time at 0 | #21 | 887 unit; 58/58 journeys (J8 fails 4 of 6 on current production) | building | Low. Only the failure path changes |
+| Rank-predictor card hidden; CEE course page shows live mock-test and video counts (owner decisions) | #22 | 898 unit (7 new); 62/62 journeys | building | Low. The CEE page shows the real figures, which may be lower than "50+"/"180+" |
 
 ## Open findings waiting on the owner
 | Finding | Where | Why it matters |
 |---|---|---|
-| Rank-predictor card on every mock result: "35,000+ Verified Benchmark", a probability, an estimated All-Nepal rank, "Guaranteed … scholarship seat" | `MockTestsPageClient` (`ceeMeritProjection`) | Hard-coded table that assumes a 200-mark paper, so a 6- or 50-mark test is judged as if out of 200. Nothing backs the benchmark figure |
-| "50+ CEE Mock Tests" and "180+ Concept Video Lessons" on the CEE course page | `src/lib/courses/landingData.ts` | Not counted from the database (297 video lectures in total, across all courses) |
-| Logo and share image held back since 30 Nov | `content/cee-visual-drafts/unreviewed-site-images/` | The site shows an "S" monogram; links shared on social media have no preview image (`/og-image.png` is 404; the held file says "Samyak Tutor") |
+| Fixed figures on other course pages: SEE "4,000+ Practice MCQs", "500+ Model Papers", "147+ Video Chapters"; IELTS "40+ Cambridge Practice Tests", "100+ Speaking Mock Drills"; CEE curriculum lesson counts | `src/lib/courses/landingData.ts` | Not counted from the database. The CEE tiles were fixed in #22 |
+| Share image for links | `/og-image.png` (404) | Links shared on social media have no preview image; the held file says "Samyak Tutor". Logo: owner chose to keep the "S" monogram until the real logo is sent |
 | Where the "verified" past-paper questions come from | `CEE_VERIFIED_PYQ_DATA` | Used by the question bank and the exam APIs; source not recorded |
 | S15: offline downloads fall back to a fixed signing secret when the variable is unset | `SECURITY_AUDIT.md` | Open, low traffic path |
 | "1 Video Lectures" (no singular) | `withCount` | Cosmetic; only shows when a count is 1 |
