@@ -24,14 +24,15 @@ import { GET } from '../route';
 import { withCount } from '@/lib/content/contentCounts';
 
 beforeEach(() => {
-  counts = { notes: 1184, video_lectures: 292 };
+  counts = { notes: 1184, video_lectures: 292, questions: 4210 };
   failing = new Set();
 });
 
 describe('GET /api/public/content-counts', () => {
   it('returns live counts of published notes and video lectures', async () => {
     const res = await GET();
-    expect(await res.json()).toEqual({ notes: 1184, videoLectures: 292 });
+    expect(await res.json()).toEqual({ notes: 1184, videoLectures: 292, practiceQuestions: 4210 });
+    expect(filters.questions).toEqual(['is_published', true]);
     expect(filters.notes).toEqual(['is_active', true]);
     expect(filters.video_lectures).toEqual(['is_active', true]);
     expect(res.headers.get('cache-control')).toContain('s-maxage=3600');
@@ -39,7 +40,7 @@ describe('GET /api/public/content-counts', () => {
 
   it('an unreadable count is null, not a guess', async () => {
     failing.add('video_lectures');
-    expect(await (await GET()).json()).toEqual({ notes: 1184, videoLectures: null });
+    expect(await (await GET()).json()).toEqual({ notes: 1184, videoLectures: null, practiceQuestions: 4210 });
   });
 });
 

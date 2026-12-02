@@ -2,17 +2,18 @@
 
 import { useEffect, useState } from 'react';
 
-export type ContentCounts = { notes: number | null; videoLectures: number | null };
+export type ContentCounts = { notes: number | null; videoLectures: number | null; practiceQuestions: number | null };
 
 let cached: Promise<ContentCounts> | null = null;
+const UNKNOWN: ContentCounts = { notes: null, videoLectures: null, practiceQuestions: null };
 
-/** Live counts of published notes and video lectures (fetched once per page load). */
+/** Live counts of notes, video lectures and practice questions (fetched once per page load). */
 export function useContentCounts(): ContentCounts {
-  const [counts, setCounts] = useState<ContentCounts>({ notes: null, videoLectures: null });
+  const [counts, setCounts] = useState<ContentCounts>(UNKNOWN);
   useEffect(() => {
     cached ??= fetch('/api/public/content-counts')
-      .then((r) => (r.ok ? r.json() : { notes: null, videoLectures: null }))
-      .catch(() => ({ notes: null, videoLectures: null }));
+      .then((r) => (r.ok ? r.json() : UNKNOWN))
+      .catch(() => UNKNOWN);
     let alive = true;
     cached.then((c) => alive && setCounts(c));
     return () => {
