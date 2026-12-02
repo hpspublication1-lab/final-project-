@@ -145,7 +145,7 @@ export default function DashboardPageClient() {
       setData((prev) => {
         if (!prev) return prev;
         const newStreak = result.currentStreak || Math.max(prev.weeklyProgress.currentStreak + 1, 7);
-        const newXp = (prev.gamification?.xpPoints || 1250) + 50;
+        const newXp = (prev.gamification?.xpPoints ?? 0) + 50;
         return {
           ...prev,
           weeklyProgress: {
@@ -190,7 +190,7 @@ export default function DashboardPageClient() {
 
       setData((prev) => {
         if (!prev) return prev;
-        const newXp = (prev.gamification?.xpPoints || 1250) + 100;
+        const newXp = (prev.gamification?.xpPoints ?? 0) + 100;
         return {
           ...prev,
           gamification: prev.gamification
@@ -650,17 +650,15 @@ export default function DashboardPageClient() {
         {activeTab === 'analytics' && (
           <AnalyticsBentoCockpit
             track={canonicalId}
-            score={data.recentTestPerformance[0]?.score ? Math.round(data.recentTestPerformance[0].score * 1.05) : 162}
-            totalMarks={200}
-            scoreDelta={14}
-            accuracy={data.recentTestPerformance[0]?.accuracy || 78.4}
-            accuracyDelta={4.2}
-            rankEstimate={data.gamification?.rankPosition || '~140'}
-            cohortSize={data.gamification?.cohortTotal || 18500}
-            percentile={data.gamification?.percentile || 99.2}
+            // Only the student's own figures; anything not measured stays empty.
+            score={data.recentTestPerformance[0]?.score ?? null}
+            totalMarks={data.recentTestPerformance[0]?.totalMarks ?? null}
+            accuracy={data.recentTestPerformance[0]?.accuracy ?? null}
+            rankEstimate={data.gamification?.rankPosition ?? null}
+            cohortSize={data.gamification?.cohortTotal ?? null}
+            percentile={data.gamification?.percentile ?? null}
             streakDays={data.gamification?.streakDays ?? data.weeklyProgress.currentStreak}
-            questionsSolved={data.weeklyProgress.totalQuestionsThisWeek > 0 ? 1420 + data.weeklyProgress.totalQuestionsThisWeek : 1420}
-            daysToCee={38}
+            questionsSolved={data.weeklyProgress.totalQuestionsThisWeek}
           />
         )}
 

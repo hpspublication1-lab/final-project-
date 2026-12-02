@@ -5,13 +5,13 @@ import LeaderboardClient from './components/LeaderboardClient';
 
 export const metadata: Metadata = {
   title: 'Leaderboard — Samyak CEE Mastery',
-  description: 'View top performers and track your rank. Compete with 40,000+ students preparing for CEE 2026 medical entrance exam.',
+  description: 'View top performers and track your rank among students preparing for the CEE medical entrance exam on Samyak.',
   alternates: {
     canonical: '/leaderboard',
   },
   openGraph: {
     title: 'Leaderboard',
-    description: 'Track your rank among 40,000+ CEE aspirants',
+    description: 'Track your rank among CEE aspirants on Samyak',
     url: '/leaderboard',
     type: 'website',
     images: [
