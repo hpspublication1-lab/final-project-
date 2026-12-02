@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { requireArenaSelf } from '@/lib/arena/arenaAuth';
 import { createClient } from '@supabase/supabase-js';
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || '';
@@ -10,6 +11,8 @@ export async function GET(req: Request) {
   try {
     const { searchParams } = new URL(req.url);
     const userId = searchParams.get('userId');
+    const auth = await requireArenaSelf(req, userId);
+    if (!auth.ok) return auth.response;
 
     if (!userId) {
       return NextResponse.json({ error: 'User ID required' }, { status: 400 });
@@ -68,6 +71,8 @@ export async function POST(req: Request) {
   try {
     const body = await req.json();
     const { userId, opponentId, outcome, ratingDelta } = body;
+    const auth = await requireArenaSelf(req, userId);
+    if (!auth.ok) return auth.response;
 
     if (!userId || !opponentId) {
       return NextResponse.json({ error: 'User ID and opponent ID required' }, { status: 400 });
