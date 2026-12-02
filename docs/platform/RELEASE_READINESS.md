@@ -1,5 +1,18 @@
 # Release readiness
 
+## Recommended: ship one release candidate
+`release/platform-fixes-rc1` (`f54239d`) merges PRs #8, #10, #11, #12, #13, #14, #15 and #16 on top of production, with no conflicts.
+- **Checks:** 860 unit tests pass, the type check is clean and the build succeeds.
+- **Browser smoke:** passes at desktop and mobile sizes.
+- **Details:** see `REGRESSION_TEST_REPORT.md`.
+- **To deploy:** after your approval, promote its preview to production.
+- **Rollback:** redeploy `dpl_HXjBFwFx4rb8FEuT3Juhzj33Fqpj`.
+- **Before promoting:** please click through the signed-in screens yourself:
+  - student dashboard and Progress
+  - account
+  - teacher dashboard
+  - admin activation codes
+
 2 December 2026. One row per change waiting to go live. Nothing reaches samyakcee.com, and no migration runs, without your explicit approval.
 
 | Change | Branch / PR | Tests | Preview check | Risk | Rollback | Ready? |
