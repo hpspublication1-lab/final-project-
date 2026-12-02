@@ -15,6 +15,7 @@ Severity: **Critical** = anyone on the internet can change money, rewards or oth
 | S5 | Medium | **Activation codes** (which unlock paid access) are generated with `Math.random()`, which is not cryptographically secure; codes can be predictable. | `src/lib/billing/bulkActivationCodesEngine.ts:62`, `src/app/admin/activation-codes/components/AdminActivationCodesClient.tsx:39` | Open: switch to `crypto.getRandomValues` / `randomBytes` |
 | S6 | Medium | Players set their own **rating changes**: `recent-opponents` and `subject-ratings` POST accept `ratingDelta` from the browser. After PR #8 only for their own account, but they can still inflate it. | `subject-ratings/route.ts`: `const { userId, subject, ratingDelta } = body` | Open: ratings must be computed on the server from recorded matches |
 | S7 | Medium | `arena/questions` sends **`correct_answer`** to the browser during a battle, so players can read answers before answering. | `arena/questions/route.ts:63` `select('id, question_text, options, correct_answer, …')` | Open: send answers only after the answer is recorded (the server already grades in `arena/answer`) |
+| S9 | **High** | **Outdated framework with published advisories.** `npm audit --omit=dev` (2 Dec): 21 advisories in production dependencies, 2 critical and 10 high. The main one is **Next.js 15.5.18**: remote code execution in the image optimizer (AVIF/SVG), SSRF in rewrites and Server Actions, Server Action denial of service, cache confusion. Hosting on Vercel (which serves images through its own optimizer) likely limits some of these, but not all. Also zod 4.4.3 (memory exhaustion), lodash, picomatch, nanoid (transitive). | `package.json`: `next` 15.5.18, `zod` 4.4.3 | Open: patch-level upgrade to `next` 15.5.29 and `zod` ≥ 4.6.6 plus transitive fixes, in its own PR with the full test suite and a preview |
 | S8 | Review | Admin sidebar on the analytics page signs out with a button that does nothing (see `BUTTON_FUNCTIONALITY_MATRIX.md`) — not a hole, but staff can't end a session from there. | `AdminAnalyticsClient.tsx:424` | Open |
 
 ## Checked and fine
@@ -26,6 +27,20 @@ Severity: **Critical** = anyone on the internet can change money, rewards or oth
 - Browser sessions are cookie-based (`@supabase/ssr`), so server routes can rely on `getSessionUser` (cookie or bearer).
 - `/api/ai/generate-image` does **not** call a paid AI service (it returns Wikimedia diagrams by keyword), so there's no cost exposure; the images need attribution (see `PLATFORM_AUDIT.md`).
 
+## Parallel track (Antigravity) findings reviewed
+
+`support/security-and-qa` (`docs/support/VULNERABILITY_REGISTER.md`, 29 Nov) lists five items. Checked against production `a15e0f9`:
+
+| Their ID | Finding | In production today |
+|---|---|---|
+| VULN-001 | Middleware skips `/api/*`, so each route must guard itself | True by design; this audit's route-by-route review (above) is the follow-up, and found S1–S3 |
+| VULN-002 | SEE progress trusted a client `isCompleted` | **Already fixed** in production (`api/see/progress/route.ts:30–33` ignores it) |
+| VULN-003 | Role audit read `user_metadata` before `app_metadata` | **Already fixed** (`api/admin/roles/route.ts:130–132`) |
+| VULN-004 | No rate limit on `/api/cee/curriculum` | Not applicable: that route doesn't exist in production |
+| VULN-005 | Stale `.next` chunks in development | Not a production issue |
+
+Their register did not cover the arena routes (S1–S3). Not adopted from that branch: commit `06efd4e` adds a second CEE visual implementation (`src/lib/cee/visual/canonicalLessons.ts`, `/learn/visual`, eight written lessons) on an older base (`ba03495`). It duplicates the PR #6 foundation and its lesson content hasn't been reviewed, so it stays out under the governing rules. The notification work on `support/notification-dispatcher-fix` is a separate feature and will get its own review.
+
 ## Not yet covered (next passes)
 
-Row-level security policies on the live database (needs read access to the live schema), Supabase storage bucket policies, rate limits on sign-in/OTP endpoints under load, dependency vulnerabilities (`npm audit`), and the Antigravity security branches (`support/security-regression`, `support/security-and-qa`) — to be reviewed against these findings so work isn't duplicated.
+Row-level security policies on the live database (needs read access to the live schema), Supabase storage bucket policies, rate limits on sign-in/OTP endpoints under load, and dependency vulnerabilities (`npm audit`).

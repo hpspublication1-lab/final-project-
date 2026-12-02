@@ -35,6 +35,8 @@ Classification follows the directive. "Verified" means confirmed by reading the 
 - **S1, S2, S3 (critical/high): open arena admin and payout routes, and ten arena routes that acted on any `userId` sent to them.** Fixed and tested in **PR #8**, awaiting deployment approval.
 - **S4 (high, needs you):** lecture videos listed with playable embed URLs to anyone; safe only if Bunny token authentication is on.
 - **S5–S7 (medium):** predictable activation codes; players set their own rating changes; battle answers sent to the browser.
+- **S9 (high):** Next.js 15.5.18 and zod 4.4.3 have published advisories (2 critical, 10 high across production dependencies); patch upgrades exist.
+- The parallel track's security register (`support/security-and-qa`) was checked: its two code findings are already fixed in production; it missed the arena routes.
 
 ### BROKEN — verified
 | Where | Problem |
