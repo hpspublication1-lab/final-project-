@@ -13,7 +13,7 @@ import {
   ArrowRight,
 } from 'lucide-react';
 import { toast } from 'sonner';
-import { verifyCodeChecksum } from '@/lib/billing/bulkActivationCodesEngine';
+import { isRedeemableCodeFormat } from '@/lib/billing/bulkActivationCodesEngine';
 
 interface RedeemVoucherModalProps {
   isOpen: boolean;
@@ -33,7 +33,7 @@ export default function RedeemVoucherModal({ isOpen, onClose, onSuccess }: Redee
   if (!isOpen) return null;
 
   const normalized = code.trim().toUpperCase();
-  const isValidChecksum = normalized.length >= 10 && verifyCodeChecksum(normalized);
+  const isValidChecksum = normalized.length >= 10 && isRedeemableCodeFormat(normalized);
 
   const handleRedeem = async (e: React.FormEvent) => {
     e.preventDefault();

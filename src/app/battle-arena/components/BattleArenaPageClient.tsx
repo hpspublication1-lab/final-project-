@@ -728,19 +728,16 @@ const FALLBACK_BATTLE_QUESTIONS: BattleQuestion[] = [
 
     await sendProgress({ questionIndex: questions.length, score, correctCount: correctAnswers, finished: true });
 
-    // Sync match to Daily Championship if authenticated and real match
-    if (user && !isDemoParam && room?.id && !room.id.startsWith('room-demo-')) {
+    // Daily Championship: the server scores the match from the graded result,
+    // so this runs only after the result has been recorded (below).
+    const syncChampionship = () => {
+      if (!user || isDemoParam || !room?.id || room.id.startsWith('room-demo-')) return;
       fetch('/api/arena/championship', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          roomId: room.id,
-          correctCount: correctAnswers,
-          incorrectCount: incorrectAnswers,
-          timeTakenSeconds: timeTaken,
-        }),
+        body: JSON.stringify({ roomId: room.id }),
       }).catch((e) => console.warn('Championship sync warning:', e));
-    }
+    };
 
     try {
       // 1. Submit through server-authoritative evaluation endpoint
@@ -775,6 +772,7 @@ const FALLBACK_BATTLE_QUESTIONS: BattleQuestion[] = [
             ratingChange: evalData.ratingChange,
             isWinner: evalData.ratingChange > 0,
           });
+          syncChampionship();
 
           if (evalData.opponentSubmitted) {
             await loadExistingResults(room.id);
@@ -802,6 +800,7 @@ const FALLBACK_BATTLE_QUESTIONS: BattleQuestion[] = [
             ratingChange: resultRow.rating_change,
             isWinner: resultRow.rating_change > 0,
           });
+          syncChampionship();
 
           if (resultRow.opponent_submitted) {
             await loadExistingResults(room.id);

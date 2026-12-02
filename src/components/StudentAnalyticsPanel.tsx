@@ -23,18 +23,22 @@ interface StudentAnalyticsProps {
 
 export default function StudentAnalyticsPanel({
   displayName = 'Student',
-  totalStudyHours = 48.5,
-  videosCompleted = 108,
-  totalVideos = 147,
-  questionsSolved = 1420,
-  testScoreAvg = 78,
-  weakChapters = ['Opt Math: Vector Proofs', 'Physics: Electric Circuits', 'Chemistry: Electrochemistry'],
-  improvementPct = 14.2,
-  streakDays = 12,
-  accuracyPct = 72.4,
-  rankTitle = 'Rank #42 in Nepal (Top 8%)',
-  predictedReadinessPct = 84,
+  totalStudyHours,
+  videosCompleted,
+  totalVideos,
+  questionsSolved,
+  testScoreAvg,
+  weakChapters = [],
+  improvementPct,
+  streakDays,
+  accuracyPct,
+  rankTitle,
+  predictedReadinessPct,
 }: StudentAnalyticsProps) {
+  // Every figure is the student's own; anything not measured shows a dash
+  // (these used to default to invented numbers such as "Rank #42 in Nepal").
+  const has = (v: number | undefined | null): v is number => typeof v === 'number' && Number.isFinite(v);
+  const dash = '—';
   return (
     <div className="card-luxury p-6 sm:p-7 shadow-luxury space-y-6 relative overflow-hidden">
       
@@ -51,10 +55,12 @@ export default function StudentAnalyticsPanel({
         </div>
 
         {/* Predicted Readiness Gauge */}
-        <div className="px-5 py-3 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-center shrink-0">
-          <span className="text-[9px] font-black uppercase text-emerald-600 block font-mono">PREDICTED READINESS</span>
-          <span className="text-2xl font-black text-emerald-600 font-mono">🚀 {predictedReadinessPct}%</span>
-        </div>
+        {has(predictedReadinessPct) && (
+          <div className="px-5 py-3 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-center shrink-0">
+            <span className="text-[9px] font-black uppercase text-emerald-600 block font-mono">PREDICTED READINESS</span>
+            <span className="text-2xl font-black text-emerald-600 font-mono">🚀 {predictedReadinessPct}%</span>
+          </div>
+        )}
       </div>
 
       {/* 10 Core Metrics Grid */}
@@ -65,7 +71,7 @@ export default function StudentAnalyticsPanel({
           <span className="text-[9px] font-bold uppercase text-muted-foreground block font-sans">1. STUDY HOURS</span>
           <div className="text-xl font-black text-foreground flex items-center gap-1.5">
             <Clock size={16} className="text-emerald-600" />
-            {totalStudyHours}h
+            {has(totalStudyHours) ? `${totalStudyHours}h` : dash}
           </div>
           <span className="text-[9px] text-emerald-600 font-semibold font-sans">Active Learning</span>
         </div>
@@ -75,9 +81,11 @@ export default function StudentAnalyticsPanel({
           <span className="text-[9px] font-bold uppercase text-muted-foreground block font-sans">2. VIDEOS DONE</span>
           <div className="text-xl font-black text-foreground flex items-center gap-1.5">
             <PlayCircle size={16} className="text-blue-600" />
-            {videosCompleted}/{totalVideos}
+            {has(videosCompleted) && has(totalVideos) ? `${videosCompleted}/${totalVideos}` : dash}
           </div>
-          <span className="text-[9px] text-muted-foreground font-semibold font-sans">{Math.round((videosCompleted/totalVideos)*100)}% Completed</span>
+          <span className="text-[9px] text-muted-foreground font-semibold font-sans">
+            {has(videosCompleted) && has(totalVideos) && totalVideos > 0 ? `${Math.round((videosCompleted / totalVideos) * 100)}% Completed` : 'Not tracked yet'}
+          </span>
         </div>
 
         {/* 3. Questions Solved */}
@@ -85,17 +93,17 @@ export default function StudentAnalyticsPanel({
           <span className="text-[9px] font-bold uppercase text-muted-foreground block font-sans">3. QUESTIONS</span>
           <div className="text-xl font-black text-foreground flex items-center gap-1.5">
             <CheckCircle2 size={16} className="text-emerald-600" />
-            {questionsSolved}
+            {has(questionsSolved) ? questionsSolved : dash}
           </div>
-          <span className="text-[9px] text-emerald-600 font-semibold font-sans">MCQs Solved</span>
+          <span className="text-[9px] text-emerald-600 font-semibold font-sans">MCQs this week</span>
         </div>
 
         {/* 4. Test Scores */}
         <div className="p-4 rounded-2xl bg-muted/40 border border-border space-y-1">
-          <span className="text-[9px] font-bold uppercase text-muted-foreground block font-sans">4. TEST AVERAGE</span>
+          <span className="text-[9px] font-bold uppercase text-muted-foreground block font-sans">4. LATEST TEST</span>
           <div className="text-xl font-black text-foreground flex items-center gap-1.5">
             <Award size={16} className="text-purple-600" />
-            {testScoreAvg}%
+            {has(testScoreAvg) ? `${testScoreAvg}%` : dash}
           </div>
           <span className="text-[9px] text-purple-600 font-semibold font-sans">Mock Score</span>
         </div>
@@ -105,7 +113,7 @@ export default function StudentAnalyticsPanel({
           <span className="text-[9px] font-bold uppercase text-emerald-600 block font-sans">5. IMPROVEMENT</span>
           <div className="text-xl font-black text-emerald-600 flex items-center gap-1.5">
             <TrendingUp size={16} />
-            +{improvementPct}%
+            {has(improvementPct) ? `${improvementPct >= 0 ? '+' : ''}${improvementPct}%` : dash}
           </div>
           <span className="text-[9px] text-emerald-600 font-semibold font-sans">This Month</span>
         </div>
@@ -115,7 +123,7 @@ export default function StudentAnalyticsPanel({
           <span className="text-[9px] font-bold uppercase text-amber-600 block font-sans">6. ACTIVE STREAK</span>
           <div className="text-xl font-black text-amber-600 flex items-center gap-1.5">
             <Flame size={16} />
-            {streakDays} Days
+            {has(streakDays) ? `${streakDays} ${streakDays === 1 ? 'Day' : 'Days'}` : dash}
           </div>
           <span className="text-[9px] text-amber-600 font-semibold font-sans">Daily Active</span>
         </div>
@@ -125,7 +133,7 @@ export default function StudentAnalyticsPanel({
           <span className="text-[9px] font-bold uppercase text-muted-foreground block font-sans">7. ACCURACY</span>
           <div className="text-xl font-black text-foreground flex items-center gap-1.5">
             <Target size={16} className="text-emerald-600" />
-            {accuracyPct}%
+            {has(accuracyPct) ? `${accuracyPct}%` : dash}
           </div>
           <span className="text-[9px] text-emerald-600 font-semibold font-sans">Correct Answers</span>
         </div>
@@ -135,9 +143,8 @@ export default function StudentAnalyticsPanel({
           <span className="text-[9px] font-bold uppercase text-indigo-600 block font-sans">8. NEPAL ELO RANK</span>
           <div className="text-base font-black text-indigo-600 flex items-center gap-1.5">
             <Trophy size={16} />
-            {rankTitle}
+            {rankTitle || 'Not ranked yet'}
           </div>
-          <span className="text-[9px] text-muted-foreground font-semibold font-sans">Among 14,200 Students</span>
         </div>
 
       </div>
@@ -152,6 +159,9 @@ export default function StudentAnalyticsPanel({
         </div>
 
         <div className="grid sm:grid-cols-3 gap-3 text-xs">
+          {weakChapters.length === 0 && (
+            <p className="text-muted-foreground sm:col-span-3">None detected yet. Weak chapters appear after you practise.</p>
+          )}
           {weakChapters.map((chap, i) => (
             <div key={i} className="p-3 rounded-xl bg-card border border-red-500/20 flex items-center justify-between font-bold text-foreground">
               <span>{chap}</span>

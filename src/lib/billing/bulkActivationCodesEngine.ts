@@ -52,16 +52,15 @@ export function calculateChecksum(input: string): string {
 }
 
 function getSecureRandomBytes(count: number): number[] {
-  if (typeof globalThis !== 'undefined' && globalThis.crypto?.getRandomValues) {
-    const arr = new Uint8Array(count);
-    globalThis.crypto.getRandomValues(arr);
-    return Array.from(arr);
+  // Node 20+ and every supported browser provide Web Crypto. There is no
+  // fallback on purpose: Math.random is predictable and must never produce
+  // codes that unlock paid access.
+  if (!globalThis.crypto?.getRandomValues) {
+    throw new Error('Secure random number generator unavailable: refusing to generate activation codes.');
   }
-  const bytes: number[] = [];
-  for (let i = 0; i < count; i++) {
-    bytes.push(Math.floor(Math.random() * 256));
-  }
-  return bytes;
+  const arr = new Uint8Array(count);
+  globalThis.crypto.getRandomValues(arr);
+  return Array.from(arr);
 }
 
 /**
@@ -106,6 +105,23 @@ export function verifyCodeChecksum(code: string): boolean {
 }
 
 /**
+ * Codes made by the single-code form on /admin/activation-codes before
+ * December 2026 look like SAMYAK-XXXX-XXXX and carry no checksum. They are
+ * still valid if they exist in the database, so redemption must not reject
+ * them on format alone.
+ */
+const LEGACY_SINGLE_CODE = /^SAMYAK-[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{4}$/;
+
+export function isLegacySingleCode(code: string): boolean {
+  return LEGACY_SINGLE_CODE.test(code.trim().toUpperCase());
+}
+
+/** A code worth looking up: a current checksummed code or a legacy single code. */
+export function isRedeemableCodeFormat(code: string): boolean {
+  return verifyCodeChecksum(code) || isLegacySingleCode(code);
+}
+
+/**
  * Mints between 1 and 10,000 unique activation codes in memory with zero collisions.
  */
 export function mintBulkActivationCodes(options: BulkMintOptions): {
@@ -144,11 +160,7 @@ export function mintBulkActivationCodes(options: BulkMintOptions): {
   }
 
   // Generate CSV representation for instant printing or Excel distribution
-  const csvHeaders = ['Serial #', 'Activation Code', 'Plan', 'Duration Days', 'Batch ID', 'Expires At'];
-  const csvRows = records.map((r, idx) =>
-    [idx + 1, r.code, r.plan.toUpperCase(), `${r.duration_days} Days`, r.batch_id, r.expires_at || 'Never'].join(',')
-  );
-  const csvContent = [csvHeaders.join(','), ...csvRows].join('\n');
+  const csvContent = codesToCsv(records);
 
   return {
     batchId,
@@ -156,4 +168,13 @@ export function mintBulkActivationCodes(options: BulkMintOptions): {
     codes: records,
     csvContent,
   };
+}
+
+/** CSV for printing or spreadsheets: one row per code. */
+export function codesToCsv(records: MintedCodeRecord[]): string {
+  const csvHeaders = ['Serial #', 'Activation Code', 'Plan', 'Duration Days', 'Batch ID', 'Expires At'];
+  const csvRows = records.map((r, idx) =>
+    [idx + 1, r.code, r.plan.toUpperCase(), `${r.duration_days} Days`, r.batch_id, r.expires_at || 'Never'].join(',')
+  );
+  return [csvHeaders.join(','), ...csvRows].join('\n');
 }

@@ -175,7 +175,7 @@ export default function BookmarksPageClient() {
             <Bookmark size={40} className="text-muted-foreground mx-auto mb-3 opacity-40" />
             <p className="text-base font-bold text-foreground">Sign in to view your bookmarks</p>
             <p className="text-xs text-muted-foreground mt-1 mb-4">Your saved questions sync across all your devices.</p>
-            <Link href="/auth/login" className="btn-primary py-2.5 px-5 text-xs font-bold">
+            <Link href="/login?redirect=/bookmarks" className="btn-primary py-2.5 px-5 text-xs font-bold">
               Sign In
             </Link>
           </div>
