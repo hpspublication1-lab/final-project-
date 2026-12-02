@@ -31,7 +31,7 @@ node scripts/qa/admin-menu.browser.mjs   # needs playwright-core and Chrome
 
 ## Signed-in journeys
 
-`journeys.browser.mjs` runs 58 checks in eight journeys against such a build:
+`journeys.browser.mjs` runs 62 checks in nine journeys against such a build:
 
 | Journey | What it checks |
 |---|---|
@@ -41,8 +41,9 @@ node scripts/qa/admin-menu.browser.mjs   # needs playwright-core and Chrome
 | J4 teacher | Teacher dashboard has no invented classes or batches; teacher gets the content menu |
 | J5 staff access | Payment, support and content staff open their own pages and are redirected from others |
 | J6 public pages | No invented figures or unconfirmed testimonials; metadata has no "15,000+"; no named reviews for search engines |
-| J7 mock exam | A student takes the sample exam (4 right, 2 wrong); the server scores it 3.5 / 6, the result page shows that, and the attempt is saved for that student |
+| J7 mock exam | A student takes the sample exam (4 right, 2 wrong); the server scores it 3.5 / 6, the result page shows that with no rank-predictor card, and the attempt is saved for that student |
 | J8 failed submission | The first submit gets a 502: the student is told it was not submitted, the 6 answers are kept, no score is shown, and the retry scores 3.5 |
+| J9 course page figures | The CEE course page has no "50+"/"180+"; its video tile is the live count and its mock-test tile equals the tests a CEE student sees on /mock-tests |
 
 ```bash
 BASE=http://localhost:4033 node scripts/qa/journeys.browser.mjs   # exits 1 if any check fails

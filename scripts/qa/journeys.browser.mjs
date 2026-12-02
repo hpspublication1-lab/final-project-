@@ -219,6 +219,7 @@ const studentAttempts = async () =>
   await s.page.getByRole('button', { name: /Back to Mock Tests/ }).waitFor({ timeout: 20000 });
   const text = await s.page.locator('body').innerText();
   check(J, 'result page shows the server score', /3\.5/.test(text));
+  check(J, 'result page has no rank-predictor card (hidden by the owner)', !/Verified Benchmark|Scholarship Probability|All-Nepal Rank:/.test(text));
   const attempts = await studentAttempts();
   const latest = attempts[attempts.length - 1];
   check(J, 'attempt saved for this student with that score', attempts.length > before && Number(latest?.score) === 3.5, JSON.stringify(latest || {}).slice(0, 160));
@@ -265,6 +266,30 @@ const studentAttempts = async () =>
     check(J, 'retry is offered', false, 'no "Try Submitting Again" button');
   }
   check(J, 'no page errors', s.errors.length === 0, s.errors.slice(0, 2).join(' | '));
+  await s.close();
+}
+
+// J9 — The CEE course page's figures are live and match what a student sees.
+{
+  const J = 'J9 course page figures';
+  const v = await session(null);
+  await v.go('/cee-medical-entrance');
+  const tile = async (label) => {
+    const box = v.page.locator('div').filter({ has: v.page.getByText(label, { exact: true }) }).last();
+    return (await box.innerText().catch(() => '')).replace(label, '').trim();
+  };
+  const mocks = await tile('CEE Mock Tests');
+  const videos = await tile('Concept Video Lessons');
+  const body = await v.page.locator('body').innerText();
+  check(J, 'no "50+" or "180+" on the CEE course page', !/\b50\+|180\+/.test(body));
+  check(J, 'video tile shows the live count (1 sample lecture)', videos === '1', videos);
+  await v.close();
+
+  const s = await session('tok-student');
+  await s.go('/mock-tests');
+  await s.page.getByText('QA sample mock (CEE)', { exact: true }).waitFor({ timeout: 60000 }).catch(() => {});
+  const all = (await s.page.getByRole('button', { name: /^All Tests \(\d+\)$/ }).innerText().catch(() => '')).match(/\d+/)?.[0];
+  check(J, 'mock-test tile equals the tests a CEE student sees', !!mocks && mocks === all, `page ${mocks}, mock-tests ${all}`);
   await s.close();
 }
 
