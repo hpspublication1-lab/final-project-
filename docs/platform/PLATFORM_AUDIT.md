@@ -34,7 +34,9 @@ Classification follows the directive. "Verified" means confirmed by reading the 
 ### SECURITY RISK — details in `SECURITY_AUDIT.md`
 - **S1, S2, S3 (critical/high): open arena admin and payout routes, and ten arena routes that acted on any `userId` sent to them.** Fixed and tested in **PR #8**, awaiting deployment approval.
 - **S4 (high, needs you):** lecture videos listed with playable embed URLs to anyone; safe only if Bunny token authentication is on.
-- **S5–S7 (medium):** predictable activation codes; players set their own rating changes; battle answers sent to the browser.
+- **S5, S6:** predictable activation codes (fixed, PR #11); a rating endpoint takes a client delta (low: no callers). **S7 was a false positive** (answers are stripped before sending).
+- **S12 (high):** the Daily Championship cash prize could be won with browser-reported scores (fixed, PR #15).
+- **S13:** AI Studio and the AI coach simulate AI answers (taken offline, PR #16).
 - **S9 (high):** Next.js 15.5.18 and zod 4.4.3 have published advisories (2 critical, 10 high across production dependencies); patch upgrades exist.
 - The parallel track's security register (`support/security-and-qa`) was checked: its two code findings are already fixed in production; it missed the arena routes.
 
@@ -49,11 +51,14 @@ Classification follows the directive. "Verified" means confirmed by reading the 
 | Where | What |
 |---|---|
 | `/results` (`src/app/results/page.tsx`) | Named students with results ("Aayush Adhikari — GPA 3.95", "Sushila Karki — Top 500 Merit List", "Pooja Superior — Band 8.0"), hard-coded. Unless they are real students who consented, these are fabricated testimonials |
-| Student analytics panel (`StudentAnalyticsPanel.tsx:140`) | "Among **14,200** Students" — hard-coded |
-| CEE dashboard (`CeeDashboardView.tsx:441`) | "**1,840** Students" — hard-coded |
+| **Student dashboard and Progress page** | Every gap filled with invented numbers: "Rank #84 in Nepal (Top 5%)", "Top 0.8%" of 18,500, a score multiplied by 1.05 and called "projected", fixed subject accuracies, "Among 14,200 Students", free 2,450 points, default streak 5 and rank 14. **Fixed in PR #14** |
+| Teacher dashboard | Overview API queried a non-existent column and always showed two invented classes; invented batches (142/210 students), "3 papers", fixed timetable and lesson coverage. **Fixed in PR #13** |
+| CEE dashboard (`CeeDashboardView.tsx:441`) | "**1,840** Students" — hard-coded, but the component is **not rendered** anywhere (also `TremorKPICards`, `CollegeAdmissionPredictor`, `SectorsShowcase`): remove in a clean-up |
 | Leaderboard page description (`leaderboard/page.tsx:8`) | "Compete with **40,000+** students" — hard-coded |
-| `/api/arena/ai-coach` | Returns the **same invented "analysis"** for every student (accuracy, 14 s per question, fixed strengths/weaknesses) regardless of what they did |
-| Teacher dashboard | Sample class titles ("Botany: Photosynthesis Light…") next to buttons that do nothing |
+| `/api/arena/ai-coach` | Returns the **same invented "analysis"** for every student. Fixed in PR #16 |
+| `/ai-studio` | Simulated AI with invented citations. Taken offline in PR #16 |
+| `/admin/autonomous` | Question generator with wrong answer keys and fake past-year tags, false reminders. Switched off in PR #12 |
+| Dashboard admission forecaster | College cutoffs and seat counts with no source. Hidden in PR #14 until checked against MEC data |
 | Battle arena bots | Simulated opponent answers; acceptable only if students are told it's a bot (to check in the UI) |
 
 ### DISCONNECTED — verified

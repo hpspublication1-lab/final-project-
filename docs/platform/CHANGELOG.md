@@ -34,3 +34,23 @@ Changes made under the Master Platform Reorganisation directive. Each entry link
 
 ### Process note
 - While smoke-testing the PR #10 preview (which runs today's production code against the production database), `/api/arena/admin` was called by mistake and returned real student names and IDs. Nothing was stored or repeated. It confirms S1 is exploitable on the live site. Unpatched endpoints are not to be called again.
+
+### Links, buttons, teacher data — PR #13 `fix/broken-links-and-buttons`
+- Admin analytics sidebar links and Sign Out; bookmarks sign-in link; account data-export/deletion via WhatsApp; study materials → real library; dead exam-table icons removed; teacher Launch Session/Upload wired; teacher overview reads `scheduled_at` and has no invented batches, classes or counts.
+- **Tests:** 2 new; 777 passed / 41 skipped. Preview `dpl_42471fdxwVRr6NrXT97DbQvXx1xg` READY.
+
+### Student figures — PR #14 `fix/no-invented-student-numbers`
+- Dashboard API: no free points, default streak, rank, cohort or percentile. Analytics tab and Progress page show only the student's own figures or a dash; unsourced admission forecaster hidden; leaderboard description without "40,000+".
+- **Tests:** 4 new; 779 passed / 41 skipped.
+
+### Championship — PR #15 `fix/championship-server-scores`
+- Championship matches count only from server-graded results; battle page syncs after grading.
+- **Tests:** 4 new; 779 passed / 41 skipped.
+
+### Simulated AI — PR #16 `fix/remove-simulated-ai`
+- `/ai-studio` redirects to `/ai-tutor`; menu entries removed; AI coach states only what it was sent.
+- **Tests:** 4 new; 779 passed / 41 skipped.
+
+### Corrections to the Phase 1 report
+- S7 (battle answers sent to the browser) was a false positive: the route strips them.
+- "Join Live" works (click bubbles to the card); "View Details" is in a component that isn't rendered; the account "Download" button belonged to the invented study-materials list, not purchases.

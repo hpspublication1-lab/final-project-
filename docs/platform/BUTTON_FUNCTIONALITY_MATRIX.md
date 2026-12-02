@@ -11,23 +11,23 @@
 
 | Element | Location | Expected behaviour | Actual behaviour | Backend dependency | Test result | Status |
 |---|---|---|---|---|---|---|
-| Delete Account | `account/components/AccountManagementClient.tsx:1207` | Start account deletion (with confirmation) | Nothing happens: no handler | none exists yet (needs a deletion request flow) | code read | BROKEN |
-| Request Data Export | `AccountManagementClient.tsx:1204` | Request a copy of the student's data | Nothing happens | none exists yet | code read | BROKEN |
-| Download (purchase row) | `AccountManagementClient.tsx:1251` | Download receipt/invoice | Nothing happens | `/receipt/[invoiceNumber]` exists | code read | BROKEN |
-| Join Live / Watch | `live-classes/components/LiveClassesClient.tsx:297` | Open the live class or recording | Nothing happens | `/api/live-classes`, 100ms | code read | BROKEN |
-| View result details (eye icon) | `student-dashboard/components/RecentExamsTable.tsx:243` | Open the exam result | Nothing happens | exam attempts | code read | BROKEN |
-| View analytics (chart icon) | `RecentExamsTable.tsx:249` | Open exam analytics | Nothing happens | exam attempts | code read | BROKEN |
-| View Details | `student-dashboard/components/SubjectMasteryRings.tsx:16` | Open subject mastery detail | Nothing happens | progress tables | code read | BROKEN |
-| Sign Out | `admin/analytics/components/AdminAnalyticsClient.tsx:424` | Sign the admin out | Nothing happens | Supabase auth | code read | BROKEN |
-| Enter Studio | `teacher/components/TeacherDashboardClient.tsx:311` | Open the live teaching studio | Nothing happens | live classes | code read | BROKEN |
-| Launch Session | `TeacherDashboardClient.tsx:363` | Start a live session | Nothing happens | live classes | code read | BROKEN |
-| Choose File & Upload | `TeacherDashboardClient.tsx:427` | Upload chapter PDF | Nothing happens | uploads | code read | BROKEN |
-| Notes CMS (menu) | `AdminAnalyticsClient.tsx:116` | Open notes admin | 404: `/admin/notes` doesn't exist | — | code read | BROKEN |
-| Battle Arena (menu) | `AdminAnalyticsClient.tsx:122` | Open arena admin | 404: `/admin/battles` (real page: `/admin/arena`) | — | code read | BROKEN |
-| Subscriptions (menu) | `AdminAnalyticsClient.tsx:129` | Open subscriptions | 404: `/admin/subscriptions` | — | code read | BROKEN |
-| Payments (menu) | `AdminAnalyticsClient.tsx:130` | Open payments | 404: `/admin/payments` (real: `/admin/billing`, `/admin/orders`) | — | code read | BROKEN |
-| Support (menu) | `AdminAnalyticsClient.tsx:132` | Open support | 404: `/admin/support` | — | code read | BROKEN |
-| Sign In (signed-out bookmarks) | `bookmarks/components/BookmarksPageClient.tsx:178` | Go to sign-in | 404: `/auth/login` (real: `/login`) | — | code read | BROKEN |
+| Delete Account | `account/components/AccountManagementClient.tsx:1207` | Start account deletion (with confirmation) | Nothing happens: no handler | none exists yet (needs a deletion request flow) | code read | BROKEN → fixed PR #13 |
+| Request Data Export | `AccountManagementClient.tsx:1204` | Request a copy of the student's data | Nothing happens | none exists yet | code read | BROKEN → fixed PR #13 |
+| Download (study material) | `AccountManagementClient.tsx:1251` | Download a study file | Nothing happens; the six files listed (with sizes) don't exist | none | code read | BROKEN → fixed PR #13 (link to the real library) |
+| Join Live / Watch | `live-classes/components/LiveClassesClient.tsx:297` | Open the live class or recording | Works: the click bubbles to the card, which opens the class (correction) | `/api/live-classes`, 100ms | code read | WORKING (made explicit in PR #13) |
+| View result details (eye icon) | `student-dashboard/components/RecentExamsTable.tsx:243` | Open the exam result | Nothing happens | exam attempts | code read | BROKEN → fixed PR #13 |
+| View analytics (chart icon) | `RecentExamsTable.tsx:249` | Open exam analytics | Nothing happens | exam attempts | code read | BROKEN → fixed PR #13 |
+| View Details | `student-dashboard/components/SubjectMasteryRings.tsx:16` | Open subject mastery detail | Nothing happens, but the component isn't rendered anywhere | progress tables | code read | DISCONNECTED (linked to /progress in PR #13) |
+| Sign Out | `admin/analytics/components/AdminAnalyticsClient.tsx:424` | Sign the admin out | Nothing happens | Supabase auth | code read | BROKEN → fixed PR #13 |
+| Enter Studio | `teacher/components/TeacherDashboardClient.tsx:311` | Open the live teaching studio | Nothing happens | live classes | code read | BROKEN → fixed PR #13 |
+| Launch Session | `TeacherDashboardClient.tsx:363` | Start a live session | Nothing happens | live classes | code read | BROKEN → fixed PR #13 |
+| Choose File & Upload | `TeacherDashboardClient.tsx:427` | Upload chapter PDF | Nothing happens | uploads | code read | BROKEN → fixed PR #13 |
+| Notes CMS (menu) | `AdminAnalyticsClient.tsx:116` | Open notes admin | 404: `/admin/notes` doesn't exist | — | code read | BROKEN → fixed PR #13 |
+| Battle Arena (menu) | `AdminAnalyticsClient.tsx:122` | Open arena admin | 404: `/admin/battles` (real page: `/admin/arena`) | — | code read | BROKEN → fixed PR #13 |
+| Subscriptions (menu) | `AdminAnalyticsClient.tsx:129` | Open subscriptions | 404: `/admin/subscriptions` | — | code read | BROKEN → fixed PR #13 |
+| Payments (menu) | `AdminAnalyticsClient.tsx:130` | Open payments | 404: `/admin/payments` (real: `/admin/billing`, `/admin/orders`) | — | code read | BROKEN → fixed PR #13 |
+| Support (menu) | `AdminAnalyticsClient.tsx:132` | Open support | 404: `/admin/support` | — | code read | BROKEN → fixed PR #13 |
+| Sign In (signed-out bookmarks) | `bookmarks/components/BookmarksPageClient.tsx:178` | Go to sign-in | 404: `/auth/login` (real: `/login`) | — | code read | BROKEN → fixed PR #13 |
 | Task tick in CEE targets | `CeeDashboardView.tsx:245` | Toggle a target | Works: the row around it handles the click (a button inside a clickable row is an accessibility issue) | — | code read | REQUIRES REVIEW |
 
 ## Coverage by area (static)
