@@ -108,31 +108,6 @@ const SUBJECT_META: Record<string, { display: string; color: string; bgLight: st
   mental_agility: { display: 'Mental Agility', color: 'text-ma',      bgLight: 'bg-ma-light',      chartColor: '#a855f7' },
 };
 
-const navItems = [
-  { label: 'Overview',        href: '/admin',                  icon: LayoutDashboard, key: 'admin-overview' },
-  { label: 'Users',           href: '/admin/users',            icon: Users,           key: 'admin-users' },
-  { label: 'Content',         key: 'admin-content',            icon: BookOpen,        children: [
-    { label: 'Subjects & Chapters', href: '/admin/subjects',    icon: BookOpen,  key: 'admin-subjects' },
-    { label: 'PDF & Handouts',      href: '/admin/resources',   icon: FileText,  key: 'admin-resources' },
-    { label: 'Samyak Guru App',     href: '/app-feature',       icon: Video,     key: 'admin-app' },
-  ]},
-  { label: 'Upload Manager',  href: '/admin/uploads',          icon: Upload,          key: 'admin-uploads' },
-  { label: 'Questions',       href: '/admin/questions',        icon: Zap,             key: 'admin-questions' },
-  { label: 'Exams',           href: '/admin/exams',            icon: FileText,        key: 'admin-exams' },
-  { label: 'Battle Arena',    href: '/admin/arena',            icon: Swords,          key: 'admin-arena' },
-  { label: 'AI Tools',        key: 'admin-ai',                 icon: Zap,             children: [
-    { label: 'Content Quality Review', href: '/admin/ai-review',  icon: Shield, key: 'admin-ai-review' },
-    { label: 'MCQ Generator',          href: '/mcq-generator',    icon: Zap,    key: 'admin-mcq-gen' },
-  ]},
-  { label: 'Analytics',       href: '/admin/analytics',        icon: BarChart2,       key: 'admin-analytics' },
-  { label: 'Activation Codes',href: '/admin/activation-codes', icon: KeyRound,        key: 'admin-activation' },
-  { label: 'Enrollments',     href: '/admin/enrollments',      icon: Package,         key: 'admin-enrollments' },
-  { label: 'Orders & Payments', href: '/admin/orders',         icon: CreditCard,      key: 'admin-orders' },
-  { label: 'Notifications',   href: '/admin/notifications',    icon: Bell,            key: 'admin-notifs' },
-  { label: 'Doubts',          href: '/admin/doubts',           icon: MessageSquare,   key: 'admin-doubts' },
-  { label: 'Settings',        href: '/admin/settings',         icon: Settings,        key: 'admin-settings' },
-];
-
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
 function effectivenessLabel(score: number): { label: string; color: string } {
@@ -155,8 +130,6 @@ function EffectivenessBar({ value }: { value: number }) {
 
 export default function AdminAnalyticsClient() {
   const [isDark, setIsDark] = useState(false);
-  const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [expandedGroups, setExpandedGroups] = useState<Set<string>>(new Set(['admin-content']));
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [selectedCohort, setSelectedCohort] = useState('all');
@@ -169,31 +142,10 @@ export default function AdminAnalyticsClient() {
   const [trendData, setTrendData] = useState<TrendPoint[]>([]);
   const [kpis, setKpis] = useState({ totalStudents: 0, avgAccuracy: 0, masteryRate: 0, activeThisWeek: 0 });
 
-  const toggleGroup = (key: string) => {
-    setExpandedGroups((prev) => {
-      const n = new Set(prev);
-      n.has(key) ? n.delete(key) : n.add(key);
-      return n;
-    });
-  };
-
   useEffect(() => {
     if (isDark) document.documentElement.classList.add('dark');
     else document.documentElement.classList.remove('dark');
   }, [isDark]);
-
-  // Who is signed in, for the sidebar (was a hard-coded "Admin User").
-  const [signedInEmail, setSignedInEmail] = useState<string | null>(null);
-  useEffect(() => {
-    createClient().auth.getUser().then(({ data }) => setSignedInEmail(data.user?.email ?? null)).catch(() => {});
-  }, []);
-
-  const handleSignOut = async () => {
-    try {
-      await createClient().auth.signOut();
-    } catch {}
-    window.location.href = '/admin/login';
-  };
 
   const fetchData = useCallback(async () => {
     const supabase = createClient();
@@ -378,97 +330,15 @@ export default function AdminAnalyticsClient() {
 
   // ── Sidebar ──────────────────────────────────────────────────────────────────
 
-  const Sidebar = () => (
-    <aside className="flex flex-col w-60 bg-card border-r border-border h-full">
-      <div className="flex items-center h-16 px-4 border-b border-border shrink-0">
-        <Link href="/" className="flex items-center gap-2.5">
-          <AppLogo size={32} />
-          <div className="flex flex-col leading-none">
-            <span className="font-extrabold text-sm text-foreground tracking-tight">Samyak Admin</span>
-            <span className="text-xs font-medium text-error">Control Panel</span>
-          </div>
-        </Link>
-      </div>
-      <div className="flex-1 overflow-y-auto py-3 px-2 scrollbar-hide">
-        {navItems.map((item) => {
-          if ('children' in item && item.children) {
-            const expanded = expandedGroups.has(item.key);
-            return (
-              <div key={item.key}>
-                <button
-                  onClick={() => toggleGroup(item.key)}
-                  className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg mb-0.5 text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
-                >
-                  <item.icon size={17} className="shrink-0" />
-                  <span className="text-sm flex-1 text-left">{item.label}</span>
-                  <ChevronRight size={13} className={`transition-transform ${expanded ? 'rotate-90' : ''}`} />
-                </button>
-                {expanded && (
-                  <div className="ml-4 pl-2 border-l border-border mb-1">
-                    {item.children.map((child) => (
-                      <Link key={child.key} href={child.href}
-                        className="flex items-center gap-2 px-2 py-1.5 rounded-lg mb-0.5 text-muted-foreground hover:text-foreground hover:bg-muted transition-colors text-sm">
-                        <child.icon size={14} className="shrink-0" />{child.label}
-                      </Link>
-                    ))}
-                  </div>
-                )}
-              </div>
-            );
-          }
-          const isActive = (item as any).href === '/admin/analytics';
-          return (
-            <Link key={item.key} href={(item as any).href}
-              className={`flex items-center gap-2.5 px-2.5 py-2 rounded-lg mb-0.5 transition-colors ${isActive ? 'bg-secondary text-primary font-semibold' : 'text-muted-foreground hover:text-foreground hover:bg-muted'}`}>
-              <item.icon size={17} className="shrink-0" />
-              <span className="text-sm flex-1">{item.label}</span>
-            </Link>
-          );
-        })}
-      </div>
-      <div className="border-t border-border p-2 shrink-0">
-        {signedInEmail && (
-          <div className="flex items-center gap-2.5 px-2.5 py-2 mb-1">
-            <div className="w-8 h-8 rounded-full bg-error/10 flex items-center justify-center text-error font-bold text-sm">
-              {signedInEmail.charAt(0).toUpperCase()}
-            </div>
-            <p className="text-xs font-semibold text-foreground truncate" title={signedInEmail}>{signedInEmail}</p>
-          </div>
-        )}
-        <button
-          type="button"
-          onClick={handleSignOut}
-          className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-error hover:bg-error-light transition-colors"
-        >
-          <LogOut size={16} /><span className="text-sm font-medium">Sign Out</span>
-        </button>
-      </div>
-    </aside>
-  );
-
   // ── Render ────────────────────────────────────────────────────────────────────
 
   return (
-    <div className="flex h-screen bg-background overflow-hidden">
-      {/* Desktop sidebar */}
-      <div className="hidden lg:flex shrink-0"><Sidebar /></div>
-
-      {/* Mobile sidebar */}
-      {sidebarOpen && (
-        <div className="lg:hidden fixed inset-0 z-50 flex">
-          <div className="fixed inset-0 bg-black/50" onClick={() => setSidebarOpen(false)} />
-          <div className="relative z-10 w-60"><Sidebar /></div>
-        </div>
-      )}
-
-      {/* Main */}
-      <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
+    // The admin menu comes from the admin layout (src/app/admin/layout.tsx).
+    <div className="flex flex-col min-h-screen bg-background">
+      <div className="flex-1 flex flex-col min-w-0">
         {/* Topbar */}
         <header className="h-16 bg-card border-b border-border flex items-center justify-between px-4 sm:px-6 shrink-0">
           <div className="flex items-center gap-3">
-            <button onClick={() => setSidebarOpen(true)} className="lg:hidden p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted">
-              <Menu size={18} />
-            </button>
             <Link href="/admin" className="flex items-center gap-1.5 text-muted-foreground hover:text-foreground transition-colors">
               <ArrowLeft size={16} />
               <span className="text-sm hidden sm:block">Admin</span>
@@ -492,7 +362,7 @@ export default function AdminAnalyticsClient() {
         </header>
 
         {/* Content */}
-        <main className="flex-1 overflow-y-auto p-4 sm:p-6">
+        <main className="flex-1 p-4 sm:p-6">
           {loading ? (
             <div className="flex items-center justify-center h-64">
               <Loader2 size={32} className="animate-spin text-primary" />
