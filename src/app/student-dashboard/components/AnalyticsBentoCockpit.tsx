@@ -27,17 +27,18 @@ import { CanonicalCourseId, COURSES_MAP } from '@/contexts/ProgramContext';
 
 interface AnalyticsBentoCockpitProps {
   track?: CanonicalCourseId;
-  score?: number;
-  totalMarks?: number;
-  scoreDelta?: number;
-  accuracy?: number;
-  accuracyDelta?: number;
-  rankEstimate?: string | number;
-  cohortSize?: number;
-  percentile?: number;
+  /** The student's own figures. null/undefined = not measured: shown as empty, never filled in. */
+  score?: number | null;
+  totalMarks?: number | null;
+  scoreDelta?: number | null;
+  accuracy?: number | null;
+  accuracyDelta?: number | null;
+  rankEstimate?: string | number | null;
+  cohortSize?: number | null;
+  percentile?: number | null;
   streakDays?: number;
   questionsSolved?: number;
-  daysToCee?: number;
+  daysToCee?: number | null;
 }
 
 interface MedicalCollegeQuota {
@@ -135,25 +136,33 @@ const CEE_SUBJECTS = [
   },
 ];
 
+/**
+ * The admission forecaster compares a score with college cutoffs and seat
+ * counts (MEDICAL_COLLEGES) that have no source. Hidden until the figures are
+ * checked against published MEC data (platform audit, 2 Dec 2026).
+ */
+const SHOW_ADMISSION_FORECASTER = false;
+
 export default function AnalyticsBentoCockpit({
   track = 'cee_medical',
-  score = 162,
-  totalMarks = 200,
-  scoreDelta = 14,
-  accuracy = 78.4,
-  accuracyDelta = 4.2,
-  rankEstimate = '~140',
-  cohortSize = 18500,
-  percentile = 99.2,
-  daysToCee = 38,
+  score = null,
+  totalMarks = null,
+  scoreDelta = null,
+  accuracy = null,
+  accuracyDelta = null,
+  rankEstimate = null,
+  cohortSize = null,
+  percentile = null,
+  daysToCee = null,
 }: AnalyticsBentoCockpitProps) {
-  const [simulatedScore, setSimulatedScore] = useState<number>(score);
+  const [simulatedScore, setSimulatedScore] = useState<number>(score ?? 140);
   const [showSimulator, setShowSimulator] = useState<boolean>(false);
   const isCee = track === 'cee_medical';
   const trackMeta = COURSES_MAP[track];
 
   const activeScore = showSimulator ? simulatedScore : score;
-  const scorePct = Math.min(100, Math.round((activeScore / totalMarks) * 100));
+  const hasScore = typeof score === 'number' && typeof totalMarks === 'number' && totalMarks > 0;
+  const scorePct = hasScore ? Math.min(100, Math.round(((score as number) / (totalMarks as number)) * 100)) : 0;
 
   // Circular gauge calculations
   const radius = 54;
@@ -161,7 +170,7 @@ export default function AnalyticsBentoCockpit({
   const strokeDashoffset = circumference - (scorePct / 100) * circumference;
 
   const getAdmissionStatus = (cutoff: number) => {
-    const diff = activeScore - cutoff;
+    const diff = (activeScore ?? 0) - cutoff;
     if (diff >= 3) {
       return {
         label: 'Safe Tier (95%+)',
@@ -194,7 +203,7 @@ export default function AnalyticsBentoCockpit({
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
         
         {/* HERO CARD: PROJECTED CEE SCORE & RADIAL GAUGE (Span 8) */}
-        <div className={`${isCee ? 'lg:col-span-8' : 'lg:col-span-12'} bg-gradient-to-br from-indigo-500/[0.08] via-card to-card border border-indigo-500/25 dark:border-indigo-500/30 rounded-2xl sm:rounded-3xl p-6 sm:p-7 shadow-xs relative overflow-hidden flex flex-col justify-between`}>
+        <div className={`${SHOW_ADMISSION_FORECASTER && isCee ? 'lg:col-span-8' : 'lg:col-span-12'} bg-gradient-to-br from-indigo-500/[0.08] via-card to-card border border-indigo-500/25 dark:border-indigo-500/30 rounded-2xl sm:rounded-3xl p-6 sm:p-7 shadow-xs relative overflow-hidden flex flex-col justify-between`}>
           <div className="absolute top-0 right-0 w-80 h-80 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none -mr-20 -mt-20" />
 
           {/* Top Header */}
@@ -205,21 +214,25 @@ export default function AnalyticsBentoCockpit({
                   <Sparkles size={11} className="text-indigo-500" />
                   <span>{trackMeta.shortName} readiness</span>
                 </span>
-                <span className="text-[11px] font-mono font-semibold px-2 py-0.5 rounded-full bg-muted text-muted-foreground border border-border/60 tabular-nums">
-                  {daysToCee} days to exam
-                </span>
+                {typeof daysToCee === 'number' && (
+                  <span className="text-[11px] font-mono font-semibold px-2 py-0.5 rounded-full bg-muted text-muted-foreground border border-border/60 tabular-nums">
+                    {daysToCee} days to exam
+                  </span>
+                )}
               </div>
               <h2 className="text-xl sm:text-2xl font-black text-foreground tracking-tight pt-1">
-                Projected Merit Score
+                Latest mock score
               </h2>
             </div>
 
-            <div className="flex items-center gap-2 self-start sm:self-auto">
-              <span className="inline-flex items-center gap-1 text-xs font-bold font-mono text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 border border-emerald-500/25 px-2.5 py-1 rounded-xl">
-                <ArrowUpRight size={14} />
-                <span>+{scoreDelta} pts above cutoff</span>
-              </span>
-            </div>
+            {typeof scoreDelta === 'number' && (
+              <div className="flex items-center gap-2 self-start sm:self-auto">
+                <span className="inline-flex items-center gap-1 text-xs font-bold font-mono text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 border border-emerald-500/25 px-2.5 py-1 rounded-xl">
+                  <ArrowUpRight size={14} />
+                  <span>{scoreDelta >= 0 ? '+' : ''}{scoreDelta} pts</span>
+                </span>
+              </div>
+            )}
           </div>
 
           {/* Center Gauge + Stats */}
@@ -258,15 +271,24 @@ export default function AnalyticsBentoCockpit({
 
                 {/* Inside Gauge Text */}
                 <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-                  <span className="text-3xl font-black font-mono tracking-tight text-foreground">
-                    {activeScore}
-                  </span>
-                  <span className="text-[11px] font-mono text-muted-foreground font-semibold">
-                    / {totalMarks} Marks
-                  </span>
-                  <span className="text-[10px] font-bold text-indigo-600 dark:text-indigo-400 font-mono mt-0.5">
-                    {scorePct}% Score
-                  </span>
+                  {hasScore ? (
+                    <>
+                      <span className="text-3xl font-black font-mono tracking-tight text-foreground">
+                        {score}
+                      </span>
+                      <span className="text-[11px] font-mono text-muted-foreground font-semibold">
+                        / {totalMarks} Marks
+                      </span>
+                      <span className="text-[10px] font-bold text-indigo-600 dark:text-indigo-400 font-mono mt-0.5">
+                        {scorePct}% Score
+                      </span>
+                    </>
+                  ) : (
+                    <>
+                      <span className="text-3xl font-black font-mono tracking-tight text-muted-foreground">—</span>
+                      <span className="text-[11px] text-muted-foreground font-semibold">No mock test yet</span>
+                    </>
+                  )}
                 </div>
               </div>
             </div>
@@ -278,11 +300,13 @@ export default function AnalyticsBentoCockpit({
                   All-Nepal Merit Rank
                 </span>
                 <span className="text-lg font-black font-mono text-foreground flex items-baseline gap-1">
-                  <span>#{rankEstimate}</span>
-                  <span className="text-[10px] text-muted-foreground font-normal">/ {cohortSize.toLocaleString()}</span>
+                  <span>{rankEstimate != null ? `#${rankEstimate}` : '—'}</span>
+                  {typeof cohortSize === 'number' && (
+                    <span className="text-[10px] text-muted-foreground font-normal">/ {cohortSize.toLocaleString()}</span>
+                  )}
                 </span>
                 <span className="text-[10px] font-bold text-amber-600 dark:text-amber-400 block font-mono">
-                  Top {(100 - percentile).toFixed(1)}% Cohort
+                  {typeof percentile === 'number' ? `Top ${(100 - percentile).toFixed(1)}% Cohort` : rankEstimate != null ? '' : 'Not ranked yet'}
                 </span>
               </div>
 
@@ -291,23 +315,13 @@ export default function AnalyticsBentoCockpit({
                   Exam Accuracy
                 </span>
                 <span className="text-lg font-black font-mono text-foreground">
-                  {accuracy.toFixed(1)}%
+                  {typeof accuracy === 'number' ? `${accuracy.toFixed(1)}%` : '—'}
                 </span>
-                <span className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 block font-mono">
-                  +{accuracyDelta}% this week
-                </span>
-              </div>
-
-              <div className="p-3.5 rounded-2xl bg-slate-100/70 dark:bg-white/[0.04] border border-slate-200/80 dark:border-white/[0.06] space-y-1 shadow-2xs">
-                <span className="text-[10px] uppercase font-bold tracking-wider text-muted-foreground block">
-                  Scholarship Tier
-                </span>
-                <span className="text-xs font-black text-foreground block truncate">
-                  Full Open Merit
-                </span>
-                <span className="text-[10px] text-muted-foreground block">
-                  TU IOM / BPKIHS Eligible
-                </span>
+                {typeof accuracyDelta === 'number' && (
+                  <span className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 block font-mono">
+                    {accuracyDelta >= 0 ? '+' : ''}{accuracyDelta}% this week
+                  </span>
+                )}
               </div>
 
               <div className="p-3.5 rounded-2xl bg-slate-100/70 dark:bg-white/[0.04] border border-slate-200/80 dark:border-white/[0.06] space-y-1 shadow-2xs">
@@ -328,7 +342,7 @@ export default function AnalyticsBentoCockpit({
           <div className="pt-4 border-t border-border/60 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 relative z-10">
             <div className="flex items-center gap-2 text-xs text-muted-foreground">
               <Target size={14} className="text-indigo-500 shrink-0" />
-              <span>Target Open Cutoff: <strong>140 Marks</strong> (TU Maharajgunj Top Tier: <strong>165 Marks</strong>)</span>
+              <span>Each mock test updates these figures.</span>
             </div>
             <Link
               href="/mock-tests"
@@ -340,7 +354,7 @@ export default function AnalyticsBentoCockpit({
           </div>
         </div>
 
-        {isCee && (
+        {SHOW_ADMISSION_FORECASTER && isCee && (
         <div className="lg:col-span-4 bg-card border border-border/80 rounded-2xl sm:rounded-3xl p-6 shadow-xs flex flex-col justify-between space-y-4">
           <div className="space-y-1.5 border-b border-border/60 pb-3">
             <div className="flex items-center justify-between">
@@ -456,12 +470,10 @@ export default function AnalyticsBentoCockpit({
           </div>
 
           <div className="grid sm:grid-cols-2 gap-3.5">
-            {(isCee ? CEE_SUBJECTS : trackMeta.subjects.map((s, idx) => ({
+            {(isCee ? CEE_SUBJECTS : trackMeta.subjects.map((s) => ({
               id: s.name,
               name: s.name,
               weightageMarks: s.chaptersCount,
-              accuracy: Math.max(55, 88 - idx * 6),
-              masteredChapters: Math.max(4, s.chaptersCount - 4 - idx),
               totalChapters: s.chaptersCount,
               color: 'text-primary',
               barColor: 'from-primary to-indigo-400',
@@ -469,7 +481,6 @@ export default function AnalyticsBentoCockpit({
               practiceHref: `/practice?subject=${encodeURIComponent(s.name)}&count=25`,
             }))).map((sub) => {
               const SubIcon = sub.icon;
-              const chapPct = Math.round((sub.masteredChapters / sub.totalChapters) * 100);
 
               return (
                 <div
@@ -491,22 +502,11 @@ export default function AnalyticsBentoCockpit({
                       </span>
                     </div>
 
-                    <div className="flex items-center justify-between text-[11px] pt-1">
-                      <span className="text-muted-foreground">Mastery Accuracy</span>
-                      <span className="font-bold text-foreground font-mono">{sub.accuracy}%</span>
-                    </div>
-
-                    <div className="w-full h-1.5 bg-muted rounded-full overflow-hidden">
-                      <div
-                        className={`h-full bg-gradient-to-r ${sub.barColor} rounded-full transition-all duration-500`}
-                        style={{ width: `${sub.accuracy}%` }}
-                      />
-                    </div>
                   </div>
 
                   <div className="pt-2 border-t border-border/40 flex items-center justify-between text-xs">
                     <span className="text-[10px] text-muted-foreground font-mono">
-                      {sub.masteredChapters}/{sub.totalChapters} Chaps ({chapPct}%)
+                      {sub.totalChapters} chapters
                     </span>
                     <Link
                       href={sub.practiceHref}
