@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { FileText, TrendingUp, TrendingDown, Eye, BarChart2, ChevronUp, ChevronDown, ChevronLeft, ChevronRight, Loader2 } from 'lucide-react';
+import { FileText, TrendingUp, TrendingDown, ChevronUp, ChevronDown, ChevronLeft, ChevronRight, Loader2 } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 
@@ -143,7 +143,11 @@ export default function RecentExamsTable() {
             <span className="text-[10px] bg-primary/10 text-primary border border-primary/20 font-black px-2 py-0.5 rounded-full font-mono">{exams.length}</span>
           )}
         </div>
-        <Link href="/mock-tests" className="text-xs text-primary font-bold hover:underline">View all results</Link>
+        <div className="flex items-center gap-3">
+          {/* There is no per-attempt result page yet; the row shows the attempt's figures and Progress has the trends. */}
+          <Link href="/progress" className="text-xs text-primary font-bold hover:underline">Your progress</Link>
+          <Link href="/mock-tests" className="text-xs text-primary font-bold hover:underline">Take a test</Link>
+        </div>
       </div>
 
       {loading ? (
@@ -169,7 +173,6 @@ export default function RecentExamsTable() {
                     { key: 'pct', label: 'Score' },
                     { key: 'percentile', label: 'Percentile' },
                     { key: 'accuracy', label: 'Accuracy' },
-                    { key: null, label: 'Actions' },
                   ].map((col, i) => (
                     <th
                       key={`th-${i}`}
@@ -237,22 +240,6 @@ export default function RecentExamsTable() {
                     </td>
                     <td className="py-3 px-2">
                       <p className="text-sm font-bold tabular-nums text-foreground">{exam.accuracy}%</p>
-                    </td>
-                    <td className="py-3 px-2">
-                      <div className="flex items-center gap-1">
-                        <button
-                          className="p-1.5 rounded-lg hover:bg-secondary text-muted-foreground hover:text-primary transition-colors"
-                          title="View result details"
-                        >
-                          <Eye size={15} />
-                        </button>
-                        <button
-                          className="p-1.5 rounded-lg hover:bg-secondary text-muted-foreground hover:text-primary transition-colors"
-                          title="View analytics"
-                        >
-                          <BarChart2 size={15} />
-                        </button>
-                      </div>
                     </td>
                   </tr>
                 ))}
