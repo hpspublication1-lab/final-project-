@@ -71,3 +71,13 @@ Changes made under the Master Platform Reorganisation directive. Each entry link
 - One admin menu for every staff role, built from the same rules the middleware enforces.
 - Fixes S14: payment staff could open every admin page.
 - **Tests:** 13 new; 873 passed. Browser: 44/44 menu checks as four roles at desktop and phone sizes, using `scripts/qa` (a local stand-in for Supabase auth with empty data).
+
+## 2 December 2026, night — second release (PRs #17, #18)
+- Owner approved by multiple choice: "Both, after preview check"; live counts wherever the notes claim appears.
+- PR #17 gained a commit: the About page and premium gate use live counts, including published practice questions.
+- **Release candidate 2** (`release/platform-fixes-rc2`):
+  - 884 unit tests pass; tsc is clean; `next build` succeeds.
+  - Local browser checks: 16/16 public-page checks pass. As four staff roles, 45 of 46 role-menu checks pass in the script; the payment-staff redirect it flagged was confirmed by curl as 307 to `/admin?error=finance_role_restricted`.
+  - Preview `dpl_749JGGg2WPpytf3w4Zwa2NXxXMTK`: the counts endpoint returns 151 notes, 297 video lectures and **3,267 published practice questions**; `/api/arena/admin` returns 401.
+- PRs #17 and #18 were merged into `recovery/production-nov12` (`f688c38`), with a tree identical to RC2. Production deployment: `dpl_AV5GQADfnNgaYsrUp36xnAX8EUH2`.
+- **Still claimed elsewhere:** "15,000+ MCQs" appears in the public nav, the site metadata, the 404 page, the programs section and the dashboard search. The real figure is 3,267 published questions. Waiting on the owner's decision.
