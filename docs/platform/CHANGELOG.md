@@ -135,6 +135,14 @@ Changes made under the Master Platform Reorganisation directive. Each entry link
 - **Share card:** `public/og-image.png` is a 1200×630 text card on the brand violet, made by `scripts/brand/share-card.mjs`. The four course pages' missing share images point to it.
 - **Tests:** 905 unit; 68/68 journeys.
 
+### Correction found on #23's preview: the CEE video figure live since #22 is wrong
+- All **181** videos counted as CEE are filed under SEE subjects: English 74, Compulsory Science 56, Social Studies 33, Compulsory Maths 18.
+- Video rows store no course of their own, and the site treats an unlabelled row as CEE.
+- #23 (`e65c58e`) counts each video under its subject's course. On the preview against the live database:
+  - **CEE: 0 videos.** The tile is left out.
+  - **SEE: 297.**
+- Students were not affected: the subject pages group videos by subject. Production shows "181" until #23 is deployed.
+
 ### PR #24 `fix/narrow-screens` (open)
 - `scripts/qa/responsive.browser.mjs` covers 23 pages at 6 widths. The first run passed 118/138.
 - Fixes: the VIP-trial bar at 320 px, the home announcement bar at 320 px, and the Admin › Questions header at 320 and 375 px.
