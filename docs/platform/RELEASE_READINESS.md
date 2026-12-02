@@ -1,12 +1,29 @@
 # Release readiness
 
-## Released 2 Dec 2026: release candidate rc1 (PRs #8, #10–#16) is live as `dpl_6MArWtJGAFnm6pKLup3Gx83hZMgG`
+## Live in production (2 Dec 2026)
+| Release | PRs | Deployment | Commit |
+|---|---|---|---|
+| rc1: security and honesty fixes | #8, #10–#16 | `dpl_6MArWtJGAFnm6pKLup3Gx83hZMgG` | `12a0218` |
+| rc2: codes extend plans, /results hidden, live counts, admin menu | #17, #18 | `dpl_AV5GQADfnNgaYsrUp36xnAX8EUH2` | `f688c38` |
+| Real question count instead of "15,000+ MCQs" | #19 | `dpl_HzMjuvm437inSGNoNnBFx3P9bQ29` (current) | `8d18cca` |
+
+Rollback: redeploy the previous row's deployment. Checkpoint branch: `checkpoint/pre-platform-reorg-20261202`.
 
 ## Waiting for approval
 | Change | PR | Tests | Preview | Risk |
 |---|---|---|---|---|
-| Codes extend plans; /results hidden; live counts | #17 | 871 unit | READY; counts endpoint returns 151 / 297 | Low. The pop-up will show the real, lower numbers |
-| Admin menu for every role; payment-staff fix | #18 | 873 unit; 44/44 browser checks as 4 roles | building | Low. Layout change on all admin pages; payment staff lose pages they were never meant to have |
+| SEE mock exams no longer padded with written board questions shown as fake multiple choice; the student is told when an exam has fewer questions | #20 | 891 unit (4 new) | `dpl_C2k7ov7R8NjSQcpuf5ziNw4yg1dd` READY; /mock-tests 200 | Low. SEE exams with few published MCQs will show fewer questions |
+| A failed exam submission no longer shows a made-up score or wipes the answers; the student can retry. Countdown no longer resets to full time at 0 | #21 | 887 unit; 58/58 journeys (J8 fails 4 of 6 on current production) | building | Low. Only the failure path changes |
+
+## Open findings waiting on the owner
+| Finding | Where | Why it matters |
+|---|---|---|
+| Rank-predictor card on every mock result: "35,000+ Verified Benchmark", a probability, an estimated All-Nepal rank, "Guaranteed … scholarship seat" | `MockTestsPageClient` (`ceeMeritProjection`) | Hard-coded table that assumes a 200-mark paper, so a 6- or 50-mark test is judged as if out of 200. Nothing backs the benchmark figure |
+| "50+ CEE Mock Tests" and "180+ Concept Video Lessons" on the CEE course page | `src/lib/courses/landingData.ts` | Not counted from the database (297 video lectures in total, across all courses) |
+| Logo and share image held back since 30 Nov | `content/cee-visual-drafts/unreviewed-site-images/` | The site shows an "S" monogram; links shared on social media have no preview image (`/og-image.png` is 404; the held file says "Samyak Tutor") |
+| Where the "verified" past-paper questions come from | `CEE_VERIFIED_PYQ_DATA` | Used by the question bank and the exam APIs; source not recorded |
+| S15: offline downloads fall back to a fixed signing secret when the variable is unset | `SECURITY_AUDIT.md` | Open, low traffic path |
+| "1 Video Lectures" (no singular) | `withCount` | Cosmetic; only shows when a count is 1 |
 
 ## Previously: ship one release candidate
 `release/platform-fixes-rc1` (`f54239d`) merges PRs #8, #10, #11, #12, #13, #14, #15 and #16 on top of production, with no conflicts.
@@ -38,8 +55,13 @@
 
 ## Not ready to claim
 
-These directive sections have **no evidence yet**, so they are not passed: responsive testing at 320/375/768/1024/1440/1920 (§13), performance and Core Web Vitals (§16), end-to-end journeys (§18), payment sandbox lifecycle (§15), database integrity against the live schema (§10), program isolation across all content APIs (§4). `RESPONSIVE_TEST_REPORT.md`, `REGRESSION_TEST_REPORT.md` and `PERFORMANCE_REPORT.md` will be written when those runs exist rather than as empty templates.
+These directive sections have **no evidence yet**, so they are not passed: responsive testing at 320/375/768/1024/1440/1920 (§13), performance and Core Web Vitals (§16), payment sandbox lifecycle (§15), database integrity against the live schema (§10), program isolation across all content APIs (§4). End-to-end journeys (§18) are partly covered: 58 checks in 8 journeys (see `REGRESSION_TEST_REPORT.md`); enrolment, lessons and payment are not. `RESPONSIVE_TEST_REPORT.md`, `REGRESSION_TEST_REPORT.md` and `PERFORMANCE_REPORT.md` will be written when those runs exist rather than as empty templates.
 
 ## Blockers
 
-B1 approve PR #8 (urgent: confirmed exploitable), #15 (cash prize) and #10–#16 · B2 read-only live schema · B3 Bunny token-auth setting · B4 `/results` testimonials real? · B5 payment sandbox credentials · B6 database backup before any migration. Details in `PLATFORM_AUDIT.md`.
+- **B2** Read-only access to the live schema: the Supabase connector setup is not finished.
+- **B3** Bunny token-auth setting (Bunny → Stream → libraries 379737 and 367785 → Security → embed view token authentication).
+- **B5** Payment tests on previews wait until the Preview Fonepay settings are confirmed as the test (UAT) merchant.
+- **B6** A database backup before any migration.
+
+Done: B1 (all approved PRs deployed); B4 (owner chose to hide `/results` names until confirmed).

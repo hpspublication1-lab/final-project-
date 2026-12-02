@@ -64,4 +64,18 @@ Run against a local build of PR #19 (production `f688c38` plus #19), pointed at 
 | J5 staff access (payment, support, content and admin: own pages open, others redirect 307) | 7 | pass |
 | J6 public pages (no invented figures or unconfirmed names; metadata; no named reviews for search engines) | 9 | pass, after two fixes it found in #19 |
 
-**Not covered yet:** enrolment, a lesson, a mock exam and payment. These need content, so they need fixtures in the stand-in or a staging database.
+## Mock exam journeys (2 Dec 2026, late): J7 and J8, PR #21
+The stand-in now keeps an in-memory database seeded with made-up "QA sample" content (`scripts/qa/fixtures.mjs`): two subjects, two chapters, six questions with keys A B C D A B, one 10-minute CEE exam (+1 / −0.25), a note and a video. It only exists in that process. The browser opens pages with `bypassCSP` because the site's CSP allows only `https://` for the database host and the stand-in is `http://`.
+
+| Journey | Checks | Production code (`8d18cca`) | PR #21 |
+|---|---|---|---|
+| J7 take the sample exam: 4 right, 2 wrong; server scores 3.5 / 6; result page shows it; attempt saved for that student | 7 | not run separately | pass |
+| J8 the first submit gets a 502: student told it was not submitted, 6 answers kept, no score shown, retry scores 3.5 | 6–7 | **2 of 6 pass**: the page showed "OFFICIAL RESULT · Server-Scored −1.5 / 6, 0 correct, 6 incorrect" and offered no retry | 7/7 pass |
+
+**All journeys on PR #21: 58/58.** Admin-menu check: 46/46.
+
+Building these journeys also turned up:
+- **SEE mock exams padded with fake multiple choice** (PR #20): written board questions were turned into four-option MCQs with invented options.
+- **The rank-predictor card** on every result (listed in `RELEASE_READINESS.md` as waiting on the owner).
+
+**Not covered yet:** enrolment, opening a lesson, and payment. Payment waits until the Preview Fonepay settings are confirmed as the test merchant.

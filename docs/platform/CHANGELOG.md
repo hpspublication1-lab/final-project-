@@ -81,3 +81,20 @@ Changes made under the Master Platform Reorganisation directive. Each entry link
   - Preview `dpl_749JGGg2WPpytf3w4Zwa2NXxXMTK`: the counts endpoint returns 151 notes, 297 video lectures and **3,267 published practice questions**; `/api/arena/admin` returns 401.
 - PRs #17 and #18 were merged into `recovery/production-nov12` (`f688c38`), with a tree identical to RC2. Production deployment: `dpl_AV5GQADfnNgaYsrUp36xnAX8EUH2`.
 - **Still claimed elsewhere:** "15,000+ MCQs" appears in the public nav, the site metadata, the 404 page, the programs section and the dashboard search. The real figure is 3,267 published questions. Waiting on the owner's decision.
+
+## 2 December 2026, late — third release (PR #19) and mock-exam fixes
+### PR #19 `fix/live-question-count` (owner: "Live count" everywhere)
+- Replaced "15,000+ MCQs" with the live published-question count across the site, metadata and AI tutor prompt.
+- Removed invented student counts and unconfirmed reviews from the home page and search-engine data.
+- **Tests:** 887 unit, plus a guard test against invented counts. Browser: 44/44 signed-in journey checks.
+- Merged as `8d18cca`. Production deployment `dpl_HzMjuvm437inSGNoNnBFx3P9bQ29` on samyakcee.com. Rollback: `dpl_AV5GQADfnNgaYsrUp36xnAX8EUH2`.
+
+### PR #20 `fix/see-mock-fillers` (open)
+- SEE mock exams no longer fill a shortfall with written board questions dressed up as multiple choice. `/api/exams/questions` reports `requestedQuestions` and `shortfall`, and the page tells the student when an exam has fewer questions.
+- **Tests:** 4 new; 891 passed. Preview `dpl_C2k7ov7R8NjSQcpuf5ziNw4yg1dd`: /mock-tests 200.
+
+### PR #21 `fix/exam-submit-failure` (open)
+- A failed exam submission used to show a browser-made score under "Server-Scored" (every answer marked wrong, because the browser has no answer key), wipe the saved answers and toast "Exam submitted and scored!". Now the answers are kept, the student is told it was not submitted, and can retry.
+- The countdown no longer resets to the full duration when it reaches 0.
+- QA harness: in-memory stand-in with made-up sample data; journeys J7 (exam scored 3.5 / 6) and J8 (failed submit, kept answers, retry).
+- **Tests:** 887 unit; 58/58 journeys; 46/46 admin-menu checks. J8 fails 4 of 6 checks on current production.
