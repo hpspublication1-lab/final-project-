@@ -1,0 +1,33 @@
+{
+ "serviceRoleWithoutAuthCheck": [
+  "src/app/api/events/track/route.ts",
+  "src/app/api/exams/questions/route.ts",
+  "src/app/api/lead-magnet/capture/route.ts",
+  "src/app/api/payments/fonepay/prebook-qr/route.ts",
+  "src/app/api/payments/verify/route.ts",
+  "src/app/api/rank-predictor/route.ts"
+ ],
+ "noAuthCheck": [
+  "src/app/api/ai/generate-image/route.ts",
+  "src/app/api/arena/ai-coach/route.ts",
+  "src/app/api/auth/otp/route.ts",
+  "src/app/api/auth/signup/route.ts",
+  "src/app/api/bunny/videos/route.ts",
+  "src/app/api/english/listening/generate/route.ts",
+  "src/app/api/events/track/route.ts",
+  "src/app/api/exams/questions/route.ts",
+  "src/app/api/lead-magnet/capture/route.ts",
+  "src/app/api/lead-magnet/download/route.ts",
+  "src/app/api/mobile/config/route.ts",
+  "src/app/api/payments/fonepay/prebook-qr/route.ts",
+  "src/app/api/payments/verify/route.ts",
+  "src/app/api/rank-predictor/route.ts",
+  "src/app/api/resources/route.ts",
+  "src/app/api/subjective/questions/route.ts",
+  "src/app/api/v1/cee/lessons/[id]/manifest/route.ts",
+  "src/app/api/v1/cee/lessons/[id]/route.ts",
+  "src/app/api/v1/cee/me/lessons/[id]/attempts/route.ts",
+  "src/app/api/v1/cee/me/lessons/[id]/events/route.ts",
+  "src/app/api/v1/cee/me/lessons/[id]/progress/route.ts"
+ ]
+}

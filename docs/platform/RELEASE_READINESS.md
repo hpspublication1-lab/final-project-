@@ -1,0 +1,17 @@
+# Release readiness
+
+2 December 2026. One row per change waiting to go live. Nothing reaches samyakcee.com, and no migration runs, without your explicit approval.
+
+| Change | Branch / PR | Tests | Preview check | Risk | Rollback | Ready? |
+|---|---|---|---|---|---|---|
+| Arena routes require sign-in / admin permission | PR #8 `fix/arena-api-auth` | 826/826 unit (51 new) | 401 for anonymous calls on 3 routes; site loads | Low: web callers already send their own id; a third-party or mobile client without a session would get 401 | Redeploy `dpl_HXjBFwFx4rb8FEuT3Juhzj33Fqpj` | **Yes — awaiting your approval** |
+| Heart pilot (CEE visual scenes, lab, DB scene links) | PR #7 | 792 unit, 44 integration, 21/21 browser, axe 0 | preview deployed | Needs the CEE migration and flag; content is an unreviewed draft | n/a (flag off) | **No** — expert review of the draft, rights sign-off and migration approval outstanding |
+| Phase 1 audit reports | `feat/platform-audit` | docs only | n/a | none (no app code) | n/a | Merge any time (documentation) |
+
+## Not ready to claim
+
+These directive sections have **no evidence yet**, so they are not passed: responsive testing at 320/375/768/1024/1440/1920 (§13), performance and Core Web Vitals (§16), end-to-end journeys (§18), payment sandbox lifecycle (§15), database integrity against the live schema (§10), program isolation across all content APIs (§4). `RESPONSIVE_TEST_REPORT.md`, `REGRESSION_TEST_REPORT.md` and `PERFORMANCE_REPORT.md` will be written when those runs exist rather than as empty templates.
+
+## Blockers
+
+B1 approve PR #8 · B2 read-only live schema · B3 Bunny token-auth setting · B4 `/results` testimonials real? · B5 payment sandbox credentials · B6 database backup before any migration. Details in `PLATFORM_AUDIT.md`.

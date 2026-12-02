@@ -1,0 +1,176 @@
+[
+ {
+  "file": "src/app/admin/activation-codes/components/AdminActivationCodesClient.tsx",
+  "line": 39,
+  "kind": "Math.random",
+  "text": "const seg = () => Array.from({ length: 4 }, () => chars[Math.floor(Math.random() * chars.length)]).join('');"
+ },
+ {
+  "file": "src/app/api/arena/invitations/route.ts",
+  "line": 185,
+  "kind": "Math.random",
+  "text": "const roomCode = Math.random().toString(36).substring(2, 8).toUpperCase();"
+ },
+ {
+  "file": "src/app/api/arena/matchmake/route.ts",
+  "line": 102,
+  "kind": "Math.random",
+  "text": "const roomCode = Math.random().toString(36).substring(2, 8).toUpperCase();"
+ },
+ {
+  "file": "src/app/api/english/speaking/generate/route.ts",
+  "line": 56,
+  "kind": "Math.random",
+  "text": "const randomCategory = requestedTopic || CUE_CARD_CATEGORIES[Math.floor(Math.random() * CUE_CARD_CATEGORIES.le"
+ },
+ {
+  "file": "src/app/battle-arena/components/BattleArenaPageClient.tsx",
+  "line": 168,
+  "kind": "Math.random",
+  "text": "correct.push(Math.random() < Math.min(0.96, acc));"
+ },
+ {
+  "file": "src/app/battle-arena/components/BattleArenaPageClient.tsx",
+  "line": 169,
+  "kind": "Math.random",
+  "text": "t += 7 + Math.round(Math.random() * 26); // realistic 7–33s think time per question"
+ },
+ {
+  "file": "src/app/battle-arena/components/BattleArenaPageClient.tsx",
+  "line": 1006,
+  "kind": "Math.random",
+  "text": "const roomCode = Math.random().toString(36).substring(2, 8).toUpperCase();"
+ },
+ {
+  "file": "src/app/battle-arena/components/BattleArenaPageClient.tsx",
+  "line": 1042,
+  "kind": "Math.random",
+  "text": "const roomCode = Math.random().toString(36).substring(2, 8).toUpperCase();"
+ },
+ {
+  "file": "src/app/battle-arena/components/BattleArenaPageClient.tsx",
+  "line": 1133,
+  "kind": "Math.random",
+  "text": "const botOpp = BOT_OPPONENTS[Math.floor(Math.random() * BOT_OPPONENTS.length)];"
+ },
+ {
+  "file": "src/app/components/BattleArenaSection.tsx",
+  "line": 26,
+  "kind": "Math.random",
+  "text": "p1: Math.min(10, p?.p1 + (Math.random() > 0.7 ? 1 : 0)),"
+ },
+ {
+  "file": "src/app/components/BattleArenaSection.tsx",
+  "line": 27,
+  "kind": "Math.random",
+  "text": "p2: Math.min(10, p?.p2 + (Math.random() > 0.65 ? 1 : 0)),"
+ },
+ {
+  "file": "src/app/components/MCQPreviewSection.tsx",
+  "line": 115,
+  "kind": "Math.random",
+  "text": "while (n === cur) n = Math.floor(Math.random() * p.length);"
+ },
+ {
+  "file": "src/app/leaderboard/page.tsx",
+  "line": 8,
+  "kind": "hard-coded-claim",
+  "text": "description: 'View top performers and track your rank. Compete with 40,000+ students preparing for CEE 2026 me"
+ },
+ {
+  "file": "src/app/student-dashboard/components/CeeDashboardView.tsx",
+  "line": 441,
+  "kind": "hard-coded-claim",
+  "text": "<span className=\"font-bold text-emerald-600\">1,840 Students</span>"
+ },
+ {
+  "file": "src/components/3d/InteractiveParticleConstellation.tsx",
+  "line": 64,
+  "kind": "Math.random",
+  "text": "radius: Math.random() * 1.8 + 1.2,"
+ },
+ {
+  "file": "src/components/3d/InteractiveParticleConstellation.tsx",
+  "line": 65,
+  "kind": "Math.random",
+  "text": "baseAlpha: Math.random() * 0.4 + 0.3,"
+ },
+ {
+  "file": "src/components/StudentAnalyticsPanel.tsx",
+  "line": 140,
+  "kind": "hard-coded-claim",
+  "text": "<span className=\"text-[9px] text-muted-foreground font-semibold font-sans\">Among 14,200 Students</span>"
+ },
+ {
+  "file": "src/components/neural/LiveAiTeacherAvatar.tsx",
+  "line": 41,
+  "kind": "Math.random",
+  "text": "setSpectrum(Array.from({ length: 10 }, () => Math.floor(Math.random() * 80) + 20));"
+ },
+ {
+  "file": "src/components/neural/SamyakAvatarRenderer.tsx",
+  "line": 30,
+  "kind": "Math.random",
+  "text": "}, Math.floor(Math.random() * 3000) + 2500);"
+ },
+ {
+  "file": "src/components/neural/SamyakAvatarRenderer.tsx",
+  "line": 140,
+  "kind": "Math.random",
+  "text": "style={{ height: isSpeaking ? `${Math.floor(Math.random() * 80) + 20}%` : `${h / 4}%` }}"
+ },
+ {
+  "file": "src/components/video/DynamicDrmWatermark.tsx",
+  "line": 90,
+  "kind": "Math.random",
+  "text": "const randomTop = Math.floor(10 + Math.random() * 65);"
+ },
+ {
+  "file": "src/components/video/DynamicDrmWatermark.tsx",
+  "line": 91,
+  "kind": "Math.random",
+  "text": "const randomLeft = Math.floor(10 + Math.random() * 65);"
+ },
+ {
+  "file": "src/components/video/DynamicDrmWatermark.tsx",
+  "line": 93,
+  "kind": "Math.random",
+  "text": "const randomOpacity = parseFloat((0.16 + Math.random() * 0.12).toFixed(2));"
+ },
+ {
+  "file": "src/lib/billing/bulkActivationCodesEngine.ts",
+  "line": 62,
+  "kind": "Math.random",
+  "text": "bytes.push(Math.floor(Math.random() * 256));"
+ },
+ {
+  "file": "src/lib/security/rateLimiter.ts",
+  "line": 168,
+  "kind": "Math.random",
+  "text": "const member = `${now}-${Math.random().toString(36).substring(2, 9)}`;"
+ },
+ {
+  "file": "src/utils/confetti.ts",
+  "line": 41,
+  "kind": "Math.random",
+  "text": "w: Math.random() * 10 + 6,"
+ },
+ {
+  "file": "src/utils/confetti.ts",
+  "line": 42,
+  "kind": "Math.random",
+  "text": "h: Math.random() * 8 + 4,"
+ },
+ {
+  "file": "src/utils/confetti.ts",
+  "line": 46,
+  "kind": "Math.random",
+  "text": "rot: Math.random() * 360,"
+ },
+ {
+  "file": "src/utils/confetti.ts",
+  "line": 47,
+  "kind": "Math.random",
+  "text": "vRot: (Math.random() - 0.5) * 10,"
+ }
+]

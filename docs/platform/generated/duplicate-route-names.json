@@ -1,0 +1,116 @@
+[
+ {
+  "segment": "batches",
+  "routes": [
+   "/admin/batches",
+   "/batches"
+  ]
+ },
+ {
+  "segment": "billing",
+  "routes": [
+   "/admin/billing",
+   "/billing"
+  ]
+ },
+ {
+  "segment": "curriculum",
+  "routes": [
+   "/admin/cee-visual/curriculum",
+   "/admin/curriculum"
+  ]
+ },
+ {
+  "segment": "lessons",
+  "routes": [
+   "/admin/cee-visual/lessons",
+   "/admin/lessons"
+  ]
+ },
+ {
+  "segment": "roles",
+  "routes": [
+   "/admin/cee-visual/roles",
+   "/admin/roles"
+  ]
+ },
+ {
+  "segment": "courses",
+  "routes": [
+   "/admin/courses",
+   "/courses"
+  ]
+ },
+ {
+  "segment": "dashboard",
+  "routes": [
+   "/admin/dashboard",
+   "/dashboard"
+  ]
+ },
+ {
+  "segment": "doubts",
+  "routes": [
+   "/admin/doubts",
+   "/doubts"
+  ]
+ },
+ {
+  "segment": "flashcards",
+  "routes": [
+   "/admin/flashcards",
+   "/flashcards"
+  ]
+ },
+ {
+  "segment": "live-classes",
+  "routes": [
+   "/admin/live-classes",
+   "/live-classes"
+  ]
+ },
+ {
+  "segment": "login",
+  "routes": [
+   "/admin/login",
+   "/login"
+  ]
+ },
+ {
+  "segment": "subjects",
+  "routes": [
+   "/admin/subjects",
+   "/subjects"
+  ]
+ },
+ {
+  "segment": "[slug]",
+  "routes": [
+   "/batches/[slug]",
+   "/blog/[slug]",
+   "/courses/[slug]"
+  ]
+ },
+ {
+  "segment": "[lessonId]",
+  "routes": [
+   "/cee/visual/[lessonId]",
+   "/learn/[lessonId]",
+   "/see/lessons/[lessonId]"
+  ]
+ },
+ {
+  "segment": "checkout",
+  "routes": [
+   "/checkout",
+   "/see/checkout"
+  ]
+ },
+ {
+  "segment": "question-bank",
+  "routes": [
+   "/question-bank",
+   "/see/question-bank"
+  ]
+ }
+]

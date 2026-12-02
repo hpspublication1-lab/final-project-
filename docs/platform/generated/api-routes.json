@@ -1,0 +1,2124 @@
+[
+ {
+  "file": "src/app/api/100ms/token/route.ts",
+  "url": "/api/100ms/token",
+  "methods": [
+   "POST"
+  ],
+  "usesServiceRole": false,
+  "checksAuth": true,
+  "cronOrWebhook": false,
+  "rateLimited": false,
+  "validatesInput": false
+ },
+ {
+  "file": "src/app/api/admin/activation-codes/bulk/route.ts",
+  "url": "/api/admin/activation-codes/bulk",
+  "methods": [
+   "POST",
+   "GET"
+  ],
+  "usesServiceRole": true,
+  "checksAuth": true,
+  "cronOrWebhook": false,
+  "rateLimited": false,
+  "validatesInput": true
+ },
+ {
+  "file": "src/app/api/admin/ai-content-generator/autonomous-sweep/route.ts",
+  "url": "/api/admin/ai-content-generator/autonomous-sweep",
+  "methods": [
+   "GET",
+   "POST"
+  ],
+  "usesServiceRole": true,
+  "checksAuth": true,
+  "cronOrWebhook": false,
+  "rateLimited": false,
+  "validatesInput": false
+ },
+ {
+  "file": "src/app/api/admin/ai-content-generator/bulk-mcqs/route.ts",
+  "url": "/api/admin/ai-content-generator/bulk-mcqs",
+  "methods": [
+   "POST",
+   "GET"
+  ],
+  "usesServiceRole": false,
+  "checksAuth": true,
+  "cronOrWebhook": false,
+  "rateLimited": false,
+  "validatesInput": true
+ },
+ {
+  "file": "src/app/api/admin/ai-content-generator/route.ts",
+  "url": "/api/admin/ai-content-generator",
+  "methods": [
+   "POST"
+  ],
+  "usesServiceRole": true,
+  "checksAuth": true,
+  "cronOrWebhook": false,
+  "rateLimited": false,
+  "validatesInput": false
+ },
+ {
+  "file": "src/app/api/admin/announcements/route.ts",
+  "url": "/api/admin/announcements",
+  "methods": [
+   "GET",
+   "POST",
+   "DELETE"
+  ],
+  "usesServiceRole": true,
+  "checksAuth": true,
+  "cronOrWebhook": false,
+  "rateLimited": false,
+  "validatesInput": false
+ },
+ {
+  "file": "src/app/api/admin/audit-logs/route.ts",
+  "url": "/api/admin/audit-logs",
+  "methods": [
+   "GET"
+  ],
+  "usesServiceRole": false,
+  "checksAuth": true,
+  "cronOrWebhook": false,
+  "rateLimited": false,
+  "validatesInput": false
+ },
+ {
+  "file": "src/app/api/admin/autonomous/daemon/route.ts",
+  "url": "/api/admin/autonomous/daemon",
+  "methods": [
+   "GET",
+   "POST"
+  ],
+  "usesServiceRole": false,
+  "checksAuth": true,
+  "cronOrWebhook": false,
+  "rateLimited": false,
+  "validatesInput": false
+ },
+ {
+  "file": "src/app/api/admin/courses/route.ts",
+  "url": "/api/admin/courses",
+  "methods": [
+   "GET",
+   "PATCH"
+  ],
+  "usesServiceRole": true,
+  "checksAuth": true,
+  "cronOrWebhook": false,
+  "rateLimited": false,
+  "validatesInput": false
+ },
+ {
+  "file": "src/app/api/admin/enrollments/route.ts",
+  "url": "/api/admin/enrollments",
+  "methods": [
+   "GET",
+   "POST",
+   "DELETE"
+  ],
+  "usesServiceRole": true,
+  "checksAuth": true,
+  "cronOrWebhook": false,
+  "rateLimited": false,
+  "validatesInput": false
+ },
+ {
+  "file": "src/app/api/admin/generate-questions/route.ts",
+  "url": "/api/admin/generate-questions",
+  "methods": [
+   "POST"
+  ],
+  "usesServiceRole": true,
+  "checksAuth": true,
+  "cronOrWebhook": false,
+  "rateLimited": false,
+  "validatesInput": false
+ },
+ {
+  "file": "src/app/api/admin/health-pulse/route.ts",
+  "url": "/api/admin/health-pulse",
+  "methods": [
+   "GET"
+  ],
+  "usesServiceRole": true,
+  "checksAuth": true,
+  "cronOrWebhook": false,
+  "rateLimited": false,
+  "validatesInput": false
+ },
+ {
+  "file": "src/app/api/admin/impersonate/exit/route.ts",
+  "url": "/api/admin/impersonate/exit",
+  "methods": [
+   "POST"
+  ],
+  "usesServiceRole": false,
+  "checksAuth": true,
+  "cronOrWebhook": false,
+  "rateLimited": false,
+  "validatesInput": false
+ },
+ {
+  "file": "src/app/api/admin/impersonate/route.ts",
+  "url": "/api/admin/impersonate",
+  "methods": [
+   "POST"
+  ],
+  "usesServiceRole": false,
+  "checksAuth": true,
+  "cronOrWebhook": false,
+  "rateLimited": false,
+  "validatesInput": true
+ },
+ {
+  "file": "src/app/api/admin/leads/route.ts",
+  "url": "/api/admin/leads",
+  "methods": [
+   "GET"
+  ],
+  "usesServiceRole": true,
+  "checksAuth": true,
+  "cronOrWebhook": false,
+  "rateLimited": false,
+  "validatesInput": false
+ },
+ {
+  "file": "src/app/api/admin/lessons/route.ts",
+  "url": "/api/admin/lessons",
+  "methods": [
+   "GET",
+   "PATCH"
+  ],
+  "usesServiceRole": true,
+  "checksAuth": true,
+  "cronOrWebhook": false,
+  "rateLimited": false,
+  "validatesInput": false
+ },
+ {
+  "file": "src/app/api/admin/live-classes/route.ts",
+  "url": "/api/admin/live-classes",
+  "methods": [
+   "GET",
+   "POST",
+   "PATCH",
+   "DELETE"
+  ],
+  "usesServiceRole": true,
+  "checksAuth": true,
+  "cronOrWebhook": false,
+  "rateLimited": false,
+  "validatesInput": false
+ },
+ {
+  "file": "src/app/api/admin/orders/route.ts",
+  "url": "/api/admin/orders",
+  "methods": [
+   "GET",
+   "POST"
+  ],
+  "usesServiceRole": true,
+  "checksAuth": true,
+  "cronOrWebhook": false,
+  "rateLimited": false,
+  "validatesInput": false
+ },
+ {
+  "file": "src/app/api/admin/overview/route.ts",
+  "url": "/api/admin/overview",
+  "methods": [
+   "GET"
+  ],
+  "usesServiceRole": true,
+  "checksAuth": true,
+  "cronOrWebhook": false,
+  "rateLimited": false,
+  "validatesInput": false
+ },
+ {
+  "file": "src/app/api/admin/prebookings/route.ts",
+  "url": "/api/admin/prebookings",
+  "methods": [
+   "GET"
+  ],
+  "usesServiceRole": true,
+  "checksAuth": true,
+  "cronOrWebhook": false,
+  "rateLimited": false,
+  "validatesInput": false
+ },
+ {
+  "file": "src/app/api/admin/reminders/dispatch-autonomous/route.ts",
+  "url": "/api/admin/reminders/dispatch-autonomous",
+  "methods": [
+   "POST",
+   "GET"
+  ],
+  "usesServiceRole": false,
+  "checksAuth": true,
+  "cronOrWebhook": false,
+  "rateLimited": false,
+  "validatesInput": false
+ },
+ {
+  "file": "src/app/api/admin/resources/route.ts",
+  "url": "/api/admin/resources",
+  "methods": [
+   "GET",
+   "POST",
+   "PATCH"
+  ],
+  "usesServiceRole": true,
+  "checksAuth": true,
+  "cronOrWebhook": false,
+  "rateLimited": false,
+  "validatesInput": false
+ },
+ {
+  "file": "src/app/api/admin/roles/matrix/route.ts",
+  "url": "/api/admin/roles/matrix",
+  "methods": [
+   "GET",
+   "POST"
+  ],
+  "usesServiceRole": false,
+  "checksAuth": true,
+  "cronOrWebhook": false,
+  "rateLimited": false,
+  "validatesInput": false
+ },
+ {
+  "file": "src/app/api/admin/roles/route.ts",
+  "url": "/api/admin/roles",
+  "methods": [
+   "GET",
+   "POST"
+  ],
+  "usesServiceRole": true,
+  "checksAuth": true,
+  "cronOrWebhook": false,
+  "rateLimited": false,
+  "validatesInput": false
+ },
+ {
+  "file": "src/app/api/admin/settings/route.ts",
+  "url": "/api/admin/settings",
+  "methods": [
+   "GET",
+   "POST"
+  ],
+  "usesServiceRole": false,
+  "checksAuth": true,
+  "cronOrWebhook": false,
+  "rateLimited": false,
+  "validatesInput": false
+ },
+ {
+  "file": "src/app/api/admin/stats/route.ts",
+  "url": "/api/admin/stats",
+  "methods": [
+   "GET"
+  ],
+  "usesServiceRole": true,
+  "checksAuth": true,
+  "cronOrWebhook": false,
+  "rateLimited": false,
+  "validatesInput": false
+ },
+ {
+  "file": "src/app/api/admin/telemetry/route.ts",
+  "url": "/api/admin/telemetry",
+  "methods": [
+   "GET"
+  ],
+  "usesServiceRole": true,
+  "checksAuth": true,
+  "cronOrWebhook": false,
+  "rateLimited": false,
+  "validatesInput": false
+ },
+ {
+  "file": "src/app/api/admin/users/[id]/actions/route.ts",
+  "url": "/api/admin/users/[id]/actions",
+  "methods": [
+   "POST"
+  ],
+  "usesServiceRole": true,
+  "checksAuth": true,
+  "cronOrWebhook": false,
+  "rateLimited": false,
+  "validatesInput": true
+ },
+ {
+  "file": "src/app/api/admin/users/bulk-actions/route.ts",
+  "url": "/api/admin/users/bulk-actions",
+  "methods": [
+   "POST"
+  ],
+  "usesServiceRole": true,
+  "checksAuth": true,
+  "cronOrWebhook": false,
+  "rateLimited": false,
+  "validatesInput": false
+ },
+ {
+  "file": "src/app/api/admin/users/route.ts",
+  "url": "/api/admin/users",
+  "methods": [
+   "GET"
+  ],
+  "usesServiceRole": true,
+  "checksAuth": true,
+  "cronOrWebhook": false,
+  "rateLimited": false,
+  "validatesInput": false
+ },
+ {
+  "file": "src/app/api/ai/chat-completion/route.ts",
+  "url": "/api/ai/chat-completion",
+  "methods": [
+   "POST"
+  ],
+  "usesServiceRole": false,
+  "checksAuth": true,
+  "cronOrWebhook": false,
+  "rateLimited": true,
+  "validatesInput": true
+ },
+ {
+  "file": "src/app/api/ai/generate-image/route.ts",
+  "url": "/api/ai/generate-image",
+  "methods": [
+   "POST"
+  ],
+  "usesServiceRole": false,
+  "checksAuth": false,
+  "cronOrWebhook": false,
+  "rateLimited": false,
+  "validatesInput": false
+ },
+ {
+  "file": "src/app/api/ai/heygen/session/route.ts",
+  "url": "/api/ai/heygen/session",
+  "methods": [
+   "POST"
+  ],
+  "usesServiceRole": true,
+  "checksAuth": true,
+  "cronOrWebhook": false,
+  "rateLimited": false,
+  "validatesInput": false
+ },
+ {
+  "file": "src/app/api/ai/neural/agents/route.ts",
+  "url": "/api/ai/neural/agents",
+  "methods": [
+   "GET"
+  ],
+  "usesServiceRole": false,
+  "checksAuth": true,
+  "cronOrWebhook": false,
+  "rateLimited": false,
+  "validatesInput": false
+ },
+ {
+  "file": "src/app/api/ai/neural/chat/route.ts",
+  "url": "/api/ai/neural/chat",
+  "methods": [
+   "POST"
+  ],
+  "usesServiceRole": true,
+  "checksAuth": true,
+  "cronOrWebhook": false,
+  "rateLimited": true,
+  "validatesInput": true
+ },
+ {
+  "file": "src/app/api/ai/neural/profile/route.ts",
+  "url": "/api/ai/neural/profile",
+  "methods": [
+   "GET",
+   "POST"
+  ],
+  "usesServiceRole": true,
+  "checksAuth": true,
+  "cronOrWebhook": false,
+  "rateLimited": false,
+  "validatesInput": false
+ },
+ {
+  "file": "src/app/api/ai/realtime/session/route.ts",
+  "url": "/api/ai/realtime/session",
+  "methods": [
+   "POST"
+  ],
+  "usesServiceRole": false,
+  "checksAuth": true,
+  "cronOrWebhook": false,
+  "rateLimited": false,
+  "validatesInput": false
+ },
+ {
+  "file": "src/app/api/ai/tts/route.ts",
+  "url": "/api/ai/tts",
+  "methods": [
+   "POST"
+  ],
+  "usesServiceRole": false,
+  "checksAuth": true,
+  "cronOrWebhook": false,
+  "rateLimited": true,
+  "validatesInput": false
+ },
+ {
+  "file": "src/app/api/ai/vision-marker/route.ts",
+  "url": "/api/ai/vision-marker",
+  "methods": [
+   "POST"
+  ],
+  "usesServiceRole": false,
+  "checksAuth": true,
+  "cronOrWebhook": false,
+  "rateLimited": true,
+  "validatesInput": true
+ },
+ {
+  "file": "src/app/api/arena/admin/route.ts",
+  "url": "/api/arena/admin",
+  "methods": [
+   "GET",
+   "POST"
+  ],
+  "usesServiceRole": true,
+  "checksAuth": true,
+  "cronOrWebhook": false,
+  "rateLimited": false,
+  "validatesInput": false
+ },
+ {
+  "file": "src/app/api/arena/ai-coach/route.ts",
+  "url": "/api/arena/ai-coach",
+  "methods": [
+   "POST"
+  ],
+  "usesServiceRole": false,
+  "checksAuth": false,
+  "cronOrWebhook": false,
+  "rateLimited": false,
+  "validatesInput": false
+ },
+ {
+  "file": "src/app/api/arena/answer/route.ts",
+  "url": "/api/arena/answer",
+  "methods": [
+   "POST"
+  ],
+  "usesServiceRole": true,
+  "checksAuth": true,
+  "cronOrWebhook": false,
+  "rateLimited": false,
+  "validatesInput": true
+ },
+ {
+  "file": "src/app/api/arena/auth/ticket/route.ts",
+  "url": "/api/arena/auth/ticket",
+  "methods": [
+   "POST"
+  ],
+  "usesServiceRole": true,
+  "checksAuth": true,
+  "cronOrWebhook": false,
+  "rateLimited": true,
+  "validatesInput": true
+ },
+ {
+  "file": "src/app/api/arena/championship/route.ts",
+  "url": "/api/arena/championship",
+  "methods": [
+   "GET",
+   "POST"
+  ],
+  "usesServiceRole": true,
+  "checksAuth": true,
+  "cronOrWebhook": false,
+  "rateLimited": false,
+  "validatesInput": false
+ },
+ {
+  "file": "src/app/api/arena/daily-missions/route.ts",
+  "url": "/api/arena/daily-missions",
+  "methods": [
+   "GET",
+   "POST"
+  ],
+  "usesServiceRole": true,
+  "checksAuth": true,
+  "cronOrWebhook": false,
+  "rateLimited": false,
+  "validatesInput": false
+ },
+ {
+  "file": "src/app/api/arena/friends/route.ts",
+  "url": "/api/arena/friends",
+  "methods": [
+   "GET",
+   "POST"
+  ],
+  "usesServiceRole": true,
+  "checksAuth": true,
+  "cronOrWebhook": false,
+  "rateLimited": false,
+  "validatesInput": false
+ },
+ {
+  "file": "src/app/api/arena/invitations/route.ts",
+  "url": "/api/arena/invitations",
+  "methods": [
+   "GET",
+   "POST"
+  ],
+  "usesServiceRole": true,
+  "checksAuth": true,
+  "cronOrWebhook": false,
+  "rateLimited": true,
+  "validatesInput": false
+ },
+ {
+  "file": "src/app/api/arena/matchmake/route.ts",
+  "url": "/api/arena/matchmake",
+  "methods": [
+   "POST"
+  ],
+  "usesServiceRole": true,
+  "checksAuth": true,
+  "cronOrWebhook": false,
+  "rateLimited": true,
+  "validatesInput": false
+ },
+ {
+  "file": "src/app/api/arena/monitoring/route.ts",
+  "url": "/api/arena/monitoring",
+  "methods": [
+   "GET"
+  ],
+  "usesServiceRole": true,
+  "checksAuth": true,
+  "cronOrWebhook": false,
+  "rateLimited": false,
+  "validatesInput": false
+ },
+ {
+  "file": "src/app/api/arena/notifications/route.ts",
+  "url": "/api/arena/notifications",
+  "methods": [
+   "GET"
+  ],
+  "usesServiceRole": true,
+  "checksAuth": true,
+  "cronOrWebhook": false,
+  "rateLimited": false,
+  "validatesInput": false
+ },
+ {
+  "file": "src/app/api/arena/presence/route.ts",
+  "url": "/api/arena/presence",
+  "methods": [
+   "POST",
+   "GET"
+  ],
+  "usesServiceRole": true,
+  "checksAuth": true,
+  "cronOrWebhook": false,
+  "rateLimited": false,
+  "validatesInput": false
+ },
+ {
+  "file": "src/app/api/arena/privacy/route.ts",
+  "url": "/api/arena/privacy",
+  "methods": [
+   "GET",
+   "POST"
+  ],
+  "usesServiceRole": true,
+  "checksAuth": true,
+  "cronOrWebhook": false,
+  "rateLimited": false,
+  "validatesInput": false
+ },
+ {
+  "file": "src/app/api/arena/profile/route.ts",
+  "url": "/api/arena/profile",
+  "methods": [
+   "GET",
+   "POST"
+  ],
+  "usesServiceRole": true,
+  "checksAuth": true,
+  "cronOrWebhook": false,
+  "rateLimited": false,
+  "validatesInput": false
+ },
+ {
+  "file": "src/app/api/arena/questions/route.ts",
+  "url": "/api/arena/questions",
+  "methods": [
+   "GET"
+  ],
+  "usesServiceRole": true,
+  "checksAuth": true,
+  "cronOrWebhook": false,
+  "rateLimited": false,
+  "validatesInput": true
+ },
+ {
+  "file": "src/app/api/arena/recent-opponents/route.ts",
+  "url": "/api/arena/recent-opponents",
+  "methods": [
+   "GET",
+   "POST"
+  ],
+  "usesServiceRole": true,
+  "checksAuth": true,
+  "cronOrWebhook": false,
+  "rateLimited": false,
+  "validatesInput": false
+ },
+ {
+  "file": "src/app/api/arena/results/submit/route.ts",
+  "url": "/api/arena/results/submit",
+  "methods": [
+   "POST"
+  ],
+  "usesServiceRole": true,
+  "checksAuth": true,
+  "cronOrWebhook": false,
+  "rateLimited": true,
+  "validatesInput": true
+ },
+ {
+  "file": "src/app/api/arena/rivals/route.ts",
+  "url": "/api/arena/rivals",
+  "methods": [
+   "GET"
+  ],
+  "usesServiceRole": true,
+  "checksAuth": true,
+  "cronOrWebhook": false,
+  "rateLimited": false,
+  "validatesInput": false
+ },
+ {
+  "file": "src/app/api/arena/subject-ratings/route.ts",
+  "url": "/api/arena/subject-ratings",
+  "methods": [
+   "GET",
+   "POST"
+  ],
+  "usesServiceRole": true,
+  "checksAuth": true,
+  "cronOrWebhook": false,
+  "rateLimited": false,
+  "validatesInput": false
+ },
+ {
+  "file": "src/app/api/arena/wallet/route.ts",
+  "url": "/api/arena/wallet",
+  "methods": [
+   "GET",
+   "POST"
+  ],
+  "usesServiceRole": true,
+  "checksAuth": true,
+  "cronOrWebhook": false,
+  "rateLimited": true,
+  "validatesInput": false
+ },
+ {
+  "file": "src/app/api/arena/weakness-hunter/route.ts",
+  "url": "/api/arena/weakness-hunter",
+  "methods": [
+   "GET"
+  ],
+  "usesServiceRole": true,
+  "checksAuth": true,
+  "cronOrWebhook": false,
+  "rateLimited": false,
+  "validatesInput": false
+ },
+ {
+  "file": "src/app/api/auth/login/route.ts",
+  "url": "/api/auth/login",
+  "methods": [
+   "POST"
+  ],
+  "usesServiceRole": false,
+  "checksAuth": true,
+  "cronOrWebhook": false,
+  "rateLimited": true,
+  "validatesInput": true
+ },
+ {
+  "file": "src/app/api/auth/otp/route.ts",
+  "url": "/api/auth/otp",
+  "methods": [
+   "POST"
+  ],
+  "usesServiceRole": false,
+  "checksAuth": false,
+  "cronOrWebhook": false,
+  "rateLimited": true,
+  "validatesInput": false
+ },
+ {
+  "file": "src/app/api/auth/signup/route.ts",
+  "url": "/api/auth/signup",
+  "methods": [
+   "POST"
+  ],
+  "usesServiceRole": false,
+  "checksAuth": false,
+  "cronOrWebhook": false,
+  "rateLimited": true,
+  "validatesInput": true
+ },
+ {
+  "file": "src/app/api/auth/sms-hook/route.ts",
+  "url": "/api/auth/sms-hook",
+  "methods": [
+   "POST"
+  ],
+  "usesServiceRole": false,
+  "checksAuth": true,
+  "cronOrWebhook": false,
+  "rateLimited": false,
+  "validatesInput": true
+ },
+ {
+  "file": "src/app/api/billing/invoices/route.ts",
+  "url": "/api/billing/invoices",
+  "methods": [
+   "GET"
+  ],
+  "usesServiceRole": true,
+  "checksAuth": true,
+  "cronOrWebhook": false,
+  "rateLimited": false,
+  "validatesInput": false
+ },
+ {
+  "file": "src/app/api/billing/verify/route.ts",
+  "url": "/api/billing/verify",
+  "methods": [
+   "POST",
+   "GET"
+  ],
+  "usesServiceRole": true,
+  "checksAuth": true,
+  "cronOrWebhook": true,
+  "rateLimited": true,
+  "validatesInput": false
+ },
+ {
+  "file": "src/app/api/bookmarks/route.ts",
+  "url": "/api/bookmarks",
+  "methods": [
+   "GET"
+  ],
+  "usesServiceRole": true,
+  "checksAuth": true,
+  "cronOrWebhook": false,
+  "rateLimited": false,
+  "validatesInput": false
+ },
+ {
+  "file": "src/app/api/bunny/sync/route.ts",
+  "url": "/api/bunny/sync",
+  "methods": [
+   "POST"
+  ],
+  "usesServiceRole": false,
+  "checksAuth": true,
+  "cronOrWebhook": false,
+  "rateLimited": false,
+  "validatesInput": false
+ },
+ {
+  "file": "src/app/api/bunny/videos/route.ts",
+  "url": "/api/bunny/videos",
+  "methods": [
+   "GET"
+  ],
+  "usesServiceRole": false,
+  "checksAuth": false,
+  "cronOrWebhook": false,
+  "rateLimited": false,
+  "validatesInput": true
+ },
+ {
+  "file": "src/app/api/cron/championship-finalize/route.ts",
+  "url": "/api/cron/championship-finalize",
+  "methods": [
+   "GET",
+   "POST"
+  ],
+  "usesServiceRole": true,
+  "checksAuth": true,
+  "cronOrWebhook": true,
+  "rateLimited": false,
+  "validatesInput": false
+ },
+ {
+  "file": "src/app/api/cron/email-automation/route.ts",
+  "url": "/api/cron/email-automation",
+  "methods": [
+   "GET",
+   "POST"
+  ],
+  "usesServiceRole": true,
+  "checksAuth": true,
+  "cronOrWebhook": true,
+  "rateLimited": false,
+  "validatesInput": false
+ },
+ {
+  "file": "src/app/api/curriculum/route.ts",
+  "url": "/api/curriculum",
+  "methods": [
+   "GET"
+  ],
+  "usesServiceRole": true,
+  "checksAuth": true,
+  "cronOrWebhook": false,
+  "rateLimited": false,
+  "validatesInput": true
+ },
+ {
+  "file": "src/app/api/digital/prompt/route.ts",
+  "url": "/api/digital/prompt",
+  "methods": [
+   "POST",
+   "GET"
+  ],
+  "usesServiceRole": true,
+  "checksAuth": true,
+  "cronOrWebhook": false,
+  "rateLimited": false,
+  "validatesInput": true
+ },
+ {
+  "file": "src/app/api/doubts/[id]/reply/route.ts",
+  "url": "/api/doubts/[id]/reply",
+  "methods": [
+   "POST"
+  ],
+  "usesServiceRole": true,
+  "checksAuth": true,
+  "cronOrWebhook": false,
+  "rateLimited": true,
+  "validatesInput": false
+ },
+ {
+  "file": "src/app/api/doubts/route.ts",
+  "url": "/api/doubts",
+  "methods": [
+   "GET",
+   "POST"
+  ],
+  "usesServiceRole": true,
+  "checksAuth": true,
+  "cronOrWebhook": false,
+  "rateLimited": true,
+  "validatesInput": true
+ },
+ {
+  "file": "src/app/api/email/unsubscribe/route.ts",
+  "url": "/api/email/unsubscribe",
+  "methods": [
+   "GET"
+  ],
+  "usesServiceRole": true,
+  "checksAuth": true,
+  "cronOrWebhook": false,
+  "rateLimited": false,
+  "validatesInput": false
+ },
+ {
+  "file": "src/app/api/english/cambridge/reading/route.ts",
+  "url": "/api/english/cambridge/reading",
+  "methods": [
+   "POST"
+  ],
+  "usesServiceRole": false,
+  "checksAuth": true,
+  "cronOrWebhook": false,
+  "rateLimited": false,
+  "validatesInput": true
+ },
+ {
+  "file": "src/app/api/english/duolingo/evaluate/route.ts",
+  "url": "/api/english/duolingo/evaluate",
+  "methods": [
+   "POST"
+  ],
+  "usesServiceRole": true,
+  "checksAuth": true,
+  "cronOrWebhook": false,
+  "rateLimited": false,
+  "validatesInput": true
+ },
+ {
+  "file": "src/app/api/english/listening/generate/route.ts",
+  "url": "/api/english/listening/generate",
+  "methods": [
+   "GET",
+   "POST"
+  ],
+  "usesServiceRole": false,
+  "checksAuth": false,
+  "cronOrWebhook": false,
+  "rateLimited": true,
+  "validatesInput": true
+ },
+ {
+  "file": "src/app/api/english/speaking/evaluate/route.ts",
+  "url": "/api/english/speaking/evaluate",
+  "methods": [
+   "POST"
+  ],
+  "usesServiceRole": true,
+  "checksAuth": true,
+  "cronOrWebhook": false,
+  "rateLimited": false,
+  "validatesInput": true
+ },
+ {
+  "file": "src/app/api/english/speaking/generate/route.ts",
+  "url": "/api/english/speaking/generate",
+  "methods": [
+   "POST"
+  ],
+  "usesServiceRole": false,
+  "checksAuth": true,
+  "cronOrWebhook": false,
+  "rateLimited": false,
+  "validatesInput": true
+ },
+ {
+  "file": "src/app/api/english/weakness-engine/route.ts",
+  "url": "/api/english/weakness-engine",
+  "methods": [
+   "GET"
+  ],
+  "usesServiceRole": false,
+  "checksAuth": true,
+  "cronOrWebhook": false,
+  "rateLimited": false,
+  "validatesInput": false
+ },
+ {
+  "file": "src/app/api/english/writing/evaluate/route.ts",
+  "url": "/api/english/writing/evaluate",
+  "methods": [
+   "POST"
+  ],
+  "usesServiceRole": true,
+  "checksAuth": true,
+  "cronOrWebhook": false,
+  "rateLimited": false,
+  "validatesInput": true
+ },
+ {
+  "file": "src/app/api/entitlements/route.ts",
+  "url": "/api/entitlements",
+  "methods": [
+   "GET"
+  ],
+  "usesServiceRole": false,
+  "checksAuth": true,
+  "cronOrWebhook": false,
+  "rateLimited": false,
+  "validatesInput": false
+ },
+ {
+  "file": "src/app/api/events/track/route.ts",
+  "url": "/api/events/track",
+  "methods": [
+   "POST"
+  ],
+  "usesServiceRole": true,
+  "checksAuth": false,
+  "cronOrWebhook": false,
+  "rateLimited": false,
+  "validatesInput": false
+ },
+ {
+  "file": "src/app/api/exams/questions/route.ts",
+  "url": "/api/exams/questions",
+  "methods": [
+   "GET"
+  ],
+  "usesServiceRole": true,
+  "checksAuth": false,
+  "cronOrWebhook": false,
+  "rateLimited": false,
+  "validatesInput": false
+ },
+ {
+  "file": "src/app/api/exams/subjective/route.ts",
+  "url": "/api/exams/subjective",
+  "methods": [
+   "GET",
+   "POST",
+   "PUT"
+  ],
+  "usesServiceRole": true,
+  "checksAuth": true,
+  "cronOrWebhook": false,
+  "rateLimited": false,
+  "validatesInput": false
+ },
+ {
+  "file": "src/app/api/exams/submit/route.ts",
+  "url": "/api/exams/submit",
+  "methods": [
+   "POST"
+  ],
+  "usesServiceRole": true,
+  "checksAuth": true,
+  "cronOrWebhook": false,
+  "rateLimited": true,
+  "validatesInput": true
+ },
+ {
+  "file": "src/app/api/exams/sync/route.ts",
+  "url": "/api/exams/sync",
+  "methods": [
+   "POST"
+  ],
+  "usesServiceRole": true,
+  "checksAuth": true,
+  "cronOrWebhook": false,
+  "rateLimited": true,
+  "validatesInput": true
+ },
+ {
+  "file": "src/app/api/flashcards/convert-mistake/route.ts",
+  "url": "/api/flashcards/convert-mistake",
+  "methods": [
+   "POST"
+  ],
+  "usesServiceRole": true,
+  "checksAuth": true,
+  "cronOrWebhook": false,
+  "rateLimited": false,
+  "validatesInput": false
+ },
+ {
+  "file": "src/app/api/lead-magnet/capture/route.ts",
+  "url": "/api/lead-magnet/capture",
+  "methods": [
+   "POST"
+  ],
+  "usesServiceRole": true,
+  "checksAuth": false,
+  "cronOrWebhook": false,
+  "rateLimited": false,
+  "validatesInput": false
+ },
+ {
+  "file": "src/app/api/lead-magnet/download/route.ts",
+  "url": "/api/lead-magnet/download",
+  "methods": [
+   "GET"
+  ],
+  "usesServiceRole": false,
+  "checksAuth": false,
+  "cronOrWebhook": false,
+  "rateLimited": false,
+  "validatesInput": false
+ },
+ {
+  "file": "src/app/api/learn/progress/route.ts",
+  "url": "/api/learn/progress",
+  "methods": [
+   "POST",
+   "GET"
+  ],
+  "usesServiceRole": true,
+  "checksAuth": true,
+  "cronOrWebhook": false,
+  "rateLimited": false,
+  "validatesInput": false
+ },
+ {
+  "file": "src/app/api/live-classes/route.ts",
+  "url": "/api/live-classes",
+  "methods": [
+   "GET"
+  ],
+  "usesServiceRole": true,
+  "checksAuth": true,
+  "cronOrWebhook": false,
+  "rateLimited": false,
+  "validatesInput": false
+ },
+ {
+  "file": "src/app/api/mobile/config/route.ts",
+  "url": "/api/mobile/config",
+  "methods": [
+   "GET"
+  ],
+  "usesServiceRole": false,
+  "checksAuth": false,
+  "cronOrWebhook": false,
+  "rateLimited": false,
+  "validatesInput": true
+ },
+ {
+  "file": "src/app/api/my-purchases/route.ts",
+  "url": "/api/my-purchases",
+  "methods": [
+   "GET"
+  ],
+  "usesServiceRole": true,
+  "checksAuth": true,
+  "cronOrWebhook": false,
+  "rateLimited": false,
+  "validatesInput": false
+ },
+ {
+  "file": "src/app/api/notifications/route.ts",
+  "url": "/api/notifications",
+  "methods": [
+   "GET",
+   "POST"
+  ],
+  "usesServiceRole": true,
+  "checksAuth": true,
+  "cronOrWebhook": false,
+  "rateLimited": false,
+  "validatesInput": false
+ },
+ {
+  "file": "src/app/api/payments/fonepay/notification/route.ts",
+  "url": "/api/payments/fonepay/notification",
+  "methods": [
+   "POST"
+  ],
+  "usesServiceRole": true,
+  "checksAuth": true,
+  "cronOrWebhook": false,
+  "rateLimited": true,
+  "validatesInput": true
+ },
+ {
+  "file": "src/app/api/payments/fonepay/prebook-qr/route.ts",
+  "url": "/api/payments/fonepay/prebook-qr",
+  "methods": [
+   "POST"
+  ],
+  "usesServiceRole": true,
+  "checksAuth": false,
+  "cronOrWebhook": false,
+  "rateLimited": false,
+  "validatesInput": false
+ },
+ {
+  "file": "src/app/api/payments/fonepay/prebook-status/route.ts",
+  "url": "/api/payments/fonepay/prebook-status",
+  "methods": [
+   "POST"
+  ],
+  "usesServiceRole": true,
+  "checksAuth": true,
+  "cronOrWebhook": false,
+  "rateLimited": false,
+  "validatesInput": true
+ },
+ {
+  "file": "src/app/api/payments/fonepay/qr/route.ts",
+  "url": "/api/payments/fonepay/qr",
+  "methods": [
+   "POST"
+  ],
+  "usesServiceRole": true,
+  "checksAuth": true,
+  "cronOrWebhook": false,
+  "rateLimited": true,
+  "validatesInput": true
+ },
+ {
+  "file": "src/app/api/payments/fonepay/status/route.ts",
+  "url": "/api/payments/fonepay/status",
+  "methods": [
+   "POST"
+  ],
+  "usesServiceRole": true,
+  "checksAuth": true,
+  "cronOrWebhook": false,
+  "rateLimited": false,
+  "validatesInput": true
+ },
+ {
+  "file": "src/app/api/payments/initiate/route.ts",
+  "url": "/api/payments/initiate",
+  "methods": [
+   "POST"
+  ],
+  "usesServiceRole": true,
+  "checksAuth": true,
+  "cronOrWebhook": false,
+  "rateLimited": true,
+  "validatesInput": false
+ },
+ {
+  "file": "src/app/api/payments/verify/route.ts",
+  "url": "/api/payments/verify",
+  "methods": [
+   "GET"
+  ],
+  "usesServiceRole": true,
+  "checksAuth": false,
+  "cronOrWebhook": true,
+  "rateLimited": true,
+  "validatesInput": false
+ },
+ {
+  "file": "src/app/api/practice/evaluate/route.ts",
+  "url": "/api/practice/evaluate",
+  "methods": [
+   "POST"
+  ],
+  "usesServiceRole": true,
+  "checksAuth": true,
+  "cronOrWebhook": false,
+  "rateLimited": false,
+  "validatesInput": false
+ },
+ {
+  "file": "src/app/api/practice/live/route.ts",
+  "url": "/api/practice/live",
+  "methods": [
+   "POST"
+  ],
+  "usesServiceRole": true,
+  "checksAuth": true,
+  "cronOrWebhook": false,
+  "rateLimited": false,
+  "validatesInput": false
+ },
+ {
+  "file": "src/app/api/practice/quota/route.ts",
+  "url": "/api/practice/quota",
+  "methods": [
+   "GET"
+  ],
+  "usesServiceRole": true,
+  "checksAuth": true,
+  "cronOrWebhook": false,
+  "rateLimited": false,
+  "validatesInput": false
+ },
+ {
+  "file": "src/app/api/prebook/mine/route.ts",
+  "url": "/api/prebook/mine",
+  "methods": [
+   "GET"
+  ],
+  "usesServiceRole": true,
+  "checksAuth": true,
+  "cronOrWebhook": false,
+  "rateLimited": false,
+  "validatesInput": false
+ },
+ {
+  "file": "src/app/api/profile/complete/route.ts",
+  "url": "/api/profile/complete",
+  "methods": [
+   "POST"
+  ],
+  "usesServiceRole": true,
+  "checksAuth": true,
+  "cronOrWebhook": false,
+  "rateLimited": false,
+  "validatesInput": false
+ },
+ {
+  "file": "src/app/api/profile/me/route.ts",
+  "url": "/api/profile/me",
+  "methods": [
+   "GET"
+  ],
+  "usesServiceRole": true,
+  "checksAuth": true,
+  "cronOrWebhook": false,
+  "rateLimited": false,
+  "validatesInput": false
+ },
+ {
+  "file": "src/app/api/profile/route.ts",
+  "url": "/api/profile",
+  "methods": [
+   "GET",
+   "PATCH",
+   "PUT"
+  ],
+  "usesServiceRole": true,
+  "checksAuth": true,
+  "cronOrWebhook": false,
+  "rateLimited": true,
+  "validatesInput": false
+ },
+ {
+  "file": "src/app/api/rank-predictor/route.ts",
+  "url": "/api/rank-predictor",
+  "methods": [
+   "POST"
+  ],
+  "usesServiceRole": true,
+  "checksAuth": false,
+  "cronOrWebhook": false,
+  "rateLimited": true,
+  "validatesInput": false
+ },
+ {
+  "file": "src/app/api/resources/route.ts",
+  "url": "/api/resources",
+  "methods": [
+   "GET"
+  ],
+  "usesServiceRole": false,
+  "checksAuth": false,
+  "cronOrWebhook": false,
+  "rateLimited": false,
+  "validatesInput": false
+ },
+ {
+  "file": "src/app/api/see/dashboard-stats/route.ts",
+  "url": "/api/see/dashboard-stats",
+  "methods": [
+   "GET"
+  ],
+  "usesServiceRole": true,
+  "checksAuth": true,
+  "cronOrWebhook": false,
+  "rateLimited": false,
+  "validatesInput": false
+ },
+ {
+  "file": "src/app/api/see/import/route.ts",
+  "url": "/api/see/import",
+  "methods": [
+   "POST"
+  ],
+  "usesServiceRole": true,
+  "checksAuth": true,
+  "cronOrWebhook": false,
+  "rateLimited": false,
+  "validatesInput": true
+ },
+ {
+  "file": "src/app/api/see/lessons/[lessonId]/route.ts",
+  "url": "/api/see/lessons/[lessonId]",
+  "methods": [
+   "GET"
+  ],
+  "usesServiceRole": true,
+  "checksAuth": true,
+  "cronOrWebhook": false,
+  "rateLimited": false,
+  "validatesInput": false
+ },
+ {
+  "file": "src/app/api/see/lessons/route.ts",
+  "url": "/api/see/lessons",
+  "methods": [
+   "GET"
+  ],
+  "usesServiceRole": true,
+  "checksAuth": true,
+  "cronOrWebhook": false,
+  "rateLimited": false,
+  "validatesInput": false
+ },
+ {
+  "file": "src/app/api/see/order/create/route.ts",
+  "url": "/api/see/order/create",
+  "methods": [
+   "POST"
+  ],
+  "usesServiceRole": true,
+  "checksAuth": true,
+  "cronOrWebhook": false,
+  "rateLimited": false,
+  "validatesInput": false
+ },
+ {
+  "file": "src/app/api/see/order/verify/route.ts",
+  "url": "/api/see/order/verify",
+  "methods": [
+   "POST"
+  ],
+  "usesServiceRole": true,
+  "checksAuth": true,
+  "cronOrWebhook": true,
+  "rateLimited": false,
+  "validatesInput": false
+ },
+ {
+  "file": "src/app/api/see/progress/route.ts",
+  "url": "/api/see/progress",
+  "methods": [
+   "POST"
+  ],
+  "usesServiceRole": true,
+  "checksAuth": true,
+  "cronOrWebhook": false,
+  "rateLimited": false,
+  "validatesInput": false
+ },
+ {
+  "file": "src/app/api/see/question-bank/bulk/route.ts",
+  "url": "/api/see/question-bank/bulk",
+  "methods": [
+   "POST"
+  ],
+  "usesServiceRole": true,
+  "checksAuth": true,
+  "cronOrWebhook": false,
+  "rateLimited": false,
+  "validatesInput": false
+ },
+ {
+  "file": "src/app/api/student/batch/switch/route.ts",
+  "url": "/api/student/batch/switch",
+  "methods": [
+   "POST"
+  ],
+  "usesServiceRole": true,
+  "checksAuth": true,
+  "cronOrWebhook": false,
+  "rateLimited": false,
+  "validatesInput": false
+ },
+ {
+  "file": "src/app/api/student/dashboard/route.ts",
+  "url": "/api/student/dashboard",
+  "methods": [
+   "GET"
+  ],
+  "usesServiceRole": true,
+  "checksAuth": true,
+  "cronOrWebhook": false,
+  "rateLimited": false,
+  "validatesInput": true
+ },
+ {
+  "file": "src/app/api/student/redeem-code/route.ts",
+  "url": "/api/student/redeem-code",
+  "methods": [
+   "POST"
+  ],
+  "usesServiceRole": true,
+  "checksAuth": true,
+  "cronOrWebhook": false,
+  "rateLimited": false,
+  "validatesInput": false
+ },
+ {
+  "file": "src/app/api/student/streak/route.ts",
+  "url": "/api/student/streak",
+  "methods": [
+   "GET",
+   "POST"
+  ],
+  "usesServiceRole": true,
+  "checksAuth": true,
+  "cronOrWebhook": false,
+  "rateLimited": false,
+  "validatesInput": false
+ },
+ {
+  "file": "src/app/api/subjective/appeal/route.ts",
+  "url": "/api/subjective/appeal",
+  "methods": [
+   "GET",
+   "POST",
+   "PUT"
+  ],
+  "usesServiceRole": false,
+  "checksAuth": true,
+  "cronOrWebhook": false,
+  "rateLimited": false,
+  "validatesInput": false
+ },
+ {
+  "file": "src/app/api/subjective/evaluate/route.ts",
+  "url": "/api/subjective/evaluate",
+  "methods": [
+   "POST"
+  ],
+  "usesServiceRole": true,
+  "checksAuth": true,
+  "cronOrWebhook": false,
+  "rateLimited": false,
+  "validatesInput": false
+ },
+ {
+  "file": "src/app/api/subjective/questions/route.ts",
+  "url": "/api/subjective/questions",
+  "methods": [
+   "GET"
+  ],
+  "usesServiceRole": false,
+  "checksAuth": false,
+  "cronOrWebhook": false,
+  "rateLimited": false,
+  "validatesInput": false
+ },
+ {
+  "file": "src/app/api/teacher/overview/route.ts",
+  "url": "/api/teacher/overview",
+  "methods": [
+   "GET"
+  ],
+  "usesServiceRole": true,
+  "checksAuth": true,
+  "cronOrWebhook": false,
+  "rateLimited": false,
+  "validatesInput": false
+ },
+ {
+  "file": "src/app/api/v1/cee/admin/asset-versions/[id]/manifest/route.ts",
+  "url": "/api/v1/cee/admin/asset-versions/[id]/manifest",
+  "methods": [
+   "PUT"
+  ],
+  "usesServiceRole": false,
+  "checksAuth": true,
+  "cronOrWebhook": false,
+  "rateLimited": false,
+  "validatesInput": true
+ },
+ {
+  "file": "src/app/api/v1/cee/admin/asset-versions/[id]/preview/route.ts",
+  "url": "/api/v1/cee/admin/asset-versions/[id]/preview",
+  "methods": [
+   "GET"
+  ],
+  "usesServiceRole": false,
+  "checksAuth": true,
+  "cronOrWebhook": false,
+  "rateLimited": false,
+  "validatesInput": false
+ },
+ {
+  "file": "src/app/api/v1/cee/admin/asset-versions/[id]/process/route.ts",
+  "url": "/api/v1/cee/admin/asset-versions/[id]/process",
+  "methods": [
+   "POST"
+  ],
+  "usesServiceRole": false,
+  "checksAuth": true,
+  "cronOrWebhook": false,
+  "rateLimited": true,
+  "validatesInput": true
+ },
+ {
+  "file": "src/app/api/v1/cee/admin/asset-versions/[id]/submit/route.ts",
+  "url": "/api/v1/cee/admin/asset-versions/[id]/submit",
+  "methods": [
+   "POST"
+  ],
+  "usesServiceRole": false,
+  "checksAuth": true,
+  "cronOrWebhook": false,
+  "rateLimited": false,
+  "validatesInput": true
+ },
+ {
+  "file": "src/app/api/v1/cee/admin/assets/[id]/versions/route.ts",
+  "url": "/api/v1/cee/admin/assets/[id]/versions",
+  "methods": [
+   "POST"
+  ],
+  "usesServiceRole": false,
+  "checksAuth": true,
+  "cronOrWebhook": false,
+  "rateLimited": true,
+  "validatesInput": true
+ },
+ {
+  "file": "src/app/api/v1/cee/admin/assets/route.ts",
+  "url": "/api/v1/cee/admin/assets",
+  "methods": [
+   "GET",
+   "POST"
+  ],
+  "usesServiceRole": false,
+  "checksAuth": true,
+  "cronOrWebhook": false,
+  "rateLimited": true,
+  "validatesInput": true
+ },
+ {
+  "file": "src/app/api/v1/cee/admin/curriculum/nodes/[id]/objectives/route.ts",
+  "url": "/api/v1/cee/admin/curriculum/nodes/[id]/objectives",
+  "methods": [
+   "POST"
+  ],
+  "usesServiceRole": false,
+  "checksAuth": true,
+  "cronOrWebhook": false,
+  "rateLimited": false,
+  "validatesInput": true
+ },
+ {
+  "file": "src/app/api/v1/cee/admin/curriculum/nodes/[id]/route.ts",
+  "url": "/api/v1/cee/admin/curriculum/nodes/[id]",
+  "methods": [
+   "PATCH"
+  ],
+  "usesServiceRole": false,
+  "checksAuth": true,
+  "cronOrWebhook": false,
+  "rateLimited": false,
+  "validatesInput": true
+ },
+ {
+  "file": "src/app/api/v1/cee/admin/curriculum/nodes/route.ts",
+  "url": "/api/v1/cee/admin/curriculum/nodes",
+  "methods": [
+   "POST"
+  ],
+  "usesServiceRole": false,
+  "checksAuth": true,
+  "cronOrWebhook": false,
+  "rateLimited": false,
+  "validatesInput": true
+ },
+ {
+  "file": "src/app/api/v1/cee/admin/curriculum/route.ts",
+  "url": "/api/v1/cee/admin/curriculum",
+  "methods": [
+   "GET"
+  ],
+  "usesServiceRole": false,
+  "checksAuth": true,
+  "cronOrWebhook": false,
+  "rateLimited": false,
+  "validatesInput": true
+ },
+ {
+  "file": "src/app/api/v1/cee/admin/lesson-revisions/[id]/assets/[versionId]/route.ts",
+  "url": "/api/v1/cee/admin/lesson-revisions/[id]/assets/[versionId]",
+  "methods": [
+   "DELETE"
+  ],
+  "usesServiceRole": false,
+  "checksAuth": true,
+  "cronOrWebhook": false,
+  "rateLimited": false,
+  "validatesInput": false
+ },
+ {
+  "file": "src/app/api/v1/cee/admin/lesson-revisions/[id]/assets/route.ts",
+  "url": "/api/v1/cee/admin/lesson-revisions/[id]/assets",
+  "methods": [
+   "POST"
+  ],
+  "usesServiceRole": false,
+  "checksAuth": true,
+  "cronOrWebhook": false,
+  "rateLimited": false,
+  "validatesInput": true
+ },
+ {
+  "file": "src/app/api/v1/cee/admin/lesson-revisions/[id]/questions/[questionId]/route.ts",
+  "url": "/api/v1/cee/admin/lesson-revisions/[id]/questions/[questionId]",
+  "methods": [
+   "DELETE"
+  ],
+  "usesServiceRole": false,
+  "checksAuth": true,
+  "cronOrWebhook": false,
+  "rateLimited": false,
+  "validatesInput": false
+ },
+ {
+  "file": "src/app/api/v1/cee/admin/lesson-revisions/[id]/questions/route.ts",
+  "url": "/api/v1/cee/admin/lesson-revisions/[id]/questions",
+  "methods": [
+   "POST"
+  ],
+  "usesServiceRole": false,
+  "checksAuth": true,
+  "cronOrWebhook": false,
+  "rateLimited": true,
+  "validatesInput": true
+ },
+ {
+  "file": "src/app/api/v1/cee/admin/lesson-revisions/[id]/route.ts",
+  "url": "/api/v1/cee/admin/lesson-revisions/[id]",
+  "methods": [
+   "PATCH"
+  ],
+  "usesServiceRole": false,
+  "checksAuth": true,
+  "cronOrWebhook": false,
+  "rateLimited": true,
+  "validatesInput": true
+ },
+ {
+  "file": "src/app/api/v1/cee/admin/lesson-revisions/[id]/submit/route.ts",
+  "url": "/api/v1/cee/admin/lesson-revisions/[id]/submit",
+  "methods": [
+   "POST"
+  ],
+  "usesServiceRole": false,
+  "checksAuth": true,
+  "cronOrWebhook": false,
+  "rateLimited": false,
+  "validatesInput": false
+ },
+ {
+  "file": "src/app/api/v1/cee/admin/lessons/[id]/revisions/route.ts",
+  "url": "/api/v1/cee/admin/lessons/[id]/revisions",
+  "methods": [
+   "POST"
+  ],
+  "usesServiceRole": false,
+  "checksAuth": true,
+  "cronOrWebhook": false,
+  "rateLimited": true,
+  "validatesInput": false
+ },
+ {
+  "file": "src/app/api/v1/cee/admin/lessons/[id]/route.ts",
+  "url": "/api/v1/cee/admin/lessons/[id]",
+  "methods": [
+   "GET"
+  ],
+  "usesServiceRole": false,
+  "checksAuth": true,
+  "cronOrWebhook": false,
+  "rateLimited": false,
+  "validatesInput": false
+ },
+ {
+  "file": "src/app/api/v1/cee/admin/lessons/route.ts",
+  "url": "/api/v1/cee/admin/lessons",
+  "methods": [
+   "GET",
+   "POST"
+  ],
+  "usesServiceRole": false,
+  "checksAuth": true,
+  "cronOrWebhook": false,
+  "rateLimited": true,
+  "validatesInput": true
+ },
+ {
+  "file": "src/app/api/v1/cee/admin/me/route.ts",
+  "url": "/api/v1/cee/admin/me",
+  "methods": [
+   "GET"
+  ],
+  "usesServiceRole": false,
+  "checksAuth": true,
+  "cronOrWebhook": false,
+  "rateLimited": false,
+  "validatesInput": false
+ },
+ {
+  "file": "src/app/api/v1/cee/admin/objectives/[id]/route.ts",
+  "url": "/api/v1/cee/admin/objectives/[id]",
+  "methods": [
+   "PATCH",
+   "DELETE"
+  ],
+  "usesServiceRole": false,
+  "checksAuth": true,
+  "cronOrWebhook": false,
+  "rateLimited": false,
+  "validatesInput": true
+ },
+ {
+  "file": "src/app/api/v1/cee/admin/publications/route.ts",
+  "url": "/api/v1/cee/admin/publications",
+  "methods": [
+   "POST"
+  ],
+  "usesServiceRole": false,
+  "checksAuth": true,
+  "cronOrWebhook": false,
+  "rateLimited": false,
+  "validatesInput": true
+ },
+ {
+  "file": "src/app/api/v1/cee/admin/reviews/[id]/decision/route.ts",
+  "url": "/api/v1/cee/admin/reviews/[id]/decision",
+  "methods": [
+   "POST"
+  ],
+  "usesServiceRole": false,
+  "checksAuth": true,
+  "cronOrWebhook": false,
+  "rateLimited": true,
+  "validatesInput": true
+ },
+ {
+  "file": "src/app/api/v1/cee/admin/reviews/route.ts",
+  "url": "/api/v1/cee/admin/reviews",
+  "methods": [
+   "GET"
+  ],
+  "usesServiceRole": false,
+  "checksAuth": true,
+  "cronOrWebhook": false,
+  "rateLimited": false,
+  "validatesInput": true
+ },
+ {
+  "file": "src/app/api/v1/cee/admin/roles/[id]/revoke/route.ts",
+  "url": "/api/v1/cee/admin/roles/[id]/revoke",
+  "methods": [
+   "POST"
+  ],
+  "usesServiceRole": false,
+  "checksAuth": true,
+  "cronOrWebhook": false,
+  "rateLimited": false,
+  "validatesInput": false
+ },
+ {
+  "file": "src/app/api/v1/cee/admin/roles/route.ts",
+  "url": "/api/v1/cee/admin/roles",
+  "methods": [
+   "GET",
+   "POST"
+  ],
+  "usesServiceRole": false,
+  "checksAuth": true,
+  "cronOrWebhook": false,
+  "rateLimited": false,
+  "validatesInput": true
+ },
+ {
+  "file": "src/app/api/v1/cee/admin/syllabi/[id]/export/route.ts",
+  "url": "/api/v1/cee/admin/syllabi/[id]/export",
+  "methods": [
+   "GET"
+  ],
+  "usesServiceRole": false,
+  "checksAuth": true,
+  "cronOrWebhook": false,
+  "rateLimited": false,
+  "validatesInput": false
+ },
+ {
+  "file": "src/app/api/v1/cee/admin/syllabi/[id]/import/route.ts",
+  "url": "/api/v1/cee/admin/syllabi/[id]/import",
+  "methods": [
+   "POST"
+  ],
+  "usesServiceRole": false,
+  "checksAuth": true,
+  "cronOrWebhook": false,
+  "rateLimited": false,
+  "validatesInput": true
+ },
+ {
+  "file": "src/app/api/v1/cee/admin/syllabi/[id]/route.ts",
+  "url": "/api/v1/cee/admin/syllabi/[id]",
+  "methods": [
+   "PATCH"
+  ],
+  "usesServiceRole": false,
+  "checksAuth": true,
+  "cronOrWebhook": false,
+  "rateLimited": false,
+  "validatesInput": true
+ },
+ {
+  "file": "src/app/api/v1/cee/admin/syllabi/[id]/verify/route.ts",
+  "url": "/api/v1/cee/admin/syllabi/[id]/verify",
+  "methods": [
+   "POST"
+  ],
+  "usesServiceRole": false,
+  "checksAuth": true,
+  "cronOrWebhook": true,
+  "rateLimited": false,
+  "validatesInput": true
+ },
+ {
+  "file": "src/app/api/v1/cee/admin/syllabi/route.ts",
+  "url": "/api/v1/cee/admin/syllabi",
+  "methods": [
+   "POST"
+  ],
+  "usesServiceRole": false,
+  "checksAuth": true,
+  "cronOrWebhook": false,
+  "rateLimited": false,
+  "validatesInput": true
+ },
+ {
+  "file": "src/app/api/v1/cee/lessons/[id]/manifest/route.ts",
+  "url": "/api/v1/cee/lessons/[id]/manifest",
+  "methods": [
+   "GET"
+  ],
+  "usesServiceRole": false,
+  "checksAuth": false,
+  "cronOrWebhook": false,
+  "rateLimited": false,
+  "validatesInput": false
+ },
+ {
+  "file": "src/app/api/v1/cee/lessons/[id]/route.ts",
+  "url": "/api/v1/cee/lessons/[id]",
+  "methods": [
+   "GET"
+  ],
+  "usesServiceRole": false,
+  "checksAuth": false,
+  "cronOrWebhook": false,
+  "rateLimited": false,
+  "validatesInput": false
+ },
+ {
+  "file": "src/app/api/v1/cee/me/lessons/[id]/attempts/route.ts",
+  "url": "/api/v1/cee/me/lessons/[id]/attempts",
+  "methods": [
+   "POST"
+  ],
+  "usesServiceRole": false,
+  "checksAuth": false,
+  "cronOrWebhook": false,
+  "rateLimited": true,
+  "validatesInput": true
+ },
+ {
+  "file": "src/app/api/v1/cee/me/lessons/[id]/events/route.ts",
+  "url": "/api/v1/cee/me/lessons/[id]/events",
+  "methods": [
+   "POST"
+  ],
+  "usesServiceRole": false,
+  "checksAuth": false,
+  "cronOrWebhook": false,
+  "rateLimited": true,
+  "validatesInput": true
+ },
+ {
+  "file": "src/app/api/v1/cee/me/lessons/[id]/progress/route.ts",
+  "url": "/api/v1/cee/me/lessons/[id]/progress",
+  "methods": [
+   "GET"
+  ],
+  "usesServiceRole": false,
+  "checksAuth": false,
+  "cronOrWebhook": false,
+  "rateLimited": false,
+  "validatesInput": false
+ },
+ {
+  "file": "src/app/api/v1/cee/me/progress/route.ts",
+  "url": "/api/v1/cee/me/progress",
+  "methods": [
+   "GET"
+  ],
+  "usesServiceRole": false,
+  "checksAuth": true,
+  "cronOrWebhook": false,
+  "rateLimited": false,
+  "validatesInput": false
+ },
+ {
+  "file": "src/app/api/v1/cee/programs/[program]/published/route.ts",
+  "url": "/api/v1/cee/programs/[program]/published",
+  "methods": [
+   "GET"
+  ],
+  "usesServiceRole": false,
+  "checksAuth": true,
+  "cronOrWebhook": false,
+  "rateLimited": false,
+  "validatesInput": true
+ },
+ {
+  "file": "src/app/api/v1/cee/programs/[program]/syllabi/route.ts",
+  "url": "/api/v1/cee/programs/[program]/syllabi",
+  "methods": [
+   "GET"
+  ],
+  "usesServiceRole": false,
+  "checksAuth": true,
+  "cronOrWebhook": false,
+  "rateLimited": false,
+  "validatesInput": true
+ },
+ {
+  "file": "src/app/api/v1/cee/syllabi/[id]/tree/route.ts",
+  "url": "/api/v1/cee/syllabi/[id]/tree",
+  "methods": [
+   "GET"
+  ],
+  "usesServiceRole": false,
+  "checksAuth": true,
+  "cronOrWebhook": false,
+  "rateLimited": false,
+  "validatesInput": false
+ },
+ {
+  "file": "src/app/api/v1/cee/topics/[id]/lessons/route.ts",
+  "url": "/api/v1/cee/topics/[id]/lessons",
+  "methods": [
+   "GET"
+  ],
+  "usesServiceRole": false,
+  "checksAuth": true,
+  "cronOrWebhook": false,
+  "rateLimited": false,
+  "validatesInput": false
+ },
+ {
+  "file": "src/app/api/video/offline-download/route.ts",
+  "url": "/api/video/offline-download",
+  "methods": [
+   "POST"
+  ],
+  "usesServiceRole": true,
+  "checksAuth": true,
+  "cronOrWebhook": false,
+  "rateLimited": false,
+  "validatesInput": false
+ },
+ {
+  "file": "src/app/api/video/sign/route.ts",
+  "url": "/api/video/sign",
+  "methods": [
+   "GET"
+  ],
+  "usesServiceRole": true,
+  "checksAuth": true,
+  "cronOrWebhook": false,
+  "rateLimited": true,
+  "validatesInput": false
+ },
+ {
+  "file": "src/app/auth/callback/route.ts",
+  "url": "/auth/callback",
+  "methods": [
+   "GET"
+  ]
+ }
+]

@@ -1,0 +1,56 @@
+[
+ {
+  "file": "src/app/admin/analytics/components/AdminAnalyticsClient.tsx",
+  "line": 116,
+  "target": "/admin/notes",
+  "dynamic": false,
+  "pattern": false,
+  "kind": "data:href",
+  "resolves": null
+ },
+ {
+  "file": "src/app/admin/analytics/components/AdminAnalyticsClient.tsx",
+  "line": 122,
+  "target": "/admin/battles",
+  "dynamic": false,
+  "pattern": false,
+  "kind": "data:href",
+  "resolves": null
+ },
+ {
+  "file": "src/app/admin/analytics/components/AdminAnalyticsClient.tsx",
+  "line": 129,
+  "target": "/admin/subscriptions",
+  "dynamic": false,
+  "pattern": false,
+  "kind": "data:href",
+  "resolves": null
+ },
+ {
+  "file": "src/app/admin/analytics/components/AdminAnalyticsClient.tsx",
+  "line": 130,
+  "target": "/admin/payments",
+  "dynamic": false,
+  "pattern": false,
+  "kind": "data:href",
+  "resolves": null
+ },
+ {
+  "file": "src/app/admin/analytics/components/AdminAnalyticsClient.tsx",
+  "line": 132,
+  "target": "/admin/support",
+  "dynamic": false,
+  "pattern": false,
+  "kind": "data:href",
+  "resolves": null
+ },
+ {
+  "file": "src/app/bookmarks/components/BookmarksPageClient.tsx",
+  "line": 178,
+  "target": "/auth/login",
+  "dynamic": false,
+  "pattern": false,
+  "kind": "Link",
+  "resolves": null
+ }
+]

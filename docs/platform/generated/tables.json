@@ -1,0 +1,876 @@
+{
+ "activation_codes": {
+  "inMigrations": true,
+  "files": [
+   "src/app/account/components/AccountManagementClient.tsx",
+   "src/app/admin/activation-codes/components/AdminActivationCodesClient.tsx",
+   "src/app/api/admin/activation-codes/bulk/route.ts",
+   "src/app/api/student/redeem-code/route.ts",
+   "src/lib/autonomous/serverAutonomousWorker.ts"
+  ]
+ },
+ "agent_conversations": {
+  "inMigrations": true,
+  "files": [
+   "src/app/api/ai/neural/chat/route.ts",
+   "src/app/api/ai/neural/profile/route.ts",
+   "src/lib/ai/agents/orchestrator.ts"
+  ]
+ },
+ "agent_memory": {
+  "inMigrations": true,
+  "files": [
+   "src/app/api/ai/neural/chat/route.ts",
+   "src/app/api/ai/neural/profile/route.ts",
+   "src/lib/ai/agents/studentProfile.ts",
+   "src/lib/ai/agents/weaknessEngine.ts"
+  ]
+ },
+ "agent_tasks": {
+  "inMigrations": true,
+  "files": [
+   "src/lib/ai/agents/neuralBus.ts"
+  ]
+ },
+ "ai_usage_daily": {
+  "inMigrations": false,
+  "files": [
+   "src/app/ai-tutor/components/AiTutorClient.tsx"
+  ]
+ },
+ "announcements": {
+  "inMigrations": false,
+  "files": [
+   "src/app/api/admin/announcements/route.ts",
+   "src/app/api/student/dashboard/route.ts"
+  ]
+ },
+ "arena_notifications": {
+  "inMigrations": true,
+  "files": [
+   "src/app/api/arena/notifications/route.ts"
+  ]
+ },
+ "arena_recent_opponents": {
+  "inMigrations": true,
+  "files": [
+   "src/app/api/arena/recent-opponents/route.ts"
+  ]
+ },
+ "arena_seasons": {
+  "inMigrations": true,
+  "files": [
+   "src/app/api/arena/admin/route.ts"
+  ]
+ },
+ "audit_logs": {
+  "inMigrations": true,
+  "files": [
+   "src/lib/services/auditService.ts"
+  ]
+ },
+ "batch_enrollments": {
+  "inMigrations": true,
+  "files": [
+   "src/app/admin/batches/components/AdminBatchesClient.tsx",
+   "src/app/api/admin/enrollments/route.ts",
+   "src/app/api/profile/route.ts",
+   "src/app/batches/[slug]/components/BatchDetailClient.tsx",
+   "src/app/batches/components/BatchesPageClient.tsx",
+   "src/lib/services/enrollmentService.ts"
+  ]
+ },
+ "batches": {
+  "inMigrations": true,
+  "files": [
+   "src/app/admin/batches/components/AdminBatchesClient.tsx",
+   "src/app/admin/curriculum/components/AdminCurriculumClient.tsx",
+   "src/app/api/admin/enrollments/route.ts",
+   "src/app/api/curriculum/route.ts",
+   "src/app/api/student/batch/switch/route.ts",
+   "src/app/api/student/dashboard/route.ts",
+   "src/app/api/teacher/overview/route.ts",
+   "src/app/batches/[slug]/components/BatchDetailClient.tsx",
+   "src/app/batches/components/BatchesPageClient.tsx"
+  ]
+ },
+ "battle_answers": {
+  "inMigrations": true,
+  "files": [
+   "src/app/api/arena/answer/route.ts",
+   "src/app/post-match-summary/components/PostMatchSummaryClient.tsx"
+  ]
+ },
+ "battle_invitations": {
+  "inMigrations": true,
+  "files": [
+   "src/app/api/arena/invitations/route.ts",
+   "src/app/api/arena/monitoring/route.ts"
+  ]
+ },
+ "battle_results": {
+  "inMigrations": true,
+  "files": [
+   "src/app/api/arena/championship/route.ts",
+   "src/app/battle-arena/components/BattleArenaPageClient.tsx",
+   "src/app/post-match-summary/components/PostMatchSummaryClient.tsx",
+   "src/app/student-dashboard/components/KPIBentoGrid.tsx"
+  ]
+ },
+ "battle_rooms": {
+  "inMigrations": true,
+  "files": [
+   "src/app/api/arena/answer/route.ts",
+   "src/app/api/arena/auth/ticket/route.ts",
+   "src/app/api/arena/championship/route.ts",
+   "src/app/api/arena/invitations/route.ts",
+   "src/app/api/arena/matchmake/route.ts",
+   "src/app/api/arena/monitoring/route.ts",
+   "src/app/api/arena/questions/route.ts",
+   "src/app/api/arena/results/submit/route.ts",
+   "src/app/battle-arena/components/BattleArenaPageClient.tsx",
+   "src/app/match-lobby/components/MatchLobbyClient.tsx",
+   "src/app/post-match-summary/components/PostMatchSummaryClient.tsx"
+  ]
+ },
+ "billing_history": {
+  "inMigrations": true,
+  "files": [
+   "src/app/account/components/AccountManagementClient.tsx",
+   "src/lib/billing/invoiceEngine.ts"
+  ]
+ },
+ "billing_invoices": {
+  "inMigrations": true,
+  "files": [
+   "src/app/api/billing/verify/route.ts",
+   "src/lib/billing/invoiceEngine.ts"
+  ]
+ },
+ "bookmarks": {
+  "inMigrations": true,
+  "files": [
+   "src/app/api/bookmarks/route.ts",
+   "src/app/bookmarks/components/BookmarksPageClient.tsx",
+   "src/app/practice/components/PracticePageClient.tsx"
+  ]
+ },
+ "cee_asset_jobs": {
+  "inMigrations": false,
+  "files": [
+   "src/lib/cee-visual/assets.server.ts"
+  ]
+ },
+ "cee_asset_versions": {
+  "inMigrations": false,
+  "files": [
+   "src/lib/cee-visual/admin.server.ts",
+   "src/lib/cee-visual/assets.server.ts"
+  ]
+ },
+ "cee_attempts": {
+  "inMigrations": false,
+  "files": [
+   "src/lib/cee-visual/service.server.ts"
+  ]
+ },
+ "cee_audit_logs": {
+  "inMigrations": false,
+  "files": [
+   "src/lib/cee-visual/admin.server.ts"
+  ]
+ },
+ "cee_curriculum_nodes": {
+  "inMigrations": false,
+  "files": [
+   "src/lib/cee-visual/admin.server.ts",
+   "src/lib/cee-visual/service.server.ts"
+  ]
+ },
+ "cee_learning_objectives": {
+  "inMigrations": false,
+  "files": [
+   "src/lib/cee-visual/admin.server.ts",
+   "src/lib/cee-visual/service.server.ts"
+  ]
+ },
+ "cee_lesson_assets": {
+  "inMigrations": false,
+  "files": [
+   "src/lib/cee-visual/admin.server.ts",
+   "src/lib/cee-visual/assets.server.ts",
+   "src/lib/cee-visual/service.server.ts"
+  ]
+ },
+ "cee_lesson_mappings": {
+  "inMigrations": false,
+  "files": [
+   "src/lib/cee-visual/admin.server.ts",
+   "src/lib/cee-visual/service.server.ts"
+  ]
+ },
+ "cee_lesson_questions": {
+  "inMigrations": false,
+  "files": [
+   "src/lib/cee-visual/admin.server.ts",
+   "src/lib/cee-visual/service.server.ts"
+  ]
+ },
+ "cee_lesson_revisions": {
+  "inMigrations": false,
+  "files": [
+   "src/lib/cee-visual/admin.server.ts",
+   "src/lib/cee-visual/service.server.ts"
+  ]
+ },
+ "cee_lessons": {
+  "inMigrations": false,
+  "files": [
+   "src/lib/cee-visual/admin.server.ts",
+   "src/lib/cee-visual/service.server.ts"
+  ]
+ },
+ "cee_player_events": {
+  "inMigrations": false,
+  "files": [
+   "src/lib/cee-visual/service.server.ts"
+  ]
+ },
+ "cee_publications": {
+  "inMigrations": false,
+  "files": [
+   "src/lib/cee-visual/admin.server.ts",
+   "src/lib/cee-visual/service.server.ts"
+  ]
+ },
+ "cee_question_revisions": {
+  "inMigrations": false,
+  "files": [
+   "src/lib/cee-visual/admin.server.ts"
+  ]
+ },
+ "cee_review_decisions": {
+  "inMigrations": false,
+  "files": [
+   "src/lib/cee-visual/admin.server.ts",
+   "src/lib/cee-visual/assets.server.ts"
+  ]
+ },
+ "cee_review_requests": {
+  "inMigrations": false,
+  "files": [
+   "src/lib/cee-visual/admin.server.ts",
+   "src/lib/cee-visual/assets.server.ts"
+  ]
+ },
+ "cee_role_assignments": {
+  "inMigrations": false,
+  "files": [
+   "src/lib/cee-visual/admin.server.ts"
+  ]
+ },
+ "cee_settings": {
+  "inMigrations": false,
+  "files": [
+   "src/lib/cee-visual/service.server.ts"
+  ]
+ },
+ "cee_student_progress": {
+  "inMigrations": false,
+  "files": [
+   "src/lib/cee-visual/service.server.ts"
+  ]
+ },
+ "cee_syllabus_versions": {
+  "inMigrations": false,
+  "files": [
+   "src/lib/cee-visual/admin.server.ts",
+   "src/lib/cee-visual/service.server.ts"
+  ]
+ },
+ "cee_visual_assets": {
+  "inMigrations": false,
+  "files": [
+   "src/lib/cee-visual/assets.server.ts"
+  ]
+ },
+ "championship_entries": {
+  "inMigrations": false,
+  "files": [
+   "src/app/api/arena/championship/route.ts",
+   "src/lib/arena/championshipService.ts"
+  ]
+ },
+ "championship_matches": {
+  "inMigrations": false,
+  "files": [
+   "src/app/api/arena/championship/route.ts"
+  ]
+ },
+ "championship_payouts": {
+  "inMigrations": false,
+  "files": [
+   "src/app/api/arena/admin/route.ts",
+   "src/lib/arena/championshipService.ts"
+  ]
+ },
+ "chapters": {
+  "inMigrations": true,
+  "files": [
+   "src/app/admin/chapters/components/AdminChaptersClient.tsx",
+   "src/app/admin/curriculum/components/AdminCurriculumClient.tsx",
+   "src/app/admin/flashcards/components/AdminFlashcardsClient.tsx",
+   "src/app/admin/questions/components/AdminQuestionsClient.tsx",
+   "src/app/admin/uploads/components/AdminUploadsClient.tsx",
+   "src/app/api/admin/generate-questions/route.ts",
+   "src/app/api/admin/lessons/route.ts",
+   "src/app/api/curriculum/route.ts",
+   "src/app/api/learn/progress/route.ts",
+   "src/app/components/MCQPreviewSection.tsx",
+   "src/app/practice/actions.ts",
+   "src/app/practice/components/PracticePageClient.tsx",
+   "src/app/subjects/[subjectId]/[chapterId]/components/ChapterDetailClient.tsx",
+   "src/app/subjects/components/SubjectsPageClient.tsx"
+  ]
+ },
+ "course_orders": {
+  "inMigrations": true,
+  "files": [
+   "src/app/api/see/order/create/route.ts",
+   "src/app/api/see/order/verify/route.ts",
+   "src/lib/billing/invoiceEngine.ts"
+  ]
+ },
+ "course_pricing": {
+  "inMigrations": true,
+  "files": [
+   "src/app/api/see/order/create/route.ts"
+  ]
+ },
+ "courses": {
+  "inMigrations": false,
+  "files": [
+   "src/app/api/admin/courses/route.ts"
+  ]
+ },
+ "daily_championships": {
+  "inMigrations": false,
+  "files": [
+   "src/app/api/arena/championship/route.ts",
+   "src/lib/arena/championshipService.ts"
+  ]
+ },
+ "digital_prompt_attempts": {
+  "inMigrations": true,
+  "files": [
+   "src/app/api/digital/prompt/route.ts"
+  ]
+ },
+ "doubt_replies": {
+  "inMigrations": true,
+  "files": [
+   "src/app/admin/doubts/components/AdminDoubtsClient.tsx",
+   "src/app/api/doubts/[id]/reply/route.ts",
+   "src/app/doubts/components/DoubtsPageClient.tsx"
+  ]
+ },
+ "doubts": {
+  "inMigrations": true,
+  "files": [
+   "src/app/admin/doubts/components/AdminDoubtsClient.tsx",
+   "src/app/api/admin/overview/route.ts",
+   "src/app/api/doubts/[id]/reply/route.ts",
+   "src/app/api/doubts/route.ts",
+   "src/app/api/teacher/overview/route.ts",
+   "src/app/doubts/components/DoubtsPageClient.tsx",
+   "src/app/staff/components/StaffDashboardClient.tsx"
+  ]
+ },
+ "email_logs": {
+  "inMigrations": true,
+  "files": [
+   "src/app/api/admin/leads/route.ts",
+   "src/lib/crm/emailAutomation.ts"
+  ]
+ },
+ "email_queue": {
+  "inMigrations": true,
+  "files": [
+   "src/app/api/admin/leads/route.ts",
+   "src/app/api/cron/email-automation/route.ts",
+   "src/app/api/email/unsubscribe/route.ts",
+   "src/lib/crm/emailAutomation.ts"
+  ]
+ },
+ "english_practice_attempts": {
+  "inMigrations": true,
+  "files": [
+   "src/app/api/english/duolingo/evaluate/route.ts",
+   "src/app/api/english/speaking/evaluate/route.ts",
+   "src/app/api/english/writing/evaluate/route.ts",
+   "src/lib/ai/agents/weaknessEngine.ts"
+  ]
+ },
+ "enrollments": {
+  "inMigrations": true,
+  "files": [
+   "src/app/api/admin/enrollments/route.ts",
+   "src/app/api/curriculum/route.ts",
+   "src/app/api/live-classes/route.ts",
+   "src/app/api/my-purchases/route.ts",
+   "src/app/api/profile/route.ts",
+   "src/app/api/see/dashboard-stats/route.ts",
+   "src/app/api/see/order/verify/route.ts",
+   "src/app/api/student/batch/switch/route.ts",
+   "src/app/api/student/dashboard/route.ts",
+   "src/app/api/video/offline-download/route.ts",
+   "src/app/api/video/sign/route.ts",
+   "src/lib/services/enrollmentService.ts"
+  ]
+ },
+ "exam_attempts": {
+  "inMigrations": true,
+  "files": [
+   "src/app/admin/analytics/components/AdminAnalyticsClient.tsx",
+   "src/app/api/admin/telemetry/route.ts",
+   "src/app/api/exams/submit/route.ts",
+   "src/app/api/exams/sync/route.ts",
+   "src/app/api/student/dashboard/route.ts",
+   "src/app/mock-tests/components/MockTestsPageClient.tsx",
+   "src/app/practice/actions.ts",
+   "src/app/student-dashboard/components/CeeDashboardView.tsx",
+   "src/app/student-dashboard/components/RecentExamsTable.tsx",
+   "src/app/study-plan/components/StudyPlanAiClient.tsx"
+  ]
+ },
+ "exam_question_answers": {
+  "inMigrations": true,
+  "files": [
+   "src/app/api/exams/sync/route.ts"
+  ]
+ },
+ "exams": {
+  "inMigrations": true,
+  "files": [
+   "src/app/admin/analytics/components/AdminAnalyticsClient.tsx",
+   "src/app/admin/exams/components/AdminExamsClient.tsx",
+   "src/app/api/admin/overview/route.ts",
+   "src/app/api/exams/submit/route.ts",
+   "src/app/api/exams/sync/route.ts",
+   "src/app/batches/[slug]/components/BatchDetailClient.tsx",
+   "src/app/mock-tests/components/MockTestsPageClient.tsx",
+   "src/app/practice/actions.ts"
+  ]
+ },
+ "feedback": {
+  "inMigrations": false,
+  "files": [
+   "src/app/practice/components/PracticePageClient.tsx"
+  ]
+ },
+ "flashcard_reviews": {
+  "inMigrations": true,
+  "files": [
+   "src/app/api/flashcards/convert-mistake/route.ts",
+   "src/app/api/student/dashboard/route.ts",
+   "src/app/flashcards/components/FlashcardsClient.tsx"
+  ]
+ },
+ "flashcards": {
+  "inMigrations": true,
+  "files": [
+   "src/app/admin/flashcards/components/AdminFlashcardsClient.tsx",
+   "src/app/api/flashcards/convert-mistake/route.ts",
+   "src/app/flashcards/components/FlashcardsClient.tsx"
+  ]
+ },
+ "friend_requests": {
+  "inMigrations": true,
+  "files": [
+   "src/app/api/arena/friends/route.ts"
+  ]
+ },
+ "lead_events": {
+  "inMigrations": true,
+  "files": [
+   "src/app/api/admin/leads/route.ts",
+   "src/app/api/events/track/route.ts",
+   "src/app/api/lead-magnet/capture/route.ts"
+  ]
+ },
+ "leads": {
+  "inMigrations": true,
+  "files": [
+   "src/app/api/admin/leads/route.ts",
+   "src/app/api/email/unsubscribe/route.ts",
+   "src/app/api/events/track/route.ts",
+   "src/app/api/lead-magnet/capture/route.ts",
+   "src/app/api/rank-predictor/route.ts"
+  ]
+ },
+ "live_classes": {
+  "inMigrations": true,
+  "files": [
+   "src/app/admin/uploads/components/AdminUploadsClient.tsx",
+   "src/app/api/admin/live-classes/route.ts",
+   "src/app/api/live-classes/route.ts",
+   "src/app/api/student/dashboard/route.ts",
+   "src/app/api/teacher/overview/route.ts",
+   "src/app/batches/[slug]/components/BatchDetailClient.tsx",
+   "src/app/live-classes/components/LiveClassesClient.tsx",
+   "src/app/student-dashboard/components/LiveClassesCard.tsx"
+  ]
+ },
+ "matchmaking_queue": {
+  "inMigrations": true,
+  "files": [
+   "src/app/api/arena/matchmake/route.ts",
+   "src/app/api/arena/monitoring/route.ts",
+   "src/app/match-lobby/components/MatchLobbyClient.tsx"
+  ]
+ },
+ "messages": {
+  "inMigrations": true,
+  "files": [
+   "src/app/live-classes/components/LiveClassesClient.tsx",
+   "src/lib/hooks/useBattleProgress.ts",
+   "src/lib/hooks/useRealtimeChat.ts"
+  ]
+ },
+ "notes": {
+  "inMigrations": true,
+  "files": [
+   "src/app/admin/curriculum/components/AdminCurriculumClient.tsx",
+   "src/app/admin/uploads/components/AdminUploadsClient.tsx",
+   "src/app/api/admin/ai-content-generator/autonomous-sweep/route.ts",
+   "src/app/api/admin/ai-content-generator/route.ts",
+   "src/app/api/admin/resources/route.ts",
+   "src/app/api/curriculum/route.ts",
+   "src/app/api/resources/route.ts",
+   "src/app/batches/[slug]/components/BatchDetailClient.tsx",
+   "src/app/subjects/[subjectId]/[chapterId]/components/ChapterDetailClient.tsx",
+   "src/lib/autonomous/serverAutonomousWorker.ts"
+  ]
+ },
+ "notifications": {
+  "inMigrations": true,
+  "files": [
+   "src/app/api/notifications/route.ts",
+   "src/app/api/student/batch/switch/route.ts",
+   "src/app/api/student/dashboard/route.ts",
+   "src/components/DashboardLayout.tsx",
+   "src/lib/notifications/autonomousReminderEngine.ts"
+  ]
+ },
+ "payment_transactions": {
+  "inMigrations": true,
+  "files": [
+   "src/app/api/admin/health-pulse/route.ts",
+   "src/app/api/admin/orders/route.ts",
+   "src/app/api/admin/overview/route.ts",
+   "src/app/api/admin/stats/route.ts",
+   "src/app/api/payments/fonepay/notification/route.ts",
+   "src/app/api/payments/fonepay/prebook-status/route.ts",
+   "src/app/api/payments/fonepay/qr/route.ts",
+   "src/app/api/payments/fonepay/status/route.ts",
+   "src/app/api/payments/initiate/route.ts",
+   "src/app/api/payments/verify/route.ts",
+   "src/app/api/see/order/create/route.ts",
+   "src/app/api/see/order/verify/route.ts",
+   "src/lib/billing/invoiceEngine.ts"
+  ]
+ },
+ "practice_attempts": {
+  "inMigrations": true,
+  "files": [
+   "src/app/admin/analytics/components/AdminAnalyticsClient.tsx",
+   "src/app/api/exams/submit/route.ts",
+   "src/app/api/practice/evaluate/route.ts",
+   "src/app/api/practice/quota/route.ts",
+   "src/app/api/student/dashboard/route.ts",
+   "src/app/mistake-analyser/components/MistakeAnalyserClient.tsx",
+   "src/app/practice/actions.ts",
+   "src/app/student-dashboard/components/AccuracyChartInner.tsx",
+   "src/app/student-dashboard/components/KPIBentoGrid.tsx",
+   "src/app/student-dashboard/components/SubjectMasteryRingsInner.tsx",
+   "src/app/study-plan/components/StudyPlanAiClient.tsx"
+  ]
+ },
+ "prebookings": {
+  "inMigrations": true,
+  "files": [
+   "src/app/api/admin/leads/route.ts",
+   "src/app/api/admin/prebookings/route.ts",
+   "src/app/api/admin/stats/route.ts",
+   "src/app/api/admin/users/route.ts",
+   "src/app/api/payments/fonepay/notification/route.ts",
+   "src/app/api/payments/fonepay/prebook-qr/route.ts",
+   "src/app/api/payments/fonepay/prebook-status/route.ts",
+   "src/app/api/prebook/mine/route.ts"
+  ]
+ },
+ "questions": {
+  "inMigrations": true,
+  "files": [
+   "src/app/admin/questions/components/AdminQuestionsClient.tsx",
+   "src/app/admin/uploads/components/AdminUploadsClient.tsx",
+   "src/app/api/admin/generate-questions/route.ts",
+   "src/app/api/admin/overview/route.ts",
+   "src/app/api/admin/telemetry/route.ts",
+   "src/app/api/arena/answer/route.ts",
+   "src/app/api/arena/invitations/route.ts",
+   "src/app/api/arena/matchmake/route.ts",
+   "src/app/api/arena/questions/route.ts",
+   "src/app/api/arena/results/submit/route.ts",
+   "src/app/api/bookmarks/route.ts",
+   "src/app/api/curriculum/route.ts",
+   "src/app/api/exams/questions/route.ts",
+   "src/app/api/exams/submit/route.ts",
+   "src/app/api/practice/evaluate/route.ts",
+   "src/app/api/see/question-bank/bulk/route.ts",
+   "src/app/battle-arena/components/BattleArenaPageClient.tsx",
+   "src/app/components/MCQPreviewSection.tsx",
+   "src/app/practice/actions.ts",
+   "src/app/subjects/[subjectId]/[chapterId]/components/ChapterDetailClient.tsx",
+   "src/app/subjects/components/SubjectsPageClient.tsx",
+   "src/lib/ai/autonomousResearchPipeline.ts",
+   "src/lib/autonomous/serverAutonomousWorker.ts"
+  ]
+ },
+ "reward_transactions": {
+  "inMigrations": true,
+  "files": [
+   "src/app/api/arena/admin/route.ts",
+   "src/app/api/arena/wallet/route.ts"
+  ]
+ },
+ "room_members": {
+  "inMigrations": true,
+  "files": [
+   "src/app/api/arena/invitations/route.ts"
+  ]
+ },
+ "see_lessons": {
+  "inMigrations": true,
+  "files": [
+   "src/app/api/see/import/route.ts",
+   "src/app/api/see/lessons/[lessonId]/route.ts"
+  ]
+ },
+ "study_materials": {
+  "inMigrations": true,
+  "files": [
+   "src/app/admin/uploads/components/AdminUploadsClient.tsx"
+  ]
+ },
+ "study_plans": {
+  "inMigrations": false,
+  "files": [
+   "src/app/api/profile/complete/route.ts",
+   "src/app/api/student/dashboard/route.ts"
+  ]
+ },
+ "subjective_evaluations": {
+  "inMigrations": true,
+  "files": [
+   "src/app/api/student/dashboard/route.ts",
+   "src/app/api/subjective/evaluate/route.ts"
+  ]
+ },
+ "subjective_questions": {
+  "inMigrations": true,
+  "files": [
+   "src/app/api/subjective/questions/route.ts"
+  ]
+ },
+ "subjects": {
+  "inMigrations": true,
+  "files": [
+   "src/app/admin/batches/components/AdminBatchesClient.tsx",
+   "src/app/admin/chapters/components/AdminChaptersClient.tsx",
+   "src/app/admin/curriculum/components/AdminCurriculumClient.tsx",
+   "src/app/admin/exams/components/AdminExamsClient.tsx",
+   "src/app/admin/flashcards/components/AdminFlashcardsClient.tsx",
+   "src/app/admin/live-classes/components/AdminLiveClassesClient.tsx",
+   "src/app/admin/questions/components/AdminQuestionsClient.tsx",
+   "src/app/admin/subjects/components/AdminSubjectsClient.tsx",
+   "src/app/admin/uploads/components/AdminUploadsClient.tsx",
+   "src/app/api/admin/ai-content-generator/autonomous-sweep/route.ts",
+   "src/app/api/admin/ai-content-generator/route.ts",
+   "src/app/api/admin/generate-questions/route.ts",
+   "src/app/api/bunny/sync/route.ts",
+   "src/app/api/curriculum/route.ts",
+   "src/app/api/learn/progress/route.ts",
+   "src/app/battle-arena/components/BattleArenaPageClient.tsx",
+   "src/app/components/MCQPreviewSection.tsx",
+   "src/app/doubts/components/DoubtsPageClient.tsx",
+   "src/app/live-classes/components/LiveClassesClient.tsx",
+   "src/app/practice/actions.ts",
+   "src/app/student-dashboard/components/SubjectMasteryRingsInner.tsx",
+   "src/app/subjects/[subjectId]/[chapterId]/components/ChapterDetailClient.tsx",
+   "src/app/subjects/components/SubjectsPageClient.tsx",
+   "src/lib/autonomous/serverAutonomousWorker.ts"
+  ]
+ },
+ "subscriptions": {
+  "inMigrations": false,
+  "files": [
+   "src/lib/services/enrollmentService.ts"
+  ]
+ },
+ "topic_mastery": {
+  "inMigrations": true,
+  "files": [
+   "src/app/admin/analytics/components/AdminAnalyticsClient.tsx",
+   "src/app/ai-tutor/components/AiTutorClient.tsx",
+   "src/app/api/curriculum/route.ts",
+   "src/app/api/learn/progress/route.ts",
+   "src/app/api/practice/evaluate/route.ts",
+   "src/app/api/see/dashboard-stats/route.ts",
+   "src/app/api/student/dashboard/route.ts",
+   "src/app/student-dashboard/components/KPIBentoGrid.tsx",
+   "src/app/student-dashboard/components/StudyPlanTasks.tsx",
+   "src/app/student-dashboard/components/SubjectMasteryRingsInner.tsx",
+   "src/app/student-dashboard/components/WeakTopicsPanel.tsx",
+   "src/app/study-plan/components/StudyPlanAiClient.tsx",
+   "src/app/subjects/[subjectId]/[chapterId]/components/ChapterDetailClient.tsx",
+   "src/app/subjects/components/SubjectsPageClient.tsx"
+  ]
+ },
+ "user_achievements": {
+  "inMigrations": true,
+  "files": [
+   "src/app/api/arena/profile/route.ts"
+  ]
+ },
+ "user_blocks": {
+  "inMigrations": true,
+  "files": [
+   "src/app/api/arena/friends/route.ts"
+  ]
+ },
+ "user_daily_missions": {
+  "inMigrations": true,
+  "files": [
+   "src/app/api/arena/daily-missions/route.ts"
+  ]
+ },
+ "user_friends": {
+  "inMigrations": true,
+  "files": [
+   "src/app/api/arena/friends/route.ts",
+   "src/app/api/arena/rivals/route.ts"
+  ]
+ },
+ "user_presence": {
+  "inMigrations": true,
+  "files": [
+   "src/app/api/arena/friends/route.ts",
+   "src/app/api/arena/invitations/route.ts",
+   "src/app/api/arena/monitoring/route.ts",
+   "src/app/api/arena/presence/route.ts"
+  ]
+ },
+ "user_privacy_settings": {
+  "inMigrations": true,
+  "files": [
+   "src/app/api/arena/privacy/route.ts"
+  ]
+ },
+ "user_profiles": {
+  "inMigrations": true,
+  "files": [
+   "src/app/account/components/AccountManagementClient.tsx",
+   "src/app/admin/analytics/components/AdminAnalyticsClient.tsx",
+   "src/app/api/admin/enrollments/route.ts",
+   "src/app/api/admin/health-pulse/route.ts",
+   "src/app/api/admin/orders/route.ts",
+   "src/app/api/admin/overview/route.ts",
+   "src/app/api/admin/roles/route.ts",
+   "src/app/api/admin/stats/route.ts",
+   "src/app/api/admin/telemetry/route.ts",
+   "src/app/api/admin/users/[id]/actions/route.ts",
+   "src/app/api/admin/users/bulk-actions/route.ts",
+   "src/app/api/admin/users/route.ts",
+   "src/app/api/arena/admin/route.ts",
+   "src/app/api/arena/auth/ticket/route.ts",
+   "src/app/api/arena/daily-missions/route.ts",
+   "src/app/api/arena/friends/route.ts",
+   "src/app/api/arena/invitations/route.ts",
+   "src/app/api/arena/matchmake/route.ts",
+   "src/app/api/arena/profile/route.ts",
+   "src/app/api/arena/recent-opponents/route.ts",
+   "src/app/api/arena/rivals/route.ts",
+   "src/app/api/arena/subject-ratings/route.ts",
+   "src/app/api/arena/weakness-hunter/route.ts",
+   "src/app/api/bunny/sync/route.ts",
+   "src/app/api/curriculum/route.ts",
+   "src/app/api/doubts/[id]/reply/route.ts",
+   "src/app/api/live-classes/route.ts",
+   "src/app/api/payments/fonepay/notification/route.ts",
+   "src/app/api/payments/fonepay/prebook-status/route.ts",
+   "src/app/api/payments/fonepay/status/route.ts",
+   "src/app/api/payments/verify/route.ts",
+   "src/app/api/practice/live/route.ts",
+   "src/app/api/practice/quota/route.ts",
+   "src/app/api/profile/complete/route.ts",
+   "src/app/api/profile/me/route.ts",
+   "src/app/api/profile/route.ts",
+   "src/app/api/see/dashboard-stats/route.ts",
+   "src/app/api/see/import/route.ts",
+   "src/app/api/see/order/verify/route.ts",
+   "src/app/api/see/question-bank/bulk/route.ts",
+   "src/app/api/student/batch/switch/route.ts",
+   "src/app/api/student/dashboard/route.ts",
+   "src/app/api/student/redeem-code/route.ts",
+   "src/app/api/student/streak/route.ts",
+   "src/app/api/video/offline-download/route.ts",
+   "src/app/api/video/sign/route.ts",
+   "src/app/battle-arena/components/BattleArenaPageClient.tsx",
+   "src/app/gate/page.tsx",
+   "src/app/match-lobby/components/MatchLobbyClient.tsx",
+   "src/app/student-dashboard/components/KPIBentoGrid.tsx",
+   "src/contexts/AuthContext.tsx",
+   "src/lib/auth/serverGuard.ts",
+   "src/lib/billing/invoiceEngine.ts",
+   "src/lib/cee-visual/admin.server.ts",
+   "src/lib/notifications/autonomousReminderEngine.ts",
+   "src/lib/services/enrollmentService.ts",
+   "src/middleware.ts"
+  ]
+ },
+ "user_reward_wallet": {
+  "inMigrations": true,
+  "files": [
+   "src/app/api/arena/admin/route.ts",
+   "src/app/api/arena/wallet/route.ts"
+  ]
+ },
+ "user_video_progress": {
+  "inMigrations": true,
+  "files": [
+   "src/app/api/learn/progress/route.ts",
+   "src/app/api/see/lessons/[lessonId]/route.ts",
+   "src/app/api/see/lessons/route.ts",
+   "src/app/api/see/progress/route.ts"
+  ]
+ },
+ "video_lectures": {
+  "inMigrations": true,
+  "files": [
+   "src/app/admin/curriculum/components/AdminCurriculumClient.tsx",
+   "src/app/admin/uploads/components/AdminUploadsClient.tsx",
+   "src/app/api/admin/lessons/route.ts",
+   "src/app/api/bunny/sync/route.ts",
+   "src/app/api/curriculum/route.ts",
+   "src/app/api/see/dashboard-stats/route.ts",
+   "src/app/api/see/lessons/[lessonId]/route.ts",
+   "src/app/api/see/lessons/route.ts",
+   "src/app/api/video/offline-download/route.ts",
+   "src/app/api/video/sign/route.ts",
+   "src/app/batches/[slug]/components/BatchDetailClient.tsx",
+   "src/app/subjects/[subjectId]/[chapterId]/components/ChapterDetailClient.tsx",
+   "src/app/subjects/components/SubjectsPageClient.tsx"
+  ]
+ }
+}

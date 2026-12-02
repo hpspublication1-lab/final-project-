@@ -1,0 +1,28 @@
+{
+ "generatedAt": "2026-12-02T10:45:15.582Z",
+ "files": 721,
+ "pages": 140,
+ "apiRoutes": 173,
+ "interactive": {
+  "buttons": 1277,
+  "buttonsWithHandler": 1259,
+  "links": 621,
+  "forms": 49,
+  "inputs": 463,
+  "onClicks": 1292
+ },
+ "internalNavigationTargets": 917,
+ "brokenLinks": 6,
+ "apiCalls": 197,
+ "disconnectedApiCalls": 0,
+ "tablesUsed": 93,
+ "tablesNotInMigrations": 31,
+ "rpcsUsed": 19,
+ "rpcsNotInMigrations": 8,
+ "apiRoutesWithoutAuthCheck": 21,
+ "apiRoutesServiceRoleWithoutAuthCheck": 6,
+ "deadClickCandidates": 12,
+ "fabricatedDataCandidates": 29,
+ "orphanPages": 28,
+ "envVarNames": 75
+}
