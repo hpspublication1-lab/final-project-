@@ -51,3 +51,17 @@ BASE=http://localhost:4033 node scripts/qa/journeys.browser.mjs   # exits 1 if a
 
 Not covered yet: enrolment, opening a lesson, and payment. Payment checks wait
 until the Preview Fonepay settings are confirmed as the test merchant.
+
+## Phone-to-desktop layout
+
+`responsive.browser.mjs` opens 23 pages (11 public, 8 student, the teacher
+dashboard and 3 admin pages) at 320, 375, 768, 1024, 1440 and 1920 px wide.
+It fails a page-width that scrolls sideways (naming the elements that stick
+out, ignoring content inside a scroll box) or throws an error. On phone widths
+it also counts buttons and links smaller than 24 x 24 px as candidates to
+review, since text links in a list are usually covered by WCAG's spacing
+exception. Screenshots at 375 and 1440 go to `OUT`.
+
+```bash
+BASE=http://localhost:4038 OUT=/tmp/resp node scripts/qa/responsive.browser.mjs   # exits 1 on any failure
+```

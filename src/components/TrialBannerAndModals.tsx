@@ -58,12 +58,13 @@ export default function TrialBannerAndModals() {
     <>
       {/* ── Sticky Top VIP Trial Banner ────────────────────────── */}
       {isTrialActive && (
-        <div className="sticky top-0 z-40 bg-gradient-to-r from-primary via-ma to-primary text-white px-3 py-2 shadow-md border-b border-white/20 animate-fade-in">
-          <div className="max-w-7xl mx-auto flex items-center justify-between gap-3 text-xs sm:text-sm font-semibold">
+        <div className="sticky top-0 z-40 bg-gradient-to-r from-primary via-ma to-primary text-white px-2 min-[360px]:px-3 py-2 shadow-md border-b border-white/20 animate-fade-in">
+          <div className="max-w-7xl mx-auto flex items-center justify-between gap-2 min-[360px]:gap-3 text-xs sm:text-sm font-semibold">
             {/* Left: Badge & Live Timer */}
             <div className="flex items-center gap-2 shrink-0">
               <span className="inline-flex items-center gap-1 bg-white text-primary text-[11px] font-black px-2.5 py-0.5 rounded-full uppercase tracking-wide shadow-xs">
-                <Zap size={12} className="fill-primary" /> VIP TRIAL
+                {/* The icon is dropped below 360px wide so the bar fits a 320px phone without sideways scrolling. */}
+                <Zap size={12} className="fill-primary hidden min-[360px]:inline" /> VIP TRIAL
               </span>
               <div className="flex items-center gap-1 font-mono font-bold bg-black/30 px-2.5 py-0.5 rounded-lg border border-white/20 text-yellow-300">
                 <Clock size={13} className="text-yellow-300 animate-pulse" />
@@ -80,7 +81,7 @@ export default function TrialBannerAndModals() {
             <div className="flex items-center gap-2 shrink-0">
               <Link
                 href="/prebook"
-                className="bg-white hover:bg-white/90 text-primary font-black text-xs px-3 py-1 rounded-lg transition-all shadow-xs flex items-center gap-1"
+                className="bg-white hover:bg-white/90 text-primary font-black text-xs px-2 min-[360px]:px-3 py-1 rounded-lg transition-all shadow-xs flex items-center gap-1 whitespace-nowrap"
               >
                 Prebook (Rs 300) <ChevronRight size={13} />
               </Link>
