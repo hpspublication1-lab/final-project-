@@ -1,23 +1,31 @@
 import { NextResponse } from 'next/server';
 
+/**
+ * Post-battle coach report. It used to return the same invented analysis for
+ * everyone (a 14-second average response time, fixed strengths, weaknesses
+ * and tips). Nothing in the web app calls it; the response keeps its shape
+ * for any other client but contains only what the request itself states.
+ */
 export async function POST(req: Request) {
   try {
-    const body = await req.json();
-    const { userId, roomId, score, accuracy, subject } = body;
+    const body = await req.json().catch(() => ({}));
+    const subject = typeof body.subject === 'string' && body.subject.trim() ? body.subject.trim() : null;
+    const accuracy = Number.isFinite(Number(body.accuracy)) && body.accuracy !== null && body.accuracy !== '' ? Number(body.accuracy) : null;
 
-    // AI Arena Coach analysis payload
-    const coachReport = {
-      summary: `You completed the ${subject || 'CEE'} battle with ${accuracy || 75}% accuracy and an average response time of 14s per MCQ.`,
-      strengths: [`Strong speed on ${subject || 'Biology'} direct recall questions`],
-      weaknesses: [`Slight drop in accuracy on multi-step numericals`],
-      recommendedTopics: [
-        { topic: 'Organic Reactions', type: 'MCQ Practice', url: '/practice?subject=chemistry' },
-        { topic: 'Current Electricity Numericals', type: 'Speed Drill', url: '/practice?subject=physics' },
-      ],
-      aiTip: 'Try solving Physics numericals using dimensional elimination to shave off 4 seconds per question.',
+    const report = {
+      summary:
+        accuracy !== null
+          ? `You completed the ${subject ?? 'battle'} with ${accuracy}% accuracy.`
+          : `You completed the ${subject ?? 'battle'}.`,
+      strengths: [] as string[],
+      weaknesses: [] as string[],
+      recommendedTopics: [] as { topic: string; type: string; url: string }[],
+      aiTip: null as string | null,
+      available: false,
+      note: 'Personalised coaching is not available yet.',
     };
 
-    return NextResponse.json({ report: coachReport });
+    return NextResponse.json({ report });
   } catch (err: any) {
     return NextResponse.json({ error: err.message || 'AI Coach analysis failed' }, { status: 500 });
   }
