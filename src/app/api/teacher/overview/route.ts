@@ -27,30 +27,7 @@ export async function GET(req: NextRequest) {
       assignedBatches = batches || [];
     }
 
-    if (assignedBatches.length === 0) {
-      assignedBatches = [
-        {
-          id: 'batch_cee_2026',
-          title: 'CEE 2026 Target Grand Cohort',
-          slug: 'cee-2026-target',
-          course_id: 'cee_medical',
-          academic_year: '2026',
-          capacity: 250,
-          student_count: 142,
-          syllabus_progress: 68,
-        },
-        {
-          id: 'batch_see_board',
-          title: 'SEE Class 10 Board Excellence Batch',
-          slug: 'see-class-10-board',
-          course_id: 'see_class_10',
-          academic_year: '2026',
-          capacity: 300,
-          student_count: 210,
-          syllabus_progress: 82,
-        },
-      ];
-    }
+    // No invented batches: an empty list is shown as empty.
 
     // 2. Pending doubts count
     let pendingDoubtsCount = 0;
@@ -65,48 +42,37 @@ export async function GET(req: NextRequest) {
     // 3. Upcoming live classes
     let upcomingClasses: any[] = [];
     if (admin) {
+      // The column is scheduled_at (scheduled_start doesn't exist, so this
+      // query used to fail and two invented classes were shown instead).
       const { data: classes } = await admin
         .from('live_classes')
-        .select('*')
-        .gte('scheduled_start', new Date().toISOString())
-        .order('scheduled_start', { ascending: true })
+        .select('id, title, scheduled_at, duration_min, meeting_url, status, subjects(display_name)')
+        .gte('scheduled_at', new Date().toISOString())
+        .neq('status', 'cancelled')
+        .order('scheduled_at', { ascending: true })
         .limit(5);
-      upcomingClasses = classes || [];
-    }
-
-    if (upcomingClasses.length === 0) {
-      upcomingClasses = [
-        {
-          id: 'live_1',
-          title: 'Cell Biology & Biomolecules Masterclass',
-          subject: 'Botany',
-          scheduled_start: new Date(Date.now() + 3600000 * 4).toISOString(),
-          duration_minutes: 90,
-          batch_title: 'CEE 2026 Target Grand Cohort',
-          status: 'scheduled',
-        },
-        {
-          id: 'live_2',
-          title: 'Optics & Wave Motion: Problem Solving Session',
-          subject: 'Physics',
-          scheduled_start: new Date(Date.now() + 3600000 * 24).toISOString(),
-          duration_minutes: 75,
-          batch_title: 'SEE Class 10 Board Excellence Batch',
-          status: 'scheduled',
-        },
-      ];
+      upcomingClasses = (classes || []).map((c: any) => ({
+        id: c.id,
+        title: c.title,
+        subject: c.subjects?.display_name ?? null,
+        scheduled_start: c.scheduled_at,
+        duration_minutes: c.duration_min ?? null,
+        meeting_url: c.meeting_url ?? null,
+        status: c.status,
+      }));
     }
 
     // 4. Pending subjective evaluation queue
     // Directly query subjective evaluations
-    let pendingEvaluationsCount = 3;
+    // null = unknown (the queue couldn't be read); never a made-up number.
+    let pendingEvaluationsCount: number | null = null;
     try {
       const res = await fetch(`${new URL(req.url).origin}/api/exams/subjective?status=pending_review`, {
         headers: req.headers,
       });
       if (res.ok) {
         const data = await res.json();
-        pendingEvaluationsCount = data.evaluations?.length ?? pendingEvaluationsCount;
+        pendingEvaluationsCount = Array.isArray(data.evaluations) ? data.evaluations.length : null;
       }
     } catch {}
 
@@ -117,7 +83,7 @@ export async function GET(req: NextRequest) {
       upcomingClasses,
       pendingDoubtsCount,
       pendingEvaluationsCount,
-      activeStudentsCount: assignedBatches.reduce((acc, b) => acc + (b.student_count || 0), 0),
+      activeStudentsCount: null, // not recorded per batch yet
       systemTime: new Date().toISOString(),
     };
 

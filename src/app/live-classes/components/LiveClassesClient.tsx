@@ -295,6 +295,12 @@ function ClassCard({ cls, isLocked, isReminded, onJoin, onUpgrade, onSetReminder
             </span>
           ) : (
             <button
+              type="button"
+              onClick={(e) => {
+                // The whole card opens the class too; this makes the button's own action explicit.
+                e.stopPropagation();
+                onJoin(cls);
+              }}
               className={`text-xs font-semibold px-3 py-1.5 rounded-lg flex items-center gap-1 transition-colors ${
                 cls.status === 'live'
                   ? 'bg-error text-white hover:bg-error/90 shadow-xs'
