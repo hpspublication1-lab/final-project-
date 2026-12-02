@@ -507,19 +507,18 @@ export async function GET(request: NextRequest) {
     };
 
     // Gamification, Streaks & Daily Habit Loops Engine
+    // Real points, or an estimate from this week's work. (Every student used
+    // to get 2,450 free points, which unlocked badges they hadn't earned.)
     const totalPoints = Math.max(
       0,
-      Number((profile as any).total_points) ||
-        totalQuestionsThisWeek * 10 + examAttempts.length * 150 + 2450
+      Number((profile as any).total_points) || totalQuestionsThisWeek * 10 + examAttempts.length * 150
     );
     const levelNumber = Math.max(1, Math.floor(totalPoints / 1000) + 1);
     const nextLevelXp = levelNumber * 1000;
     const coinsCount = Math.floor(totalPoints / 4);
-    const currentStreak = Math.max(
-      1,
-      Number((profile as any).study_streak) || (totalQuestionsThisWeek > 0 ? 5 : 1)
-    );
-    const rankPosition = Math.max(1, Number((profile as any).rank_position) || 14);
+    const currentStreak = Math.max(0, Number((profile as any).study_streak) || 0);
+    // null = not ranked; never a default rank.
+    const rankPosition: number | null = Number((profile as any).rank_position) > 0 ? Number((profile as any).rank_position) : null;
     const dueFlashcardsCount = (flashcardReviewsRes?.data || []).length;
 
     const watchedLectureToday =
@@ -572,7 +571,7 @@ export async function GET(request: NextRequest) {
       {
         id: 'b6',
         title: 'Top 10% Batch Cohort',
-        unlocked: rankPosition <= 50,
+        unlocked: rankPosition !== null && rankPosition <= 50,
         icon: '🏆',
         description: 'Rank in top decile of cohort students',
       },
@@ -595,8 +594,9 @@ export async function GET(request: NextRequest) {
       coinsCount,
       streakDays: currentStreak,
       rankPosition,
-      cohortTotal: 450,
-      percentile: 92,
+      // Not computed anywhere yet: unknown rather than invented.
+      cohortTotal: null,
+      percentile: null,
       dueFlashcardsCount,
       dailyMission: {
         watchLecture: watchedLectureToday,
@@ -640,7 +640,7 @@ export async function GET(request: NextRequest) {
         days: weeklyDays,
         totalQuestionsThisWeek,
         totalMinutesThisWeek,
-        currentStreak: (profile as any).study_streak || (totalQuestionsThisWeek > 0 ? 3 : 1),
+        currentStreak,
       },
       gamification,
       unreadNotificationsCount: (notificationsRes.data || []).length,

@@ -147,7 +147,7 @@ export default function WorkspaceRail({
               >
                 <span className="text-[10px] text-muted-foreground block">Rank</span>
                 <span className="text-xs font-semibold font-mono tabular-nums text-primary">
-                  #{data.gamification.rankPosition}
+                  {data.gamification.rankPosition ? `#${data.gamification.rankPosition}` : '—'}
                 </span>
               </Link>
             </div>

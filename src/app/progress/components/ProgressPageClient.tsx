@@ -85,21 +85,12 @@ export default function ProgressPageClient() {
         {/* Core Analytics Diagnostic Panel */}
         <StudentAnalyticsPanel
           displayName={displayName}
-          totalStudyHours={analyticsData?.todayStudyPlan?.dailyHoursTarget ? analyticsData.todayStudyPlan.dailyHoursTarget * 7 : 36.5}
-          videosCompleted={12}
-          totalVideos={48}
-          questionsSolved={analyticsData?.recentTestPerformance?.length ? analyticsData.recentTestPerformance.length * 50 : 850}
-          testScoreAvg={analyticsData?.recentTestPerformance?.[0]?.percentage || 74}
-          weakChapters={analyticsData?.weakTopics?.map((w: any) => `${w.subject}: ${w.title}`) || [
-            'Botany: Photosynthesis & Calvin Cycle',
-            'Physics: Wave Optics & Interference',
-            'Chemistry: Ionic Equilibrium',
-          ]}
-          improvementPct={12.8}
-          streakDays={7}
-          accuracyPct={analyticsData?.recentTestPerformance?.[0]?.accuracy || 71.5}
-          rankTitle="Rank #84 in Nepal (Top 5%)"
-          predictedReadinessPct={82}
+          testScoreAvg={analyticsData?.recentTestPerformance?.[0]?.percentage}
+          accuracyPct={analyticsData?.recentTestPerformance?.[0]?.accuracy}
+          questionsSolved={analyticsData?.weeklyProgress?.totalQuestionsThisWeek}
+          streakDays={analyticsData?.gamification?.streakDays ?? analyticsData?.weeklyProgress?.currentStreak}
+          weakChapters={analyticsData?.weakTopics?.map((w: any) => `${w.subject}: ${w.title}`) ?? []}
+          rankTitle={analyticsData?.gamification?.rankPosition ? `Rank #${analyticsData.gamification.rankPosition}` : undefined}
         />
 
         {/* Detailed Chapter Mastery Breakdown & Actionable Remediation */}
@@ -122,11 +113,10 @@ export default function ProgressPageClient() {
             </div>
 
             <div className="space-y-2.5">
-              {(analyticsData?.weakTopics || [
-                { id: 'w1', subject: 'Biology', title: 'Genetics & Linkage Maps', accuracy: 48, practiceHref: '/practice' },
-                { id: 'w2', subject: 'Physics', title: 'Rotational Dynamics & Torque', accuracy: 52, practiceHref: '/practice' },
-                { id: 'w3', subject: 'Chemistry', title: 'Aldehydes & Ketones Reactions', accuracy: 55, practiceHref: '/practice' },
-              ]).map((topic: any, idx: number) => (
+              {(analyticsData?.weakTopics ?? []).length === 0 && (
+                <p className="text-xs text-muted-foreground">No weak areas detected yet. They appear after you practise.</p>
+              )}
+              {(analyticsData?.weakTopics ?? []).map((topic: any, idx: number) => (
                 <div
                   key={topic.id || idx}
                   className="p-3 rounded-xl bg-muted/40 border border-border flex items-center justify-between gap-3"
@@ -138,9 +128,11 @@ export default function ProgressPageClient() {
                     <p className="text-xs font-bold text-foreground truncate">{topic.title}</p>
                   </div>
                   <div className="flex items-center gap-3 shrink-0">
-                    <span className="text-xs font-mono font-bold text-amber-500">
-                      {topic.accuracy}% Acc
-                    </span>
+                    {typeof topic.accuracy === 'number' && (
+                      <span className="text-xs font-mono font-bold text-amber-500">
+                        {topic.accuracy}% Acc
+                      </span>
+                    )}
                     <Link href={topic.practiceHref || '/practice'}>
                       <Button variant="secondary" size="sm" className="h-7 text-xs px-2.5">
                         Drill
@@ -177,7 +169,7 @@ export default function ProgressPageClient() {
                     <h4 className="text-xs font-bold text-foreground group-hover:text-primary transition-colors">
                       SM-2 Spaced Flashcards
                     </h4>
-                    <p className="text-[11px] text-muted-foreground">Review 20 high-yield formulas due today</p>
+                    <p className="text-[11px] text-muted-foreground">Review the cards due today</p>
                   </div>
                 </div>
                 <ArrowRight size={16} className="text-muted-foreground group-hover:text-primary transition-colors" />

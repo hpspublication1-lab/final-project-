@@ -135,9 +135,9 @@ export interface DashboardData {
     nextLevelXp: number;
     coinsCount: number;
     streakDays: number;
-    rankPosition: number;
-    cohortTotal: number;
-    percentile: number;
+    rankPosition: number | null;
+    cohortTotal: number | null;
+    percentile: number | null;
     dueFlashcardsCount: number;
     dailyMission: {
       watchLecture: boolean;
