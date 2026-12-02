@@ -2,6 +2,7 @@ import { createServerClient } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
 import { isSuperAdmin } from '@/lib/config/superAdmin';
 import { normalizeRoleType, isStaffRole, isTeacher, isAdmin } from '@/lib/auth/rbac';
+import { adminAreaFor, canOpenAdminPath } from '@/lib/admin/adminAccess';
 
 function getProjectRef(): string {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://placeholder.supabase.co';
@@ -215,67 +216,22 @@ export async function middleware(request: NextRequest) {
       return NextResponse.redirect(url);
     }
 
-    // Restrict payment staff strictly to allowed finance paths
-    if (isPayStaff && !isFullAdmin) {
-      const allowedFinancePaths = [
-        '/admin',
-        '/admin/orders',
-        '/admin/enrollments',
-        '/admin/coupons',
-        '/admin/activation-codes',
-        '/admin/prebookings',
-        '/admin/users',
-      ];
-      const isAllowed = allowedFinancePaths.some((p) => pathname === p || pathname.startsWith(p + '/'));
-      if (!isAllowed) {
-        const url = request.nextUrl.clone();
+    // Each staff role may open only its own admin pages. The lists live in
+    // src/lib/admin/adminAccess.ts, which the admin menu is built from too.
+    const area = adminAreaFor(effectiveRole);
+    if (area && area !== 'full' && !canOpenAdminPath(area, pathname)) {
+      const url = request.nextUrl.clone();
+      if (area === 'finance') {
         url.pathname = '/admin';
         url.search = '?error=finance_role_restricted';
-        return NextResponse.redirect(url);
-      }
-    }
-
-    // Restrict support staff strictly to student support, doubts, leads, and announcements
-    if (isSupport && !isFullAdmin) {
-      const allowedSupportPaths = [
-        '/admin/doubts',
-        '/admin/leads',
-        '/admin/users',
-        '/admin/announcements',
-      ];
-      const isAllowed = allowedSupportPaths.some((p) => pathname === p || pathname.startsWith(p + '/'));
-      if (!isAllowed) {
-        const url = request.nextUrl.clone();
+      } else if (area === 'support') {
         url.pathname = '/staff';
         url.search = '?error=support_role_restricted';
-        return NextResponse.redirect(url);
-      }
-    }
-
-    // Restrict content managers & teachers to academic content modules within /admin
-    if (isContentOrTeacher && !isFullAdmin) {
-      const allowedContentPaths = [
-        '/admin/doubts',
-        '/admin/ai-review',
-        '/admin/uploads',
-        '/admin/questions',
-        '/admin/lessons',
-        '/admin/chapters',
-        '/admin/subjects',
-        '/admin/resources',
-        '/admin/flashcards',
-        '/admin/exams',
-        // CEE visual CMS: these pages hold no data themselves; every read and
-        // write goes through /api/v1/cee/admin, which requires a scoped CEE role.
-        '/admin/cee-visual',
-      ];
-      const isAllowed = allowedContentPaths.some((p) => pathname === p || pathname.startsWith(p + '/'));
-      if (!isAllowed) {
-        const url = request.nextUrl.clone();
+      } else {
         url.pathname = effectiveRole === 'teacher' ? '/teacher' : '/staff';
         url.search = '?error=academic_role_restricted';
-        return NextResponse.redirect(url);
       }
+      return NextResponse.redirect(url);
     }
 
     supabaseResponse.headers.set('X-Robots-Tag', 'noindex, nofollow, noarchive');
