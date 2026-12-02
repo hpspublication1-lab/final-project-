@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { verifyServerPermission } from '@/lib/auth/serverGuard';
 import { createClient } from '@supabase/supabase-js';
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || '';
@@ -6,7 +7,9 @@ const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT
 
 const supabaseAdmin = createClient(supabaseUrl, serviceRoleKey);
 
-export async function GET() {
+export async function GET(req: Request) {
+  const guard = await verifyServerPermission(req, 'admin:access');
+  if (!guard.authorized) return guard.response;
   try {
     const fortyFiveSecsAgo = new Date(Date.now() - 45000).toISOString();
 
