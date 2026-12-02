@@ -1,10 +1,26 @@
 # Signed-in browser checks without a real database
 
 `mock-supabase.mjs` stands in for Supabase auth and REST on `127.0.0.1:54399`.
-It has four staff users (admin, payment staff, support staff, content
-manager), selected by the access token in the session cookie, and returns
-empty data for every table. That makes it possible to render admin pages as
-each role and check menus and access rules, with no production data involved.
+It knows six users (admin, payment staff, support staff, content manager,
+teacher, student), chosen by the access token in the session cookie, and keeps
+an in-memory copy of the made-up sample data in `fixtures.mjs`: two subjects,
+two chapters, six questions, one mock exam, one note and one video. Everything
+is labelled "QA sample", lives only in this process, and is gone when it stops.
+No production data is involved.
+
+The stand-in answers the PostgREST calls the site makes: `eq/neq/gt/gte/lt/lte/
+in/is/like/ilike/not.` filters, `order`, `limit`/`offset`/`Range`, counts,
+single-row reads, inserts, upserts, updates, deletes and a few RPCs. It ignores
+column lists and returns whole rows. To see what a test wrote:
+
+```bash
+curl http://127.0.0.1:54399/__qa/tables/exam_attempts
+QA_LOG=1 node scripts/qa/mock-supabase.mjs   # print every request
+```
+
+The browser scripts open pages with `bypassCSP`, because the site's
+Content-Security-Policy only allows `https://` for the database host and the
+stand-in is plain `http://`. The site's headers are unchanged.
 
 ```bash
 node scripts/qa/mock-supabase.mjs &
@@ -15,7 +31,7 @@ node scripts/qa/admin-menu.browser.mjs   # needs playwright-core and Chrome
 
 ## Signed-in journeys
 
-`journeys.browser.mjs` runs 44 checks in six journeys against such a build:
+`journeys.browser.mjs` runs 58 checks in eight journeys against such a build:
 
 | Journey | What it checks |
 |---|---|
@@ -25,9 +41,12 @@ node scripts/qa/admin-menu.browser.mjs   # needs playwright-core and Chrome
 | J4 teacher | Teacher dashboard has no invented classes or batches; teacher gets the content menu |
 | J5 staff access | Payment, support and content staff open their own pages and are redirected from others |
 | J6 public pages | No invented figures or unconfirmed testimonials; metadata has no "15,000+"; no named reviews for search engines |
+| J7 mock exam | A student takes the sample exam (4 right, 2 wrong); the server scores it 3.5 / 6, the result page shows that, and the attempt is saved for that student |
+| J8 failed submission | The first submit gets a 502: the student is told it was not submitted, the 6 answers are kept, no score is shown, and the retry scores 3.5 |
 
 ```bash
 BASE=http://localhost:4033 node scripts/qa/journeys.browser.mjs   # exits 1 if any check fails
 ```
 
-The stand-in has no data, so journeys that need content (enrolment, a lesson, a mock exam, payment) are not covered yet: they need fixtures or a staging database.
+Not covered yet: enrolment, opening a lesson, and payment. Payment checks wait
+until the Preview Fonepay settings are confirmed as the test merchant.

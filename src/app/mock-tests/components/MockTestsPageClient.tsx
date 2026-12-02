@@ -113,6 +113,9 @@ export default function MockTestsPageClient() {
   const [timeLeft, setTimeLeft] = useState(0);
   const [isOnline, setIsOnline] = useState(true);
   const [submitting, setSubmitting] = useState(false);
+  // Set when the server did not accept the submission. The answers stay on this
+  // device and the student is offered another try; nothing is scored in the browser.
+  const [submitError, setSubmitError] = useState<{ message: string; automatic: boolean } | null>(null);
   const [attemptId, setAttemptId] = useState<string | null>(null);
   const [showSubmitModal, setShowSubmitModal] = useState(false);
   const [nptTime, setNptTime] = useState<string>('');
@@ -472,13 +475,10 @@ export default function MockTestsPageClient() {
     }
   }, [currentIdx, examMode, questions]);
 
-  // Timer: Setup and Countdown
-  useEffect(() => {
-    if (examMode === 'active' && selectedExam && timeLeft === 0) {
-      setTimeLeft(selectedExam.duration * 60);
-    }
-  }, [examMode, selectedExam, timeLeft]);
-
+  // Timer countdown. Both ways into an exam (a fresh start and recovering a saved
+  // session) set the clock before switching to 'active'. Nothing may reset it here:
+  // a reset at 0 ran in the same render as the auto-submit and handed the student
+  // a fresh full clock whenever that submission did not go through.
   useEffect(() => {
     if (examMode !== 'active') return;
     if (timeLeft <= 0) {
@@ -618,6 +618,7 @@ export default function MockTestsPageClient() {
       if (submitting) return;
       setSubmitting(true);
       setShowSubmitModal(false);
+      setSubmitError(null);
 
       const timeTaken = selectedExam ? selectedExam.duration * 60 - timeLeft : 0;
 
@@ -634,7 +635,9 @@ export default function MockTestsPageClient() {
           }),
         });
 
-        const data = await res.json();
+        // A gateway error page is HTML, not JSON: treat it as "no answer" rather than
+        // failing on the parse and reporting a JSON syntax error to the student.
+        const data = await res.json().catch(() => ({}));
 
         // 403 Forbidden: Server Deadline Expired Guard
         if (res.status === 403 && data.isExpired) {
@@ -685,69 +688,23 @@ export default function MockTestsPageClient() {
             );
           }
         } else {
-          throw new Error(data.error || 'Server scoring failed');
+          throw new Error(data.error || `The server could not score the exam (error ${res.status}).`);
         }
       } catch (err) {
-        console.warn('Server scoring API fallback to client scoring:', err);
-        // Resilient fallback scoring
-        let score = 0;
-        let correct = 0;
-        let incorrect = 0;
-        const subjMap: Record<string, { correct: number; incorrect: number; unattempted: number; max: number; net: number }> = {};
-
-        questions.forEach((q) => {
-          if (!subjMap[q.subject]) {
-            subjMap[q.subject] = { correct: 0, incorrect: 0, unattempted: 0, max: 0, net: 0 };
-          }
-          subjMap[q.subject].max += q.marks;
-          const userAns = answers[q.id];
-          if (!userAns) {
-            subjMap[q.subject].unattempted++;
-          } else if (userAns === q.correct_option) {
-            score += q.marks;
-            correct++;
-            subjMap[q.subject].correct++;
-            subjMap[q.subject].net += q.marks;
-          } else {
-            score -= q.negativeMarks;
-            incorrect++;
-            subjMap[q.subject].incorrect++;
-            subjMap[q.subject].net -= q.negativeMarks;
-          }
-        });
-
-        const totalM = selectedExam?.totalMarks || 100;
-        const finalScore = selectedExam?.negativeMarking ? Math.round(score * 100) / 100 : Math.max(0, Math.round(score * 100) / 100);
-        const attempted = correct + incorrect;
-
-        setServerResult({
-          score: finalScore,
-          totalMarks: totalM,
-          percentage: totalM > 0 ? Math.max(0, Math.round((finalScore / totalM) * 100)) : 0,
-          correctAnswers: correct,
-          incorrectAnswers: incorrect,
-          unattempted: questions.length - attempted,
-          accuracy: attempted > 0 ? Math.round((correct / attempted) * 100) : 0,
-          rank: null,
-          percentile: null,
-          notEnoughData: true,
-          totalCandidates: 1,
-          subjectBreakdown: Object.entries(subjMap).map(([subject, val]) => ({
-            subject,
-            totalQuestions: val.correct + val.incorrect + val.unattempted,
-            attempted: val.correct + val.incorrect,
-            correct: val.correct,
-            incorrect: val.incorrect,
-            unattempted: val.unattempted,
-            netScore: Math.round(val.net * 100) / 100,
-            maxMarks: val.max,
-            accuracy: val.correct + val.incorrect > 0 ? Math.round((val.correct / (val.correct + val.incorrect)) * 100) : 0,
-          })),
-          chapterBreakdown: [],
-          weakTopics: ['Review high-yield formula derivations'],
-          recommendations: ['Target weak areas with 15-question chapter drills before attempting another full mock.'],
-          timeTakenSeconds: timeTaken,
-        });
+        // The answer key never reaches the browser, so the browser cannot score the
+        // exam: a score worked out here marked every answer wrong. Keep the attempt
+        // open and the answers saved on this device, and let the student try again.
+        const reason =
+          err instanceof TypeError
+            ? 'The server could not be reached. Check your internet connection.'
+            : err instanceof Error && err.message
+              ? err.message
+              : 'The server could not be reached.';
+        console.warn('Exam submission was not accepted:', err);
+        setSubmitError({ message: reason, automatic: isAutomatic });
+        setSubmitting(false);
+        sonnerToast.error('Your exam was not submitted. Your answers are still saved on this device.');
+        return;
       }
 
       // Cleanup stored active session
@@ -2103,6 +2060,51 @@ export default function MockTestsPageClient() {
                     );
                   })}
                 </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Submission not accepted: answers kept, offer another try */}
+        {submitError && !submitting && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+            <div className="absolute inset-0 bg-black/60 backdrop-blur-xs" />
+            <div
+              role="alertdialog"
+              aria-labelledby="submit-error-title"
+              aria-describedby="submit-error-reason"
+              className="relative bg-card border border-border rounded-3xl p-6 sm:p-8 max-w-md w-full shadow-2xl space-y-5"
+            >
+              <div className="flex items-center gap-3 text-rose-600">
+                <div className="w-12 h-12 rounded-2xl bg-rose-500/10 flex items-center justify-center">
+                  <AlertTriangle size={24} />
+                </div>
+                <h3 id="submit-error-title" className="text-lg font-black text-foreground">
+                  Your exam was not submitted
+                </h3>
+              </div>
+              <p id="submit-error-reason" className="text-sm text-foreground leading-relaxed">
+                {submitError.message}
+              </p>
+              <p className="text-xs text-muted-foreground leading-relaxed">
+                {answeredCount === 1 ? 'Your 1 answer is' : `Your ${answeredCount} answers are`} still saved on this device.
+                Nothing has been scored yet.
+              </p>
+              <div className="flex gap-3 pt-2">
+                {timeLeft > 0 && (
+                  <button
+                    onClick={() => setSubmitError(null)}
+                    className="btn-secondary flex-1 py-3 rounded-2xl text-xs font-bold"
+                  >
+                    Return to Test
+                  </button>
+                )}
+                <button
+                  onClick={() => handleSubmitExam(submitError.automatic)}
+                  className="btn-primary flex-1 py-3 rounded-2xl text-xs font-black flex items-center justify-center gap-2 shadow-md"
+                >
+                  Try Submitting Again
+                </button>
               </div>
             </div>
           </div>

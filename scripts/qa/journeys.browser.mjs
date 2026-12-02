@@ -5,12 +5,13 @@
 //
 // Prints one PASS/FAIL line per check and exits 1 if any check fails.
 import { chromium } from 'playwright-core';
+import { USERS } from './fixtures.mjs';
 
 const BASE = process.env.BASE || 'http://localhost:4033';
 const b64url = (s) => Buffer.from(s).toString('base64url');
 const jwt = (tok) => `${b64url(JSON.stringify({ alg: 'HS256', typ: 'JWT' }))}.${b64url(JSON.stringify({ sub: tok, role: 'authenticated', exp: 4102444800 }))}.${tok}`;
 const cookieValue = (tok) =>
-  'base64-' + b64url(JSON.stringify({ access_token: jwt(tok), token_type: 'bearer', expires_in: 3600, expires_at: 4102444800, refresh_token: 'r', user: { id: 'x' } }));
+  'base64-' + b64url(JSON.stringify({ access_token: jwt(tok), token_type: 'bearer', expires_in: 3600, expires_at: 4102444800, refresh_token: 'r', user: { id: USERS[tok].id, email: USERS[tok].email } }));
 const cookieFor = (tok) => ({ name: 'sb-127-auth-token', value: cookieValue(tok), domain: new URL(BASE).hostname, path: '/' });
 
 const results = [];
@@ -18,7 +19,7 @@ const check = (journey, name, ok, detail = '') => results.push({ journey, name, 
 const browser = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome' });
 
 async function session(tok, { width = 1360, height = 900 } = {}) {
-  const ctx = await browser.newContext({ viewport: { width, height } });
+  const ctx = await browser.newContext({ viewport: { width, height }, bypassCSP: true });
   if (tok) await ctx.addCookies([cookieFor(tok)]);
   const page = await ctx.newPage();
   const errors = [];
@@ -159,6 +160,112 @@ const INVENTED = ['Rank #84', 'Rank #42', '14,200', '18,500', '99.2', '15,000+',
   check(J, 'home page publishes no named reviews to search engines', !meta.includes('Prashant Adhikari'));
   check(J, 'no page errors', v.errors.length === 0, v.errors.slice(0, 2).join(' | '));
   await v.close();
+}
+
+// The sample exam in scripts/qa/fixtures.mjs: six questions, keys A B C D A B,
+// +1 / -0.25. Answering 1-4 right and 5-6 wrong scores 4 - 0.5 = 3.5 of 6.
+const MOCK_DB = process.env.MOCK_DB || 'http://127.0.0.1:54399';
+const QA_KEY = { 1: 'A', 2: 'B', 3: 'C', 4: 'D', 5: 'A', 6: 'B' };
+const QA_WRONG = { 5: 'C', 6: 'D' };
+async function startSampleExam(page) {
+  await page.getByText('QA sample mock (CEE)', { exact: true }).waitFor({ timeout: 60000 });
+  const card = page
+    .locator('div')
+    .filter({ has: page.getByText('QA sample mock (CEE)', { exact: true }) })
+    .filter({ has: page.getByRole('button', { name: /View Instructions/ }) })
+    .last();
+  await card.getByRole('button', { name: /View Instructions/ }).click();
+  await page.getByRole('checkbox').check();
+  await page.getByRole('button', { name: 'Begin Examination' }).click();
+  await page.getByText(/\[QA sample \d\]/).first().waitFor({ timeout: 30000 });
+}
+async function answerSampleExam(page) {
+  const seen = [];
+  for (let i = 0; i < 6; i++) {
+    const stem = await page.getByText(/\[QA sample \d\]/).first().innerText();
+    const n = Number(stem.match(/QA sample (\d)/)[1]);
+    seen.push(n);
+    await page.getByRole('button', { name: new RegExp(`QA option ${QA_WRONG[n] ?? QA_KEY[n]} for ${n}$`) }).click();
+    await page.getByRole('button', { name: /Save & Next/ }).click();
+    await page.waitForTimeout(300);
+  }
+  return seen;
+}
+async function submitSampleExam(page) {
+  await page.getByRole('button', { name: 'Final Submit' }).click();
+  const response = page.waitForResponse((r) => r.url().includes('/api/exams/submit'), { timeout: 30000 });
+  await page.getByRole('button', { name: 'Yes, Submit Exam' }).click();
+  return response;
+}
+const studentAttempts = async () =>
+  (await (await fetch(`${MOCK_DB}/__qa/tables/exam_attempts`)).json()).filter((a) => a.student_id === USERS['tok-student'].id);
+
+// J7 — Mock exam: a student takes the sample exam and the server scores it.
+{
+  const J = 'J7 mock exam';
+  const s = await session('tok-student');
+  s.page.setDefaultTimeout(20000);
+  const before = (await studentAttempts()).length;
+  await s.go('/mock-tests');
+  await startSampleExam(s.page);
+  check(J, 'sample exam opens with its 6 questions', (await s.page.getByRole('button', { name: /^[1-6]$/ }).count()) === 6);
+  const seen = await answerSampleExam(s.page);
+  check(J, 'every question was shown once', [...seen].sort().join('') === '123456', seen.join(','));
+  const r = await submitSampleExam(s.page);
+  const body = await r.json().catch(() => ({}));
+  const res = body.result || body;
+  check(J, 'server accepts the submission', r.status() === 200 && body.success === true, `${r.status()} ${body.error || ''}`);
+  check(J, 'server scores 3.5 of 6 (4 right, 2 wrong)', res.score === 3.5 && res.correctAnswers === 4 && res.incorrectAnswers === 2, JSON.stringify({ score: res.score, c: res.correctAnswers, w: res.incorrectAnswers }));
+  await s.page.getByRole('button', { name: /Back to Mock Tests/ }).waitFor({ timeout: 20000 });
+  const text = await s.page.locator('body').innerText();
+  check(J, 'result page shows the server score', /3\.5/.test(text));
+  const attempts = await studentAttempts();
+  const latest = attempts[attempts.length - 1];
+  check(J, 'attempt saved for this student with that score', attempts.length > before && Number(latest?.score) === 3.5, JSON.stringify(latest || {}).slice(0, 160));
+  check(J, 'no page errors', s.errors.length === 0, s.errors.slice(0, 2).join(' | '));
+  await s.close();
+}
+
+// J8 — Submission fails once: no made-up score, answers kept, retry succeeds.
+{
+  const J = 'J8 failed submission';
+  const s = await session('tok-student');
+  s.page.setDefaultTimeout(20000);
+  let refuseNext = true;
+  await s.page.route('**/api/exams/submit', async (route) => {
+    if (refuseNext) {
+      refuseNext = false;
+      return route.fulfill({ status: 502, contentType: 'text/html', body: '<html>Bad gateway</html>' });
+    }
+    return route.continue();
+  });
+  await s.go('/mock-tests');
+  await startSampleExam(s.page);
+  await answerSampleExam(s.page);
+  const first = await submitSampleExam(s.page);
+  check(J, 'first submission fails (simulated 502)', first.status() === 502, String(first.status()));
+  const panel = s.page.getByRole('alertdialog');
+  await panel.waitFor({ timeout: 10000 }).catch(() => {});
+  check(J, 'student is told the exam was not submitted', await panel.getByText('Your exam was not submitted').isVisible().catch(() => false));
+  const panelText = (await panel.innerText().catch(() => '')).replace(/\s+/g, ' ');
+  check(J, 'the 6 answers are reported as kept', panelText.includes('Your 6 answers are still saved'), panelText.slice(0, 160));
+  const shownResult = await s.page.getByRole('button', { name: /Back to Mock Tests|Retake Examination/ }).count();
+  check(J, 'no score is shown for the failed submission', shownResult === 0);
+  const retryButton = panel.getByRole('button', { name: 'Try Submitting Again' });
+  if (await retryButton.count()) {
+    const retry = s.page.waitForResponse((r) => r.url().includes('/api/exams/submit'), { timeout: 30000 });
+    await retryButton.click();
+    const second = await retry;
+    const body = await second.json().catch(() => ({}));
+    const res = body.result || body;
+    check(J, 'retry is accepted and scores the kept answers 3.5', second.status() === 200 && res.score === 3.5, `${second.status()} ${res.score}`);
+    await s.page.getByRole('button', { name: /Back to Mock Tests/ }).waitFor({ timeout: 20000 }).catch(() => {});
+    check(J, 'result page appears after the retry', (await s.page.getByRole('button', { name: /Back to Mock Tests/ }).count()) > 0);
+  } else {
+    check(J, 'retry is offered', false, 'no "Try Submitting Again" button');
+  }
+  check(J, 'no page errors', s.errors.length === 0, s.errors.slice(0, 2).join(' | '));
+  await s.close();
 }
 
 await browser.close();
