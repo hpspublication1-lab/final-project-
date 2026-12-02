@@ -217,50 +217,50 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Server configuration error' }, { status: 500 });
     }
 
-    const body = await request.json();
-    const {
-      roomId,
-      correctCount: rawCorrect = 0,
-      incorrectCount: rawIncorrect = 0,
-      timeTakenSeconds: rawTime = 0,
-      tabSwitchCount = 0,
-      fastResponseCount = 0,
-    } = body;
+    const body = await request.json().catch(() => ({}));
+    const roomId = typeof body.roomId === 'string' ? body.roomId : '';
+    // Self-reported anti-cheat events can only hurt the reporter, so they are still accepted.
+    const tabSwitchCount = Math.max(0, Number(body.tabSwitchCount) || 0);
+    const fastResponseCount = Math.max(0, Number(body.fastResponseCount) || 0);
 
-    let correctCount = Math.min(10, Math.max(0, Number(rawCorrect) || 0));
-    let incorrectCount = Math.min(10, Math.max(0, Number(rawIncorrect) || 0));
-    let timeTakenSeconds = Math.min(600, Math.max(0, Number(rawTime) || 0));
-
-    if (correctCount + incorrectCount > 10) {
-      incorrectCount = Math.max(0, 10 - correctCount);
+    // A championship match counts only as the server graded it. Scores sent by
+    // the browser are ignored: before this, anyone signed in could post
+    // `{ correctCount: 10 }` ten times a day (with or without a room) and top
+    // the cash-prize leaderboard.
+    if (!roomId) {
+      return NextResponse.json({ error: 'roomId is required: only played battles count.' }, { status: 400 });
     }
 
-    // Authoritative room verification if roomId is provided
-    if (roomId) {
-      const { data: room } = await admin
-        .from('battle_rooms')
-        .select('id, creator_id, opponent_id, status')
-        .eq('id', roomId)
-        .maybeSingle();
+    const { data: room } = await admin
+      .from('battle_rooms')
+      .select('id, creator_id, opponent_id, status')
+      .eq('id', roomId)
+      .maybeSingle();
+    if (!room) {
+      return NextResponse.json({ error: 'Battle not found.' }, { status: 404 });
+    }
+    if (room.creator_id !== user.id && room.opponent_id !== user.id) {
+      return NextResponse.json({ error: 'Unauthorized: User was not a participant in this room' }, { status: 403 });
+    }
 
-      if (room) {
-        if (room.creator_id !== user.id && room.opponent_id !== user.id) {
-          return NextResponse.json({ error: 'Unauthorized: User was not a participant in this room' }, { status: 403 });
-        }
+    const { data: result } = await admin
+      .from('battle_results')
+      .select('correct_answers, incorrect_answers, time_taken_seconds')
+      .eq('room_id', roomId)
+      .eq('player_id', user.id)
+      .maybeSingle();
+    if (!result) {
+      return NextResponse.json(
+        { error: 'This battle has no graded result yet. Submit the match first.', code: 'RESULT_NOT_GRADED' },
+        { status: 409 }
+      );
+    }
 
-        const { data: result } = await admin
-          .from('battle_results')
-          .select('correct_answers, incorrect_answers, time_taken_seconds')
-          .eq('room_id', roomId)
-          .eq('player_id', user.id)
-          .maybeSingle();
-
-        if (result) {
-          correctCount = Math.min(10, Math.max(0, result.correct_answers ?? correctCount));
-          incorrectCount = Math.min(10, Math.max(0, result.incorrect_answers ?? incorrectCount));
-          timeTakenSeconds = Math.min(600, Math.max(0, result.time_taken_seconds ?? timeTakenSeconds));
-        }
-      }
+    const correctCount = Math.min(10, Math.max(0, Number(result.correct_answers) || 0));
+    let incorrectCount = Math.min(10, Math.max(0, Number(result.incorrect_answers) || 0));
+    const timeTakenSeconds = Math.min(600, Math.max(0, Number(result.time_taken_seconds) || 0));
+    if (correctCount + incorrectCount > 10) {
+      incorrectCount = Math.max(0, 10 - correctCount);
     }
 
     const { dateStr } = getNepalCurrentDate();
