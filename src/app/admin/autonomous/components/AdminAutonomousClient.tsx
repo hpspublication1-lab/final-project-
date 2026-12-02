@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import { SWITCHED_OFF } from '@/lib/autonomous/switchedOffMessages';
 import Link from 'next/link';
 import {
   Sparkles,
@@ -45,7 +46,6 @@ interface TerminalLog {
 
 export default function AdminAutonomousClient() {
   const [activeTab, setActiveTab] = useState<'overview' | 'must_solve' | 'codes' | 'questions' | 'reminders'>('overview');
-  const [isRunningMaster, setIsRunningMaster] = useState(false);
   const [logs, setLogs] = useState<TerminalLog[]>([
     {
       id: 'init-1',
@@ -213,85 +213,6 @@ export default function AdminAutonomousClient() {
       .catch(() => null);
   }, []);
 
-  // ── Master Sweep: Run All Autonomous Daemons ───────────────────────────────
-  const handleRunMasterSweep = async () => {
-    setIsRunningMaster(true);
-    addLog('purple', '[Master Sweep] Initiating unified autonomous operations sweep across all sub-systems...');
-    toast.info('Starting Autonomous Operations sweep...');
-
-    try {
-      // Step 1: Mint Cryptographic Vouchers
-      addLog('info', '[Pillar 1] Minting 500 Cryptographic Activation Codes for offline bundles...');
-      const codeRes = await fetch('/api/admin/activation-codes/bulk', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          batchName: 'AUTO-SWEEP-2082',
-          count: 500,
-          plan: 'pro',
-          durationDays: 365,
-          notes: 'Autonomous automated maintenance sweep',
-        }),
-      });
-      const codeData = await codeRes.json();
-      if (codeData.success) {
-        addLog('success', `[Pillar 1 Complete] Batch ${codeData.batchId} created with ${codeData.totalMinted} codes.`);
-        setMintedResult({
-          batchId: codeData.batchId,
-          totalMinted: codeData.totalMinted,
-          csvContent: codeData.csvContent,
-          sampleCodes: codeData.sampleCodes || [],
-        });
-      }
-
-      // Step 2: Research & Ingest Questions
-      addLog('cyan', '[Pillar 2] Running syllabus research sweep and synthesizing 100 CEE High-Yield MCQs...');
-      const qRes = await fetch('/api/admin/ai-content-generator/bulk-mcqs', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          program: 'cee',
-          count: 100,
-          autoPublish: true,
-        }),
-      });
-      const qData = await qRes.json();
-      if (qData.success) {
-        addLog('success', `[Pillar 2 Complete] Batch ${qData.batchId}: Generated ${qData.totalGenerated} MCQs across ${qData.topicsCovered.length} syllabus topics.`);
-        setQuestionsResult({
-          batchId: qData.batchId,
-          program: qData.program,
-          totalGenerated: qData.totalGenerated,
-          totalInserted: qData.totalInserted,
-          topicsCovered: qData.topicsCovered,
-          sampleQuestions: qData.sampleQuestions,
-          csvContent: qData.csvContent,
-        });
-      }
-
-      // Step 3: Dispatch Student Reminders
-      addLog('purple', '[Pillar 3] Scanning student database and dispatching Study Streak & Countdown reminders...');
-      const rRes = await fetch('/api/admin/reminders/dispatch-autonomous', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ triggerType: 'all', dryRun: false }),
-      });
-      const rData = await rRes.json();
-      if (rData.success) {
-        addLog('success', `[Pillar 3 Complete] Dispatched ${rData.totalDispatched} notifications (${rData.whatsAppLinksCount} formatted WhatsApp triggers).`);
-        setReminderResult(rData);
-      }
-
-      addLog('success', '[Master Sweep] All autonomous daemons finished successfully with 0 errors.');
-      toast.success('Autonomous Master Sweep completed successfully!');
-    } catch (err: any) {
-      addLog('warn', `[Master Sweep Error] ${err.message || 'Sweep failure'}`);
-      toast.error('Encountered an issue during master sweep.');
-    } finally {
-      setIsRunningMaster(false);
-    }
-  };
-
   // ── Pillar 1: Mint Bulk Codes Handler ──────────────────────────────────────
   const handleMintCodes = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -430,36 +351,25 @@ export default function AdminAutonomousClient() {
                 <h1 className="text-2xl font-extrabold text-foreground tracking-tight">
                   Autonomous Operations AI Command Center
                 </h1>
-                <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-500 border border-emerald-500/20 flex items-center gap-1.5">
-                  <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                  SERVER DAEMON 24/7 ACTIVE
+                <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-muted text-muted-foreground border border-border">
+                  Automations off
                 </span>
               </div>
               <p className="text-xs sm:text-sm text-muted-foreground">
-                Autonomous server background worker continuously researching syllabus notes, minting 10,000 cryptographic keys, posting MCQs, and dispatching multi-channel student reminders.
+                Bulk activation codes work here. Question generation, automatic reminders and the background worker are switched off until they use real data and human review.
               </p>
             </div>
           </div>
+        </div>
 
-          <div className="flex items-center gap-2.5">
-            <button
-              onClick={handleRunMasterSweep}
-              disabled={isRunningMaster}
-              className="btn-primary flex items-center gap-2 px-5 py-2.5 text-xs sm:text-sm font-bold shadow-lg shadow-primary/20 hover:scale-[1.02] active:scale-[0.98] transition-all"
-            >
-              {isRunningMaster ? (
-                <>
-                  <Loader2 size={16} className="animate-spin" />
-                  Executing Full Autonomous Sweep...
-                </>
-              ) : (
-                <>
-                  <Zap size={16} className="fill-current" />
-                  ⚡ Run Full Autonomous Pipeline Sweep
-                </>
-              )}
-            </button>
-          </div>
+        {/* Why the automations are off (platform audit, 2 Dec 2026) */}
+        <div role="status" className="card-base p-4 border border-amber-500/30 bg-amber-500/5 space-y-2">
+          <p className="text-sm font-bold text-foreground">Question generation, automatic reminders and the background worker are switched off</p>
+          <ul className="text-xs text-muted-foreground list-disc pl-5 space-y-1">
+            <li>{SWITCHED_OFF.questions}</li>
+            <li>{SWITCHED_OFF.reminders}</li>
+            <li>{SWITCHED_OFF.daemon}</li>
+          </ul>
         </div>
 
         {/* ── SERVER BACKGROUND WORKER DAEMON LIVE CONTROL CARD ─────────────── */}
