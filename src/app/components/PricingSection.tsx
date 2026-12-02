@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import { useContentCounts, withCount } from '@/lib/content/contentCounts';
 import Link from 'next/link';
 import { CheckCircle2, X, Star, ArrowRight, ShieldCheck, Flame, MessageCircle } from 'lucide-react';
 import { SUPPORT_CONFIG } from '@/lib/config/support';
@@ -8,6 +9,7 @@ import { SUPPORT_CONFIG } from '@/lib/config/support';
 const WHATSAPP_NUMBER = SUPPORT_CONFIG.whatsappNumber;
 
 export default function PricingSection() {
+  const counts = useContentCounts(); // real question count (was "15,000+")
   const buildWhatsAppUrl = (planName: string, priceStr: string) => {
     const message = `Hi! I need guidance with enrollment for *\${planName}* (\${priceStr}) on Samyak CEE. Please help me get started.`;
     return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
@@ -158,7 +160,7 @@ export default function PricingSection() {
               <ul className="space-y-2.5 text-xs text-muted-foreground pt-4 border-t border-border/60">
                 <li className="flex items-center gap-2 font-medium text-foreground">
                   <CheckCircle2 size={15} className="text-indigo-500 shrink-0" />
-                  <span>15,000+ Topicwise High-Yield MCQs &amp; Solutions</span>
+                  <span>{withCount(counts.practiceQuestions, 'topic-wise MCQs')} &amp; solutions</span>
                 </li>
                 <li className="flex items-center gap-2 font-medium text-foreground">
                   <CheckCircle2 size={15} className="text-indigo-500 shrink-0" />

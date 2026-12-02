@@ -11,8 +11,9 @@ import path from 'node:path';
 const SRC = path.resolve(__dirname, '../../..');
 const BANNED = /15,000\+|15K\+|1,200\+ ?(Sub-Chapter |premium )?(Notes|notes|Summaries)|14,200|18,?500|40,000\+/;
 
-// Components that are not rendered anywhere (listed in docs/platform/PLATFORM_AUDIT.md
-// for removal), and the unpublished review schema.
+// Components that are not rendered anywhere, checked for static and dynamic
+// imports (listed in docs/platform/PLATFORM_AUDIT.md for removal), and the
+// unpublished review schema.
 const NOT_RENDERED = [
   'app/components/StatsSection.tsx',
   'app/components/PlatformFeaturesSection.tsx',
@@ -20,8 +21,6 @@ const NOT_RENDERED = [
   'app/components/MCQPreviewSection.tsx',
   'app/components/FlagshipDemoSection.tsx',
   'app/components/SubjectsSection.tsx',
-  'app/components/FAQSection.tsx',
-  'app/components/PricingSection.tsx',
   'app/student-dashboard/components/CeeDashboardView.tsx',
   'app/student-dashboard/components/TremorKPICards.tsx',
   'app/student-dashboard/components/CollegeAdmissionPredictor.tsx',
@@ -49,6 +48,11 @@ describe('no invented size claims in shown code', () => {
       });
     }
     expect(offenders).toEqual([]);
+  });
+
+  it('the home testimonials stay hidden until confirmed', () => {
+    const t = fs.readFileSync(path.join(SRC, 'app/components/TestimonialsSection.tsx'), 'utf8');
+    expect(t).toMatch(/const SHOW_REVIEWS = false;/);
   });
 
   it('the unconfirmed named reviews are not published on the home page', () => {

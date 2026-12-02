@@ -7,6 +7,8 @@ export const USERS = {
   'tok-finance': { id: '00000000-0000-4000-8000-0000000000a2', email: 'qa.finance@example.test', role: 'payment_staff' },
   'tok-support': { id: '00000000-0000-4000-8000-0000000000a3', email: 'qa.support@example.test', role: 'support_staff' },
   'tok-content': { id: '00000000-0000-4000-8000-0000000000a4', email: 'qa.content@example.test', role: 'content_manager' },
+  'tok-teacher': { id: '00000000-0000-4000-8000-0000000000a5', email: 'qa.teacher@example.test', role: 'teacher' },
+  'tok-student': { id: '00000000-0000-4000-8000-0000000000b1', email: 'qa.student@example.test', role: 'student' },
 };
 const byId = Object.fromEntries(Object.values(USERS).map((u) => [u.id, u]));
 const send = (res, code, body, headers = {}) => {
@@ -27,7 +29,7 @@ http.createServer((req, res) => {
   if (url.pathname === '/rest/v1/user_profiles') {
     const id = (url.searchParams.get('id') || '').replace(/^eq\./, '');
     const u = byId[id];
-    const row = u ? { id: u.id, email: u.email, full_name: u.role, role: u.role, is_admin: u.role === 'admin', is_banned: false } : null;
+    const row = u ? { id: u.id, email: u.email, full_name: 'QA ' + u.role, role: u.role, is_admin: u.role === 'admin', is_banned: false, onboarding_completed: true, target_program: 'cee', subscription_plan: 'free' } : null;
     const wantsObject = String(req.headers.accept || '').includes('vnd.pgrst.object');
     if (wantsObject) return row ? send(res, 200, row) : send(res, 406, { code: 'PGRST116', message: 'no rows' });
     return send(res, 200, row ? [row] : [], { 'content-range': row ? '0-0/1' : '*/0' });

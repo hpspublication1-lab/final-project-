@@ -1,9 +1,11 @@
 'use client';
 
 import React, { useState } from 'react';
+import { useContentCounts, withCount } from '@/lib/content/contentCounts';
 import { ChevronDown } from 'lucide-react';
 
-const FAQS = [
+/** FAQs. The question count is real (it said "15,000+"). */
+const faqsWith = (questions: number | null) => [
   {
     key: 'faq-1',
     q: 'Is Samyak SEE aligned with the official Nepal CDC Curriculum?',
@@ -12,7 +14,7 @@ const FAQS = [
   {
     key: 'faq-2',
     q: 'Is Samyak CEE aligned with the Medical Education Commission (MEC) exam?',
-    a: 'Yes. Our 15,000+ MCQs, sub-chapter notes, and 200-question timed mock exams follow the exact MECEE blueprint for MBBS, BDS, B.Sc Nursing and allied health sciences, including negative marking (-0.25) and subject-wise weighting.',
+    a: `Yes. Our ${withCount(questions, 'MCQs')}, sub-chapter notes, and 200-question timed mock exams follow the exact MECEE blueprint for MBBS, BDS, B.Sc Nursing and allied health sciences, including negative marking (-0.25) and subject-wise weighting.`,
   },
   {
     key: 'faq-3',
@@ -38,6 +40,8 @@ const FAQS = [
 
 export default function FAQSection() {
   const [open, setOpen] = useState<string | null>('faq-1');
+  const counts = useContentCounts();
+  const FAQS = faqsWith(counts.practiceQuestions);
 
   return (
     <section id="faq" className="py-20 bg-muted/20 border-t border-border/60">
