@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { requireArenaSelf } from '@/lib/arena/arenaAuth';
 import { createClient } from '@supabase/supabase-js';
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || '';
@@ -68,6 +69,8 @@ export async function POST(req: Request) {
   try {
     const body = await req.json();
     const { userId, username, displayName, bio, avatarUrl, selectedTitle, featuredAchievements } = body;
+    const auth = await requireArenaSelf(req, userId);
+    if (!auth.ok) return auth.response;
 
     if (!userId) {
       return NextResponse.json({ error: 'Authoritative User ID required' }, { status: 400 });

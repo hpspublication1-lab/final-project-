@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { requireArenaSelf, requireArenaSignedIn } from '@/lib/arena/arenaAuth';
 import { createAdminClient } from '@/lib/supabase/admin';
 
 // In-memory ultra-fast presence registry (sub-millisecond heartbeat)
@@ -8,6 +9,8 @@ export async function POST(req: Request) {
   try {
     const body = await req.json().catch(() => ({}));
     const { userId, status = 'online', roomId = null } = body;
+    const auth = await requireArenaSelf(req, userId);
+    if (!auth.ok) return auth.response;
 
     if (!userId) {
       return NextResponse.json({ error: 'User ID required' }, { status: 400 });
@@ -60,6 +63,8 @@ export async function GET(req: Request) {
   try {
     const { searchParams } = new URL(req.url);
     const userId = searchParams.get('userId');
+    const signedIn = await requireArenaSignedIn(req);
+    if (!signedIn.ok) return signedIn.response;
 
     if (userId) {
       const entry = memoryPresence.get(userId);
