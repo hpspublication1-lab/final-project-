@@ -16,7 +16,7 @@ export const metadata: Metadata = {
     description: courseData.seoDescription,
     url: 'https://samyakcee.com/digital-marketing',
     siteName: 'Samyak CEE Mastery',
-    images: [{ url: '/images/og/digital-marketing-og.jpg', width: 1200, height: 630, alt: courseData.seoTitle }],
+    images: [{ url: '/og-image.png', width: 1200, height: 630, alt: courseData.seoTitle }],
     type: 'website',
   },
 };

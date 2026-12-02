@@ -2,7 +2,10 @@ import type { CourseStat } from '@/lib/content/courseStats';
 export interface CourseCurriculumModule {
   title: string;
   desc: string;
-  lessonsCount: number;
+  /** Fixed lesson count. Leave out when the course's lessons can't be counted. */
+  lessonsCount?: number;
+  /** Subject `name` whose live video-lecture count the page shows instead (courseStats.ts). */
+  subject?: string;
   topics: string[];
 }
 
@@ -116,10 +119,10 @@ export const COURSE_LANDING_DATA: Record<string, CourseLandingConfig> = {
       ],
     },
     curriculum: [
-      { title: 'Botany & Zoology Mastery', desc: 'Plant Anatomy, Taxonomy, Genetics, Human Physiology & Ecology.', lessonsCount: 45, topics: ['Cell Biology & Genetics', 'Plant Physiology & Diversity', 'Human Organ Systems', 'Ecology & Evolution'] },
-      { title: 'Organic & Inorganic Chemistry', desc: 'Reaction Mechanisms, Hydrocarbons, Named Reactions & Periodic Table.', lessonsCount: 40, topics: ['GOC & Reaction Mechanisms', 'Aliphatic & Aromatic Compounds', 'Physical Chemistry Formulas', 'Inorganic Metallurgy'] },
-      { title: 'Entrance Physics & Derivations', desc: 'Mechanics, Heat, Optics, Electricity, Magnetism & Modern Physics.', lessonsCount: 50, topics: ['Mechanics & Rotational Dynamics', 'Optics & Wave Motion', 'Electrostatics & Circuits', 'Modern & Nuclear Physics'] },
-      { title: 'Mental Aptitude Test (MAT)', desc: 'Numerical Reasoning, Logical Patterns, Verbal Fluency & Spatial Test.', lessonsCount: 20, topics: ['Numerical Series & Logic', 'Verbal Reasoning Drills', 'Spatial & Diagram Patterns', 'Speed Calculation Techniques'] },
+      { title: 'Botany & Zoology Mastery', desc: 'Plant Anatomy, Taxonomy, Genetics, Human Physiology & Ecology.', subject: 'biology', topics: ['Cell Biology & Genetics', 'Plant Physiology & Diversity', 'Human Organ Systems', 'Ecology & Evolution'] },
+      { title: 'Organic & Inorganic Chemistry', desc: 'Reaction Mechanisms, Hydrocarbons, Named Reactions & Periodic Table.', subject: 'chemistry', topics: ['GOC & Reaction Mechanisms', 'Aliphatic & Aromatic Compounds', 'Physical Chemistry Formulas', 'Inorganic Metallurgy'] },
+      { title: 'Entrance Physics & Derivations', desc: 'Mechanics, Heat, Optics, Electricity, Magnetism & Modern Physics.', subject: 'physics', topics: ['Mechanics & Rotational Dynamics', 'Optics & Wave Motion', 'Electrostatics & Circuits', 'Modern & Nuclear Physics'] },
+      { title: 'Mental Aptitude Test (MAT)', desc: 'Numerical Reasoning, Logical Patterns, Verbal Fluency & Spatial Test.', subject: 'mental_agility', topics: ['Numerical Series & Logic', 'Verbal Reasoning Drills', 'Spatial & Diagram Patterns', 'Speed Calculation Techniques'] },
     ],
     instructors: [
       { name: 'Dr. Samyak Shrestha', title: 'Chief Medical Educator', credentials: 'MBBS (IOM Maharajgunj), CEE Entrance Specialist', bio: 'Specialist in Human Physiology, High-Yield Botany, and high-frequency entrance MCQ breakdowns.', avatar: '/images/instructors/samyak.jpg' },
@@ -159,9 +162,7 @@ export const COURSE_LANDING_DATA: Record<string, CourseLandingConfig> = {
     gradientBg: 'from-emerald-600 via-teal-600 to-emerald-700',
     themeBorder: 'border-emerald-500/30',
     stats: [
-      { label: 'Video Chapters', value: '147+' },
-      { label: '10-Year Model Papers', value: '500+' },
-      { label: 'SEE Practice MCQs', value: '4,000+' },
+      { label: 'Video Lessons', value: '', live: 'videoLessons' },
       { label: 'Target GPA', value: '4.0' },
     ],
     problemStatement: {
@@ -185,10 +186,10 @@ export const COURSE_LANDING_DATA: Record<string, CourseLandingConfig> = {
       ],
     },
     curriculum: [
-      { title: 'Science (Physics, Chem, Bio, Astronomy)', desc: 'Complete 24 chapter coverage with numerical problems & diagrams.', lessonsCount: 45, topics: ['Force & Pressure', 'Energy & Heat', 'Chemical Reactions', 'Genetics & Universe'] },
-      { title: 'Compulsory Mathematics', desc: 'Algebra, Geometry, Trigonometry, Sets, Arithmetic & Statistics.', lessonsCount: 40, topics: ['Sets & Compound Interest', 'Mensuration & Geometry', 'Trigonometry & Vectors', 'Statistics & Probability'] },
-      { title: 'Optional Mathematics', desc: 'Functions, Polynomials, Matrices, Coordinate Geometry & Transformations.', lessonsCount: 35, topics: ['Functions & Limits', 'Matrices & Determinants', 'Coordinate Geometry', 'Transformation & Vectors'] },
-      { title: 'English & Nepali Grammar', desc: 'Reading Comprehension, Essay Writing, Grammar Drills & Literature.', lessonsCount: 28, topics: ['Grammar Rules & Essay Structure', 'Seen & Unseen Passages', 'व्याकरण र शुद्धलेखन', 'कथा, कविता र निबन्ध'] },
+      { title: 'Science (Physics, Chem, Bio, Astronomy)', desc: 'Chapter coverage with numerical problems & diagrams.', subject: 'compulsory_science', topics: ['Force & Pressure', 'Energy & Heat', 'Chemical Reactions', 'Genetics & Universe'] },
+      { title: 'Compulsory Mathematics', desc: 'Algebra, Geometry, Trigonometry, Sets, Arithmetic & Statistics.', subject: 'compulsory_math', topics: ['Sets & Compound Interest', 'Mensuration & Geometry', 'Trigonometry & Vectors', 'Statistics & Probability'] },
+      { title: 'Optional Mathematics', desc: 'Functions, Polynomials, Matrices, Coordinate Geometry & Transformations.', subject: 'optional_math', topics: ['Functions & Limits', 'Matrices & Determinants', 'Coordinate Geometry', 'Transformation & Vectors'] },
+      { title: 'English & Nepali Grammar', desc: 'Reading Comprehension, Essay Writing, Grammar Drills & Literature.', topics: ['Grammar Rules & Essay Structure', 'Seen & Unseen Passages', 'व्याकरण र शुद्धलेखन', 'कथा, कविता र निबन्ध'] },
     ],
     instructors: [
       { name: 'Pradeep Poudel Sir', title: 'Head of SEE Science', credentials: 'M.Sc. Physics (TU), 12+ Yrs Board Teaching', bio: 'Secondary education specialist in Class 10 Science, Opt Math derivations, and marking rubrics.', avatar: '/images/instructors/pradeep.jpg' },
@@ -214,7 +215,7 @@ export const COURSE_LANDING_DATA: Record<string, CourseLandingConfig> = {
     brandBadge: 'IELTS ACADEMIC & GENERAL TRAINING',
     heroHeadline: 'Build IELTS Skills to Reach Your',
     heroHighlight: 'Target Band 7.5+',
-    heroSubtitle: 'Complete 4-skill preparation with Cambridge test simulations, instant AI Writing score evaluation, and interactive Speaking Test simulator.',
+    heroSubtitle: 'Complete 4-skill preparation with IELTS-format test simulations, instant AI Writing score evaluation, and interactive Speaking Test simulator.',
     primaryCtaText: 'Start IELTS Preparation',
     secondaryCtaText: 'Try AI Band Predictor',
     targetAudience: 'Students and professionals in Nepal preparing for abroad study or migration tests.',
@@ -228,10 +229,9 @@ export const COURSE_LANDING_DATA: Record<string, CourseLandingConfig> = {
     gradientBg: 'from-purple-600 via-indigo-600 to-purple-800',
     themeBorder: 'border-purple-500/30',
     stats: [
-      { label: 'Cambridge Practice Tests', value: '40+' },
+      { label: 'Practice Tests', value: '', live: 'mockTests' },
       { label: 'AI Writing Evaluations', value: 'Unlimited' },
       { label: 'Target Band', value: '7.5+' },
-      { label: 'Speaking Mock Drills', value: '100+' },
     ],
     problemStatement: {
       title: 'Why Students Miss Their Target IELTS Band',
@@ -245,7 +245,7 @@ export const COURSE_LANDING_DATA: Record<string, CourseLandingConfig> = {
     },
     solutionOverview: {
       title: 'Master All 4 IELTS Modules With AI Precision',
-      description: 'Practice real Cambridge exam formats with instant feedback on grammar, coherence, and pronunciation.',
+      description: 'Practice the IELTS exam format with instant feedback on grammar, coherence, and pronunciation.',
       keyFeatures: [
         { title: 'AI Essay Rubric Checker', desc: 'Get immediate score breakdowns for Task 1 & Task 2 on Task Response, Coherence, Lexical Resource & Grammar.', icon: 'Edit' },
         { title: 'Interactive Speaking Simulator', desc: 'Practice cue cards and follow-up questions with live voice evaluation and audio transcript feedback.', icon: 'Mic' },
@@ -254,14 +254,14 @@ export const COURSE_LANDING_DATA: Record<string, CourseLandingConfig> = {
       ],
     },
     curriculum: [
-      { title: 'IELTS Listening Mastery', desc: 'Audio section strategies, map labeling & note completion.', lessonsCount: 15, topics: ['Form & Note Completion', 'Multiple Choice & Matching', 'Section 3 & 4 Complex Dialogues', 'Speed Audio Drills'] },
-      { title: 'IELTS Reading Speed System', desc: 'Skimming, scanning, T/F/NG and paragraph matching.', lessonsCount: 18, topics: ['True/False/Not Given Mastery', 'Matching Headings & Information', 'Summary & Table Completion', 'Time Management Drills'] },
-      { title: 'IELTS Writing Task 1 & 2 Engine', desc: 'Graph analysis & band 8.0 essay templates.', lessonsCount: 22, topics: ['Line, Bar & Pie Chart Analysis', 'Process Diagrams & Maps', 'Task 2 Essay Structures', 'Advanced Lexical Collocations'] },
-      { title: 'IELTS Speaking Confidence', desc: 'Part 1, 2 Cue Card & Part 3 Discussion drills.', lessonsCount: 16, topics: ['Part 1 Fluency & Confidence', 'Part 2 Cue Card Strategy', 'Part 3 Abstract Discussion', 'Pronunciation & Intonation'] },
+      { title: 'IELTS Listening Mastery', desc: 'Audio section strategies, map labeling & note completion.', topics: ['Form & Note Completion', 'Multiple Choice & Matching', 'Section 3 & 4 Complex Dialogues', 'Speed Audio Drills'] },
+      { title: 'IELTS Reading Speed System', desc: 'Skimming, scanning, T/F/NG and paragraph matching.', topics: ['True/False/Not Given Mastery', 'Matching Headings & Information', 'Summary & Table Completion', 'Time Management Drills'] },
+      { title: 'IELTS Writing Task 1 & 2 Engine', desc: 'Graph analysis & band 8.0 essay templates.', topics: ['Line, Bar & Pie Chart Analysis', 'Process Diagrams & Maps', 'Task 2 Essay Structures', 'Advanced Lexical Collocations'] },
+      { title: 'IELTS Speaking Confidence', desc: 'Part 1, 2 Cue Card & Part 3 Discussion drills.', topics: ['Part 1 Fluency & Confidence', 'Part 2 Cue Card Strategy', 'Part 3 Abstract Discussion', 'Pronunciation & Intonation'] },
     ],
     instructors: [
       { name: 'Subash Bhattarai', title: 'Senior English Language Faculty', credentials: 'M.A. English Literature, Certified IELTS Trainer', bio: 'Specialist in Task 2 essay structuring, academic collocations, and speaking fluency drills.', avatar: '/images/instructors/subash.jpg' },
-      { name: 'Coach Aria (AI Assessor)', title: 'AI Speech & Rubric Evaluator', credentials: 'Cambridge IELTS Band Descriptors Calibration', bio: 'Interactive voice persona delivering real-time acoustic and rubric feedback across Fluency, Vocabulary, Grammar, and Pronunciation.', avatar: '/images/instructors/aria.jpg' },
+      { name: 'Coach Aria (AI Assessor)', title: 'AI Speech & Rubric Evaluator', credentials: 'Calibrated to the public IELTS band descriptors', bio: 'Interactive voice persona delivering real-time acoustic and rubric feedback across Fluency, Vocabulary, Grammar, and Pronunciation.', avatar: '/images/instructors/aria.jpg' },
     ],
     testimonials: [
       { name: 'Coach Aria Speaking Engine', role: 'Verified Platform Feature', score: 'Part 1, 2 & 3', text: 'Practice IELTS Speaking cue cards with live voice transcription and rubric feedback calibrated to public Band Descriptors.', avatar: '🎙️' },

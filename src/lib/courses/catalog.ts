@@ -824,7 +824,7 @@ export const CANONICAL_CATALOG: CourseData[] = [
       'Target Band 7.5 to 8.5 across Listening, Reading, Writing, and Speaking.',
     headline: '4-Skill Mastery with AI Speaking Simulator & Automated Essay Rubric Scoring.',
     description:
-      'Structured IELTS preparation featuring real-time AI Speaking cue-card practice (Coach Aria), instant Writing Task 1 & 2 rubric feedback aligned with public IELTS Band Descriptors, and Cambridge-style reading/listening drills.',
+      'Structured IELTS preparation featuring real-time AI Speaking cue-card practice (Coach Aria), instant Writing Task 1 & 2 rubric feedback aligned with public IELTS Band Descriptors, and IELTS-format reading/listening drills.',
     priceNpr: 3490,
     originalPriceNpr: 5990,
     payableNowNpr: 3490,
@@ -885,7 +885,7 @@ export const CANONICAL_CATALOG: CourseData[] = [
     includedFeatures: [
       'Interactive AI Speaking Simulator (Coach Aria) with Transcript Feedback',
       'Writing Task 1 & 2 Automated Band Descriptors Evaluation',
-      'Cambridge-Style Academic & GT Reading/Listening Drills',
+      'IELTS-Format Academic & GT Reading/Listening Drills',
       '10-Module Structured IELTS Classroom & Vocabulary Vault',
     ],
     prerequisites: [
@@ -899,7 +899,7 @@ export const CANONICAL_CATALOG: CourseData[] = [
     teachingAssetStatus: {
       status: 'ready',
       summary:
-        '10-Module IELTS Classroom, Coach Aria Speaking Simulator, Cambridge reading vault, and AI essay evaluator are live.',
+        '10-Module IELTS Classroom, Coach Aria Speaking Simulator, reading practice vault, and AI essay evaluator are live.',
     },
     demoLesson: {
       title: 'IELTS Speaking Part 2 Cue Card & Reading T/F/NG Strategy',
