@@ -1,3 +1,4 @@
+import type { CourseStat } from '@/lib/content/courseStats';
 export interface CourseCurriculumModule {
   title: string;
   desc: string;
@@ -62,7 +63,8 @@ export interface CourseLandingConfig {
   instructors: CourseInstructor[];
   testimonials: CourseTestimonial[];
   faqs: CourseFaqItem[];
-  stats: { label: string; value: string }[];
+  /** `live` tiles are filled from the database by the page (courseStats.ts); `value` is unused for them. */
+  stats: CourseStat[];
 }
 
 export const COURSE_LANDING_DATA: Record<string, CourseLandingConfig> = {
@@ -89,8 +91,8 @@ export const COURSE_LANDING_DATA: Record<string, CourseLandingConfig> = {
     gradientBg: 'from-blue-600 via-indigo-600 to-primary-dark',
     themeBorder: 'border-primary/30',
     stats: [
-      { label: 'CEE Mock Tests', value: '50+' },
-      { label: 'Concept Video Lessons', value: '180+' },
+      { label: 'CEE Mock Tests', value: '', live: 'mockTests' },
+      { label: 'Concept Video Lessons', value: '', live: 'videoLessons' },
       { label: 'AI Doubt Resolution', value: '24/7' },
     ],
     problemStatement: {

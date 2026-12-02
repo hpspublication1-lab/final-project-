@@ -37,6 +37,14 @@ import {
   syncIntermediateAnswers,
 } from '@/lib/exams/examStorage';
 import { cbtStorage, SyncTelemetry } from '@/lib/storage/indexedDbSyncAdapter';
+import { isCatalogExamForCourse } from '@/lib/exams/catalogCourse';
+
+// The rank-predictor card on each result ("35,000+ Verified Benchmark", a
+// scholarship probability, an estimated All-Nepal rank, "Guaranteed ... seat")
+// comes from a fixed table that assumes a 200-mark paper, so shorter tests were
+// judged as if out of 200, and nothing backs the benchmark figure. Hidden by the
+// owner on 2 Dec 2026 until real cutoffs and data exist. Set to true to show it.
+const SHOW_RANK_PREDICTOR = false;
 
 interface ExamMCQ {
   id: string;
@@ -219,22 +227,7 @@ export default function MockTestsPageClient() {
   // The built-in catalog is CEE's and SEE's. Before, every course that wasn't SEE
   // was shown the CEE tests — IELTS, IOE, Lok Sewa and NEB students included.
   const catalogForCourse = (all: MockExam[], course: string): MockExam[] =>
-    all.filter((e) => {
-      if (course === 'see_class_10') {
-        return e.category === 'see_model' || e.category === 'see_subject' || e.id.startsWith('see-') || e.isFreeDiagnostic;
-      }
-      if (course === 'cee_medical') {
-        return (
-          e.category === 'cee_full_200' ||
-          e.category === 'cee_subject' ||
-          e.category === 'chapter_test' ||
-          e.category === 'scheduled_test' ||
-          e.category === 'practice_test' ||
-          e.id.startsWith('cee-')
-        );
-      }
-      return false;
-    });
+    all.filter((e) => isCatalogExamForCourse(e, course));
 
   // Fetch exams from database and merge with canonical catalog
   useEffect(() => {
@@ -2279,7 +2272,7 @@ export default function MockTestsPageClient() {
           </div>
 
           {/* All-Nepal Rank (ANR) Predictor & Government Scholarship Probability Card */}
-          {canonicalId !== 'see_class_10' && ceeMeritProjection && (
+          {SHOW_RANK_PREDICTOR && canonicalId !== 'see_class_10' && ceeMeritProjection && (
             <div className={`p-6 sm:p-8 rounded-3xl border shadow-sm space-y-5 ${ceeMeritProjection.bgClass}`}>
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border/60 pb-4">
                 <div className="flex items-center gap-3">
