@@ -162,7 +162,7 @@ const programsWith = (questions: number | null): AcademicProgram[] => [
     subtitle: 'Target Band 8.0+ & Python Coding',
     description: 'Specialized masterclasses in IELTS Speaking & Writing with AI band descriptors, alongside modern Python programming and digital skills.',
     highlights: [
-      'AI Speaking simulator modeled on Cambridge descriptors',
+      'AI Speaking simulator scored against the public IELTS band descriptors',
       'Real-time automated writing grammar & vocabulary grading',
       'Python coding for absolute beginners to automation',
       'International certificate upon verified completion'

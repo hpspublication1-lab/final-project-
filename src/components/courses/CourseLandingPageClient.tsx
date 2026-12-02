@@ -429,7 +429,10 @@ export default function CourseLandingPageClient({ course }: { course: CourseLand
                       >
                         <div className="space-y-1">
                           <span className="text-[10px] font-bold uppercase tracking-wider text-primary font-mono">
-                            MODULE {i + 1} · {mod.lessonsCount} LESSONS
+                            MODULE {i + 1}
+                            {typeof mod.lessonsCount === 'number' && mod.lessonsCount > 0
+                              ? ` · ${mod.lessonsCount} ${mod.lessonsCount === 1 ? 'LESSON' : 'LESSONS'}`
+                              : ''}
                           </span>
                           <h3 className="text-base font-bold text-foreground">{mod.title}</h3>
                           <p className="text-xs text-muted-foreground">{mod.desc}</p>
