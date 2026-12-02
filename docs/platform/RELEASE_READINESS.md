@@ -1,6 +1,14 @@
 # Release readiness
 
-## Recommended: ship one release candidate
+## Released 2 Dec 2026: release candidate rc1 (PRs #8, #10–#16) is live as `dpl_6MArWtJGAFnm6pKLup3Gx83hZMgG`
+
+## Waiting for approval
+| Change | PR | Tests | Preview | Risk |
+|---|---|---|---|---|
+| Codes extend plans; /results hidden; live counts | #17 | 871 unit | READY; counts endpoint returns 151 / 297 | Low. The pop-up will show the real, lower numbers |
+| Admin menu for every role; payment-staff fix | #18 | 873 unit; 44/44 browser checks as 4 roles | building | Low. Layout change on all admin pages; payment staff lose pages they were never meant to have |
+
+## Previously: ship one release candidate
 `release/platform-fixes-rc1` (`f54239d`) merges PRs #8, #10, #11, #12, #13, #14, #15 and #16 on top of production, with no conflicts.
 - **Checks:** 860 unit tests pass, the type check is clean and the build succeeds.
 - **Browser smoke:** passes at desktop and mobile sizes.

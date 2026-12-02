@@ -54,3 +54,20 @@ Changes made under the Master Platform Reorganisation directive. Each entry link
 ### Corrections to the Phase 1 report
 - S7 (battle answers sent to the browser) was a false positive: the route strips them.
 - "Join Live" works (click bubbles to the card); "View Details" is in a component that isn't rendered; the account "Download" button belonged to the invented study-materials list, not purchases.
+
+## 2 December 2026, evening — production release
+- Owner approved (multiple-choice answers): deploy all 8 fixes. PRs #8, #10, #11, #12, #13, #14, #15, #16 merged into `recovery/production-nov12` (`12a0218`). That tree is identical to the tested release candidate (0 files differ).
+- Production deployment `dpl_6MArWtJGAFnm6pKLup3Gx83hZMgG`, live on samyakcee.com.
+  - Checked: `/api/arena/admin` and activation-code minting answer 401; mock tests and the championship board load; no runtime errors after release.
+  - Rollback: `dpl_HXjBFwFx4rb8FEuT3Juhzj33Fqpj`.
+
+### PR #17 `fix/redeem-extend-results-popup` (owner decisions)
+- Activation codes add days to an active plan and keep the higher plan. A plan with no end date is never replaced.
+- `/results` hides the named students until they are confirmed.
+- The welcome pop-up uses live counts from `/api/public/content-counts`. On the preview these are **151 notes** (the site claimed 1,200+) and **297 video lectures** (claimed 300+).
+- **Tests:** 11 new; 871 passed.
+
+### PR #18 `feat/admin-menu` (owner's next priority)
+- One admin menu for every staff role, built from the same rules the middleware enforces.
+- Fixes S14: payment staff could open every admin page.
+- **Tests:** 13 new; 873 passed. Browser: 44/44 menu checks as four roles at desktop and phone sizes, using `scripts/qa` (a local stand-in for Supabase auth with empty data).
