@@ -19,3 +19,18 @@ Changes made under the Master Platform Reorganisation directive. Each entry link
 - `scripts/audit/render-docs.mjs`: renders the route and API tables.
 - Reports in `docs/platform/`: PLATFORM_AUDIT, FEATURE_INVENTORY, ROUTE_ARCHITECTURE, BUTTON_FUNCTIONALITY_MATRIX, API_INTEGRATION_REPORT, SECURITY_AUDIT, DATABASE_INTEGRITY_REPORT, ADMIN_ARCHITECTURE, RELEASE_READINESS.
 - No application code changed on this branch.
+
+### Security — PR #10 `fix/dependency-advisories`
+- next 15.5.18 → 15.5.29, eslint-config-next → 15.5.29, zod → 4.6.7, `npm audit fix` (non-breaking). Production-dependency advisories 21 → 9; critical 2 → 0.
+- **Tests:** tsc clean; 775 passed / 41 skipped (unchanged); `next build` OK. Preview `dpl_AkU9aqrF8WttDSEQ2sPUJLQABZ2s`: home, courses, mock tests 200; signed-out `/student-dashboard` and `/admin` redirect to their sign-in pages.
+
+### Activation codes — PR #11 `fix/activation-codes`
+- Bulk route requires `coupons:manage` (was refusing everyone); single-code form generated server-side with Web Crypto and a checksum; failed or partial saves reported honestly; legacy codes redeemable; atomic single-use lock; code released if the plan upgrade fails; 5 attempts/minute.
+- **Tests:** 15 new (14 fail on old code); 790 passed / 41 skipped.
+
+### Autonomous console — PR #12 `fix/autonomous-console`
+- Question generation, automatic reminders and the background worker answer 423 (switched off) with the reason; routes check real permissions; console no longer claims "24/7 active" or "0 errors"; master sweep removed.
+- **Tests:** 5 new; 780 passed / 41 skipped.
+
+### Process note
+- While smoke-testing the PR #10 preview (which runs today's production code against the production database), `/api/arena/admin` was called by mistake and returned real student names and IDs. Nothing was stored or repeated. It confirms S1 is exploitable on the live site. Unpatched endpoints are not to be called again.
