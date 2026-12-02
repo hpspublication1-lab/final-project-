@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useRef } from 'react';
+import { useContentCounts, withCount } from '@/lib/content/contentCounts';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import AppLogo from '@/components/ui/AppLogo';
@@ -312,6 +313,7 @@ export default function DashboardLayout({
   const displayName = profile?.full_name?.split(' ')?.[0] || user?.email?.split('@')?.[0] || 'Student';
   const roleName = profile?.role_name || (profile?.subscription_plan && profile.subscription_plan !== 'free' ? 'Paid Student' : 'Free Student');
 
+  const contentCounts = useContentCounts(); // real question count (was "15,000+")
   const searchableLinks = [
     { title: 'Learning Track Gate (Switch Program / Course Stream)', href: '/gate', category: 'Global Navigation' },
     { title: 'CEE Medical Entrance Super Target Batch 2026', href: '/courses/cee-mbbs-mastery-2026', category: 'Flagship Course' },
@@ -334,7 +336,7 @@ export default function DashboardLayout({
     { title: 'Compulsory Science (Physics, Chemistry, Biology)', href: '/subjects?subject=science', category: 'SEE Subject' },
     { title: 'Compulsory Mathematics (Algebra, Geometry)', href: '/subjects?subject=mathematics', category: 'SEE Subject' },
     { title: 'Optional Mathematics (Vectors, Trigonometry)', href: '/subjects?subject=opt_math', category: 'SEE Subject' },
-    { title: 'Practice 15,000+ Topicwise MCQs', href: '/practice', category: 'Practice' },
+    { title: `Practice ${withCount(contentCounts.practiceQuestions, 'topic-wise MCQs')}`, href: '/practice', category: 'Practice' },
     { title: 'Full-Length Timed Mock Exams (-0.25 Marking)', href: '/mock-tests', category: 'Assessment' },
     { title: 'Personalized Mistakes Notebook & Revision', href: '/mistake-analyser', category: 'Revision' },
     { title: 'Daily Study Plan & Tasks', href: '/study-plan', category: 'Planning' },

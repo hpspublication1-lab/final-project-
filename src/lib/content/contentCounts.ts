@@ -2,7 +2,9 @@
 
 import { useEffect, useState } from 'react';
 
-export type ContentCounts = { notes: number | null; videoLectures: number | null; practiceQuestions: number | null };
+import type { ContentCounts } from './contentCountLabels';
+
+export { withCount, type ContentCounts } from './contentCountLabels';
 
 let cached: Promise<ContentCounts> | null = null;
 const UNKNOWN: ContentCounts = { notes: null, videoLectures: null, practiceQuestions: null };
@@ -21,9 +23,4 @@ export function useContentCounts(): ContentCounts {
     };
   }, []);
   return counts;
-}
-
-/** "1,184 Sub-Chapter Notes", or just "Sub-Chapter Notes" when the count is unknown or zero. */
-export function withCount(count: number | null, label: string): string {
-  return typeof count === 'number' && count > 0 ? `${count.toLocaleString('en-US')} ${label}` : label;
 }

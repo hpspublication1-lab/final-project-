@@ -187,7 +187,7 @@ export const COURSES_MAP: Record<CanonicalCourseId, ProgramDetails> = {
     tagline: 'Nepal Medical Education Commission (MECEE) Entrance Exam',
     badge: 'MBBS · BDS · B.Sc Nursing',
     description:
-      'Ace Nepal Medical Entrance with 15,000+ topic-wise MCQs, 200-question timed MEC mock exams, real-time 2-player battle arena, and high-yield notes.',
+      'Ace Nepal Medical Entrance with topic-wise MCQs, 200-question timed MEC mock exams, real-time 2-player battle arena, and high-yield notes.',
     badgeBg: 'bg-indigo-500/10 dark:bg-indigo-500/20',
     badgeText: 'text-indigo-600 dark:text-indigo-400',
     accentColor: 'border-indigo-500 text-indigo-600',
@@ -200,7 +200,7 @@ export const COURSES_MAP: Record<CanonicalCourseId, ProgramDetails> = {
       { name: 'Mental Agility (MAT)', icon: 'Brain', chaptersCount: 12, description: 'Numerical, Verbal & Abstract Reasoning' },
     ],
     keyFeatures: [
-      '15,000+ Verified CEE MCQs',
+      'Topic-wise CEE MCQ bank',
       'MEC 200-Question Mock Simulations',
       'Real-time 2-Player Battle Arena',
       'SM-2 Spaced Repetition Flashcards',

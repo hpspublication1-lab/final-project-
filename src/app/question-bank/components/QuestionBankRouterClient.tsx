@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import { useContentCounts, withCount } from '@/lib/content/contentCounts';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { useProgram, normalizeCourseId } from '@/contexts/ProgramContext';
@@ -10,6 +11,7 @@ import { GraduationCap, Stethoscope, ArrowRight, BookOpen, Zap, Layers, Sparkles
 import DashboardLayout from '@/components/DashboardLayout';
 
 export default function QuestionBankRouterClient() {
+  const counts = useContentCounts(); // real question count (was "15,000+")
   const router = useRouter();
   const searchParams = useSearchParams();
   const { program, setProgram } = useProgram();
@@ -137,7 +139,7 @@ export default function QuestionBankRouterClient() {
                 </h2>
               </div>
               <p className="text-xs text-muted-foreground leading-relaxed">
-                15,000+ topic-wise MCQs with negative marking simulations, MEC past question archives, and AI-driven weak area recommendations.
+                {withCount(counts.practiceQuestions, 'topic-wise MCQs')} with negative marking simulations, MEC past question archives, and AI-driven weak area recommendations.
               </p>
               <ul className="space-y-2 text-xs text-muted-foreground font-medium pt-2 border-t border-border/60">
                 <li className="flex items-center gap-2">

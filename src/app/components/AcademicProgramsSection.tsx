@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import { useContentCounts, withCount } from '@/lib/content/contentCounts';
 import Link from 'next/link';
 import {
   Stethoscope,
@@ -35,7 +36,8 @@ interface AcademicProgram {
   isPopular?: boolean;
 }
 
-const PROGRAMS: AcademicProgram[] = [
+/** Program cards. The CEE card uses the real question count (it said "15,000+"). */
+const programsWith = (questions: number | null): AcademicProgram[] => [
   {
     id: 'cee-medical',
     category: 'medical',
@@ -46,10 +48,10 @@ const PROGRAMS: AcademicProgram[] = [
     badgeStyle: 'bg-primary/10 text-primary border-primary/20',
     title: 'CEE Medical Entrance',
     subtitle: 'MBBS / BDS / B.Sc Nursing / B.Pharm',
-    description: 'Authentic 200-question timed CBT exam simulation with -0.25 negative marking, 15,000+ topicwise MCQs, and high-yield clinical mnemonics.',
+    description: `Authentic 200-question timed CBT exam simulation with -0.25 negative marking, ${withCount(questions, 'topicwise MCQs')}, and high-yield clinical mnemonics.`,
     highlights: [
       '200Q Timed CBT with exact MEC blueprint',
-      '15,000+ MCQs with step-by-step rationales',
+      `${withCount(questions, 'MCQs')} with step-by-step rationales`,
       'Daily live batches & recorded HD lecture vault',
       '24/7 AI Medical Doubt Saarthi & Mistake Log'
     ],
@@ -175,7 +177,8 @@ const PROGRAMS: AcademicProgram[] = [
 export default function AcademicProgramsSection() {
   const [activeFilter, setActiveFilter] = useState<'all' | 'medical' | 'board' | 'engineering' | 'civil_service' | 'skills'>('all');
 
-  const filteredPrograms = PROGRAMS.filter(
+  const counts = useContentCounts();
+  const filteredPrograms = programsWith(counts.practiceQuestions).filter(
     (p) => activeFilter === 'all' || p.category === activeFilter
   );
 

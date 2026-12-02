@@ -176,7 +176,7 @@ export async function GET(req: NextRequest) {
     ).join('')}
 
     <div style="background: #1e1b4b; color: #ffffff; border-radius: 12px; padding: 24px; text-align: center; margin-top: 40px;">
-      <h3 style="margin: 0 0 8px 0; color: #ffffff;">Want full interactive access to all 15,000+ CEE MCQs &amp; 24/7 AI Tutor?</h3>
+      <h3 style="margin: 0 0 8px 0; color: #ffffff;">Want full interactive access to the CEE MCQ bank &amp; 24/7 AI Tutor?</h3>
       <p style="color: #cbd5e1; font-size: 14px; margin: 0 0 16px 0;">Join thousands of students preparing on Nepal's premier CEE platform.</p>
       <a href="https://samyakcee.com/courses" style="display: inline-block; background: #6366f1; color: #ffffff; text-decoration: none; padding: 12px 28px; border-radius: 8px; font-weight: 700; font-size: 14px;">
         Explore Samyak CEE Mastery →

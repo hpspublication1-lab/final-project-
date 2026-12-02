@@ -1,5 +1,7 @@
 import React from 'react';
 import type { Metadata, Viewport } from 'next';
+import { getContentCounts } from '@/lib/content/contentCountsServer';
+import { withCount } from '@/lib/content/contentCountLabels';
 import localFont from 'next/font/local';
 import '../styles/tailwind.css';
 import { Toaster } from 'sonner';
@@ -68,11 +70,16 @@ function getMetadataBase(): URL {
   return new URL('http://localhost:4028');
 }
 
-export const metadata: Metadata = {
+/** Site-wide metadata. The question count is real (it said "15,000+ verified MCQs"). */
+export async function generateMetadata(): Promise<Metadata> {
+  const { practiceQuestions } = await getContentCounts();
+  const mcqs = withCount(practiceQuestions, 'practice MCQs');
+  return {
+
   metadataBase: new URL('https://samyakcee.com'),
   title: 'Samyak CEE — Nepal\'s Premier Medical & Entrance Examination Platform',
   description:
-    'Master Nepal\'s CEE (MBBS/BDS), SEE Class 10, and Board Exams. Authentic 200-question timed CBT simulation with -0.25 negative marking, 15,000+ verified MCQs, and 24/7 AI-guided mastery.',
+    `Master Nepal's CEE (MBBS/BDS), SEE Class 10, and Board Exams. Authentic 200-question timed CBT simulation with -0.25 negative marking, ${mcqs}, and 24/7 AI-guided mastery.`,
   keywords: [
     'Samyak CEE',
     'CEE Medical Entrance Preparation Nepal',
@@ -100,7 +107,7 @@ export const metadata: Metadata = {
     siteName: 'Samyak CEE — Medical & Entrance Examination Platform',
     title: 'Samyak CEE — Nepal\'s Premier Medical & Entrance Examination Platform',
     description:
-      'Authentic 200-question timed CBT simulation with -0.25 negative marking, 15,000+ verified MCQs, and 24/7 AI-guided mastery.',
+      `Authentic 200-question timed CBT simulation with -0.25 negative marking, ${mcqs}, and 24/7 AI-guided mastery.`,
     images: [
       {
         url: '/og-image.png',
@@ -114,14 +121,15 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'Samyak CEE — Nepal\'s Premier Medical & Entrance Examination Platform',
     description:
-      'Authentic 200-question timed CBT simulation with -0.25 negative marking, 15,000+ verified MCQs, and 24/7 AI-guided mastery.',
+      `Authentic 200-question timed CBT simulation with -0.25 negative marking, ${mcqs}, and 24/7 AI-guided mastery.`,
     images: ['/og-image.png'],
   },
   robots: {
     index: true,
     follow: true,
   },
-};
+  };
+}
 
 import { ProgramProvider } from '@/contexts/ProgramContext';
 

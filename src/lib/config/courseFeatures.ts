@@ -142,7 +142,7 @@ export const COURSE_PORTAL_CONFIGS: Record<CanonicalCourseId, CoursePortalConfig
       { id: 'mat', name: 'Mental Agility (MAT)', icon: 'Brain', chaptersCount: 12, weightage: '20 Qs · 20 Marks', color: 'text-purple-500' },
     ],
     quickActions: [
-      { key: 'qa-practice', label: '15,000+ CEE MCQs', desc: 'Filter by chapter & difficulty', href: '/practice', iconName: 'Zap', badge: '15K+ Qs' },
+      { key: 'qa-practice', label: 'CEE MCQ bank', desc: 'Filter by chapter & difficulty', href: '/practice', iconName: 'Zap', badge: 'MCQs' },
       { key: 'qa-mock', label: '200-Q Timed MEC Mock', desc: '180 min simulation with negative marks', href: '/mock-tests', iconName: 'FileText', badge: 'FULL MOCK' },
       { key: 'qa-battle', label: '1v1 Battle Arena', desc: 'Real-time 2-player matchmaking', href: '/battle-arena', iconName: 'Swords', badge: 'LIVE MATCH' },
       { key: 'qa-flashcards', label: 'SM-2 Flashcards', desc: 'Spaced repetition high-yield recall', href: '/flashcards', iconName: 'Brain' },

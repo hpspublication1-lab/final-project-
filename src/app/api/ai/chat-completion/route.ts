@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { completion } from '@rocketnew/llm-sdk';
 import { createClient } from '@/lib/supabase/server';
+import { getContentCounts } from '@/lib/content/contentCountsServer';
+import { withCount } from '@/lib/content/contentCountLabels';
 import { enforceRateLimit as enforceSharedRateLimit } from '@/lib/security/rateLimiter';
 
 const API_KEYS: Record<string, string | undefined> = {
@@ -154,9 +156,17 @@ export async function POST(request: NextRequest) {
     const lastMsg = messages[messages.length - 1]?.content ?? 'question';
 
     // Inject Realtime Context into System Prompt
+    // Real counts, so the tutor never repeats made-up figures to students
+    // (it was told "15,000+ Database MCQs").
+    const counts = await getContentCounts().catch(() => null);
+    const platformState = [
+      withCount(counts?.videoLectures ?? null, 'video lectures'),
+      withCount(counts?.practiceQuestions ?? null, 'practice MCQs'),
+      '2-player Battle Arena',
+    ].join(', ');
     const realtimeInstruction = `\n\n[REALTIME SYSTEM CONTEXT]
 - Current Server Time: ${new Date().toISOString()}
-- Realtime Platform State: Samyak CEE & SEE Mastery Platform (292 Bunny.net HD Video Lectures, 15,000+ Database MCQs, 2-Player Realtime Battle Arena).`;
+- Realtime Platform State: Samyak CEE & SEE Mastery Platform (${platformState}).`;
 
 
 

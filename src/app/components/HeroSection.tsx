@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import { useContentCounts, withCount } from '@/lib/content/contentCounts';
 import Link from 'next/link';
 import {
   ArrowRight,
@@ -27,6 +28,7 @@ import {
 import InteractiveParticleConstellation from '@/components/3d/InteractiveParticleConstellation';
 
 export default function HeroSection() {
+  const counts = useContentCounts(); // real question count (was "15,000+")
   // Interactive Product Showcase State
   const [activeTab, setActiveTab] = useState<'cbt' | 'arena' | 'saarthi' | 'radar'>('cbt');
   const [selectedOption, setSelectedOption] = useState<number | null>(null);
@@ -88,7 +90,7 @@ export default function HeroSection() {
 
           {/* Subtitle */}
           <p className="text-base sm:text-lg text-muted-foreground leading-relaxed max-w-2xl mx-auto font-medium">
-            The authentic examination engine built strictly around Nepal&apos;s <strong>Medical Education Commission (MEC)</strong> and <strong>CDC rubrics</strong>. 15,000+ verified MCQs, full 200-question timed CBT simulation with -0.25 negative marking, and 24/7 AI-guided mastery.
+            The authentic examination engine built strictly around Nepal&apos;s <strong>Medical Education Commission (MEC)</strong> and <strong>CDC rubrics</strong>. {withCount(counts.practiceQuestions, 'practice MCQs')}, full 200-question timed CBT simulation with -0.25 negative marking, and 24/7 AI-guided mastery.
           </p>
 
           {/* Primary & Secondary CTA Buttons */}
@@ -524,8 +526,10 @@ export default function HeroSection() {
         {/* ── 4 STAT HIGHLIGHT COUNTERS ── */}
         <div aria-label="Platform deliverables" className="pt-12 max-w-4xl mx-auto grid grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-6 text-center">
           <div className="p-4 rounded-2xl bg-card border border-border/80 shadow-xs">
-            <div className="text-2xl sm:text-3xl font-black text-foreground">15,000+</div>
-            <div className="text-xs text-muted-foreground font-medium mt-1">Verified MCQs</div>
+            <div className="text-2xl sm:text-3xl font-black text-foreground">
+              {typeof counts.practiceQuestions === 'number' && counts.practiceQuestions > 0 ? counts.practiceQuestions.toLocaleString('en-US') : 'MCQ'}
+            </div>
+            <div className="text-xs text-muted-foreground font-medium mt-1">{counts.practiceQuestions ? 'Practice MCQs' : 'Practice bank'}</div>
           </div>
           <div className="p-4 rounded-2xl bg-card border border-border/80 shadow-xs">
             <div className="text-2xl sm:text-3xl font-black text-primary">200-Q</div>

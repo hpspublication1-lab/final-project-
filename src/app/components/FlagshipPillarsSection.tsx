@@ -20,7 +20,7 @@ const PILLARS = [
     icon: BookOpen,
     iconColor: 'text-emerald-500',
     iconBg: 'bg-emerald-500/10 border-emerald-500/20',
-    title: '15,000+ Question & Past Paper Bank',
+    title: 'Question & Past Paper Bank',
     tag: 'VERIFIED CURRICULUM',
     description: 'Master every chapter with authentic NEB 10-year board questions (1, 2, 3, 4 marks) and MECEE entrance-standard high-yield MCQs.',
     bullets: ['Chapter-wise question segregation', 'Step-by-step marking rubrics', 'Printable A4 question sets'],

@@ -54,7 +54,7 @@ const COURSE_FEATURES = [
 ];
 
 const APP_FEATURES = [
-  { icon: BookOpen, label: '15,000+ MCQs with explanations', color: 'text-bio', bg: 'bg-bio-light' },
+  { icon: BookOpen, label: 'MCQs with explanations', color: 'text-bio', bg: 'bg-bio-light' },
   { icon: Bot, label: 'AI Tutor — 24/7 doubt solving', color: 'text-chem', bg: 'bg-chem-light' },
   { icon: Swords, label: 'Real-time 2-player Battle Arena', color: 'text-error', bg: 'bg-error-light' },
   { icon: Video, label: 'Samyak Guru App video lectures', color: 'text-physics', bg: 'bg-physics-light' },
@@ -80,7 +80,7 @@ const FAQS = [
   },
   {
     q: 'How do I get immediate access to the app while waiting?',
-    a: 'The moment your NPR 300 deposit is confirmed via Fonepay, we automatically activate 90 days of full CEE AI Pro platform access so you can immediately practice 15,000+ MCQs, take grand mocks, and use the AI doubt solver right away.'
+    a: 'The moment your NPR 300 deposit is confirmed via Fonepay, we automatically activate 90 days of full CEE AI Pro platform access so you can immediately practise the MCQ bank, take grand mocks, and use the AI doubt solver right away.'
   },
 ];
 

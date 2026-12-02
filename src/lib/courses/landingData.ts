@@ -71,11 +71,11 @@ export const COURSE_LANDING_DATA: Record<string, CourseLandingConfig> = {
     canonicalSlug: 'cee-medical-entrance',
     routePath: '/cee-medical-entrance',
     seoTitle: 'CEE Medical Entrance Preparation | Samyak',
-    seoDescription: 'Prepare smarter for Nepal MEC CEE Medical Entrance Exam with 15,000+ past paper MCQs, full mock exams, chapter video lessons, and 24/7 AI Doubt Solver.',
+    seoDescription: 'Prepare smarter for Nepal MEC CEE Medical Entrance Exam with past paper MCQs, full mock exams, chapter video lessons, and 24/7 AI Doubt Solver.',
     brandBadge: 'NEPAL MEC CEE 2026 ENTRANCE',
     heroHeadline: 'Prepare Smarter for',
     heroHighlight: 'CEE Medical Entrance',
-    heroSubtitle: 'Master Physics, Chemistry, Biology & MAT with 15,000+ high-yield MCQs, real exam simulator, chapter video lectures, and instant 24/7 AI Tutor feedback.',
+    heroSubtitle: 'Master Physics, Chemistry, Biology & MAT with high-yield MCQs, real exam simulator, chapter video lectures, and instant 24/7 AI Tutor feedback.',
     primaryCtaText: 'Start CEE Preparation',
     secondaryCtaText: 'Explore Course Curriculum',
     targetAudience: 'Grade 12 Graduates & CEE Droppers aiming for MBBS, BDS, B.Sc. Nursing & Paramedical scholarship seats in Nepal.',
@@ -89,7 +89,6 @@ export const COURSE_LANDING_DATA: Record<string, CourseLandingConfig> = {
     gradientBg: 'from-blue-600 via-indigo-600 to-primary-dark',
     themeBorder: 'border-primary/30',
     stats: [
-      { label: 'Past MCQs & Derivations', value: '15,000+' },
       { label: 'CEE Mock Tests', value: '50+' },
       { label: 'Concept Video Lessons', value: '180+' },
       { label: 'AI Doubt Resolution', value: '24/7' },
@@ -108,7 +107,7 @@ export const COURSE_LANDING_DATA: Record<string, CourseLandingConfig> = {
       title: 'The Complete Samyak CEE Mastery System',
       description: 'Built specifically for Nepal CEE entrance pattern, combining expert faculty lectures with AI precision diagnostics.',
       keyFeatures: [
-        { title: '15,000+ CEE Question Bank', desc: 'Chapterwise MCQs tagged with past CEE/IOM/MOE exam years and detailed explanations.', icon: 'BookOpen' },
+        { title: 'CEE Question Bank', desc: 'Chapterwise MCQs tagged with past CEE/IOM/MOE exam years and detailed explanations.', icon: 'BookOpen' },
         { title: 'Real CEE Arena Simulator', desc: 'Timed mock exams with authentic -0.25 negative marking and live ELO student leaderboard.', icon: 'Zap' },
         { title: '24/7 AI Medical Doubt Solver', desc: 'Snap or type any tough Physics/Chemistry derivation for step-by-step guidance instantly.', icon: 'Bot' },
         { title: 'Weak-Topic Engine', desc: 'Automatic breakdown of chapters where you lose marks so you revise targeted content.', icon: 'Target' },
@@ -126,7 +125,7 @@ export const COURSE_LANDING_DATA: Record<string, CourseLandingConfig> = {
     ],
     testimonials: [
       { name: '200-Q Timed Mock Simulator', role: 'Verified Platform Feature', score: '-0.25 Marking', text: 'Full-length 3-hour MECEE simulations with +1.0 correct scoring, -0.25 negative marking, and chapter-by-chapter accuracy breakdowns.', avatar: '🩺' },
-      { name: '15,000+ Topicwise Question Bank', role: 'Verified Platform Feature', score: 'PCB + MAT', text: 'Organized across Zoology, Botany, Chemistry, Physics, and MAT with step-by-step rationales and spaced-repetition bookmarks.', avatar: '🧬' },
+      { name: 'Topicwise Question Bank', role: 'Verified Platform Feature', score: 'PCB + MAT', text: 'Organized across Zoology, Botany, Chemistry, Physics, and MAT with step-by-step rationales and spaced-repetition bookmarks.', avatar: '🧬' },
     ],
     faqs: [
       { question: 'Is this aligned with the latest MEC CEE 2026 syllabus?', answer: 'Yes! All MCQs, mock tests, and weightages strictly follow the official Medical Education Commission (MEC) Nepal syllabus.' },

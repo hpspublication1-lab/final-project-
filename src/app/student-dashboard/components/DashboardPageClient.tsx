@@ -511,7 +511,7 @@ export default function DashboardPageClient() {
                 Free Starter Preview Active
               </p>
               <p className="text-[11px] sm:text-xs text-muted-foreground mt-0.5">
-                Upgrade to unlock all 15,000+ past questions, daily interactive live batches, and AI grading.
+                Upgrade to unlock the full question bank, daily interactive live batches, and AI grading.
               </p>
             </div>
           </div>

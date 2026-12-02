@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import { useContentCounts, withCount } from '@/lib/content/contentCounts';
 import Link from 'next/link';
 import PublicNav from '@/components/PublicNav';
 import HomepageFooter from '@/app/components/HomepageFooter';
@@ -9,6 +10,7 @@ import { CheckCircle2, X, ArrowRight, ShieldCheck, MessageCircle, HelpCircle } f
 import { SUPPORT_CONFIG } from '@/lib/config/support';
 
 export default function DedicatedPricingPage() {
+  const counts = useContentCounts(); // real question count (was "15,000+")
   const courses = getAllCourses();
   const seeCourse = courses.find((c) => c.slug === 'see-class-10-board-topper-batch') || courses[0];
   const ceeCourse = courses.find((c) => c.slug === 'cee-mbbs-mastery-2026') || courses[1];
@@ -157,7 +159,7 @@ export default function DedicatedPricingPage() {
                 <ul className="space-y-2.5 text-xs text-muted-foreground pt-4 border-t border-border/60">
                   <li className="flex items-center gap-2 font-medium text-foreground">
                     <CheckCircle2 size={15} className="text-indigo-500 shrink-0" />
-                    <span>15,000+ Topicwise High-Yield MCQs &amp; Rationales</span>
+                    <span>{withCount(counts.practiceQuestions, 'topic-wise MCQs')} &amp; rationales</span>
                   </li>
                   <li className="flex items-center gap-2 font-medium text-foreground">
                     <CheckCircle2 size={15} className="text-indigo-500 shrink-0" />

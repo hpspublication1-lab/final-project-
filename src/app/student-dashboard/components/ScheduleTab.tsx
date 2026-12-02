@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import { useContentCounts } from '@/lib/content/contentCounts';
 import Link from 'next/link';
 import {
   Radio,
@@ -40,6 +41,7 @@ export default function ScheduleTab({
   handleClaimDailyMission,
   setActiveTab,
 }: ScheduleTabProps) {
+  const contentCounts = useContentCounts(); // real question count (was "15,000+")
   const completedCount = Object.values(completedTasks).filter(Boolean).length;
   const totalTasksCount = data.todayStudyPlan.tasks.length;
 
@@ -413,9 +415,11 @@ export default function ScheduleTab({
             <span className="w-8 h-8 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-sm font-bold">
               <Zap size={16} />
             </span>
-            <span className="text-[9px] font-mono font-bold uppercase text-emerald-600 dark:text-emerald-400">
-              15,000+
-            </span>
+            {typeof contentCounts.practiceQuestions === 'number' && contentCounts.practiceQuestions > 0 && (
+              <span className="text-[9px] font-mono font-bold uppercase text-emerald-600 dark:text-emerald-400">
+                {contentCounts.practiceQuestions.toLocaleString('en-US')}
+              </span>
+            )}
           </div>
           <div className="mt-2 space-y-0.5">
             <h4 className="text-xs font-bold text-foreground group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">

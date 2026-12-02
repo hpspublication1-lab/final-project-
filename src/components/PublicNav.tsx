@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useRef } from 'react';
+import { useContentCounts, withCount } from '@/lib/content/contentCounts';
 import Link from 'next/link';
 import AppLogo from '@/components/ui/AppLogo';
 import {
@@ -18,6 +19,7 @@ interface PublicNavProps {
 }
 
 export default function PublicNav({ isDark, onToggleDark, announcementHeight = 0 }: PublicNavProps) {
+  const counts = useContentCounts(); // real question count (was "15,000+")
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrollY, setScrollY] = useState(0);
   const [authed, setAuthed] = useState<boolean | null>(null);
@@ -106,8 +108,8 @@ export default function PublicNav({ isDark, onToggleDark, announcementHeight = 0
       badge: '200Q Mocks',
     },
     {
-      title: '15,000+ Question Bank',
-      desc: 'Chapter-wise high-yield MCQs, past papers & step-by-step rationales',
+      title: 'Question Bank',
+      desc: `${withCount(counts.practiceQuestions, 'chapter-wise MCQs')}, past papers & step-by-step rationales`,
       href: '/practice',
       icon: Zap,
       color: 'text-amber-500 bg-amber-500/10 border-amber-500/20',

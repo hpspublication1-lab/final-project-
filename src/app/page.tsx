@@ -3,7 +3,6 @@ import HomepageClient from './components/HomepageClient';
 import {
   getFeaturedCoursesSchema,
   getProductPricingSchema,
-  getTestimonialsReviewsSchema,
   getHomepageFAQSchema,
 } from '@/lib/seo/structuredData';
 
@@ -11,7 +10,9 @@ export default function HomePage() {
   const schemas = [
     getFeaturedCoursesSchema(),
     getProductPricingSchema(),
-    getTestimonialsReviewsSchema(),
+    // getTestimonialsReviewsSchema() is not published: its named five-star
+    // reviews have no record of the students or their consent (owner decision
+    // for /results, 2 Dec 2026, applies here too). Re-add once confirmed.
     getHomepageFAQSchema(),
   ];
 

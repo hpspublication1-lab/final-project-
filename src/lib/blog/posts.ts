@@ -59,7 +59,7 @@ export const BLOG_POSTS: BlogPost[] = [
       "Nepal Medical Entrance"
     ],
     "courseCta": {
-      "title": "Crack CEE Medical with 15,000+ MCQs & Past Papers",
+      "title": "Crack CEE Medical with MCQs & Past Papers",
       "description": "Join the Samyak CEE Mastery Batch with topic-wise video lectures, negative-marking mock tests, and 24/7 AI Doubt Solver.",
       "buttonText": "Explore CEE Course & Batches",
       "buttonHref": "/courses?sector=cee",
@@ -121,7 +121,7 @@ export const BLOG_POSTS: BlogPost[] = [
       "Botany & Zoology"
     ],
     "courseCta": {
-      "title": "Practice 15,000+ Topic-Wise Medical MCQs",
+      "title": "Practice Topic-Wise Medical MCQs",
       "description": "Filter questions by marks, difficulty, and past year trends. Complete with instant explanations and AI error analysis.",
       "buttonText": "Start Free CEE Practice",
       "buttonHref": "/practice",
