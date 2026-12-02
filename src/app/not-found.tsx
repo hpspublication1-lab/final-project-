@@ -1,9 +1,13 @@
 import React from 'react';
 import Link from 'next/link';
+import { getContentCounts } from '@/lib/content/contentCountsServer';
+import { withCount } from '@/lib/content/contentCountLabels';
 import PageTransitionWrapper from '@/components/PageTransitionWrapper';
 import { Home, BookOpen, Zap, ClipboardList, AlertTriangle, HelpCircle, ArrowLeft } from 'lucide-react';
 
-export default function NotFound() {
+export default async function NotFound() {
+  // Real question count (was "15,000+").
+  const { practiceQuestions } = await getContentCounts();
   return (
     <PageTransitionWrapper>
       <div className="min-h-screen flex flex-col items-center justify-center bg-background px-4 py-16 text-foreground">
@@ -47,7 +51,7 @@ export default function NotFound() {
                 <Zap size={16} />
               </div>
               <p className="text-xs font-bold text-foreground">Practice MCQs</p>
-              <p className="text-[10px] text-muted-foreground">15,000+ Question Bank</p>
+              <p className="text-[10px] text-muted-foreground">{withCount(practiceQuestions, 'questions')}</p>
             </Link>
 
             <Link

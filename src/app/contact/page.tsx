@@ -408,7 +408,7 @@ export default function ContactPage() {
                 <span>Verified Education Institution</span>
               </div>
               <p className="text-xs text-muted-foreground">
-                Registered in Nepal. Empowering over 15,000+ students across all 7 provinces for board exams and medical entrance mastery.
+                Registered in Nepal. Helping students across Nepal prepare for board exams and medical entrance.
               </p>
             </div>
           </div>

@@ -148,7 +148,7 @@ export function getFeaturedCoursesSchema() {
           '@id': `${BASE_URL}/courses?sector=cee#course`,
           name: 'CEE Medical Entrance Complete Mastery Batch',
           description:
-            'MEC CEE Medical entrance preparation with 15,000+ topic-wise MCQs, high-yield physics/chemistry/zoology/botany/MAT video lectures, and weekly full-length computer-based mock exams.',
+            'MEC CEE Medical entrance preparation with topic-wise MCQs, high-yield physics/chemistry/zoology/botany/MAT video lectures, and weekly full-length computer-based mock exams.',
           provider: {
             '@type': 'EducationalOrganization',
             name: 'Samyak Guru',
@@ -269,6 +269,7 @@ export function getProductPricingSchema() {
 /**
  * 5. Testimonials & Student Reviews Schema
  */
+/** NOT PUBLISHED until the named reviews are confirmed real, with consent (see src/app/page.tsx). */
 export function getTestimonialsReviewsSchema() {
   return {
     '@context': 'https://schema.org',

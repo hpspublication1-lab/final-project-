@@ -238,8 +238,8 @@ export const EMAIL_TEMPLATES: Record<string, { subject: string; render: (ctx: Em
             🎓 What You Get with Samyak CEE Mastery:
           </h3>
           <ul style="margin: 0; padding-left: 20px; font-size: 14px; color: #CBD5E1; line-height: 1.9;">
-            <li><strong>15,000+ Verified CEE MCQs</strong> with step-by-step solutions</li>
-            <li><strong>1,200+ Sub-Chapter High-Yield Notes</strong> (Bio, Chem, Physics, MAT)</li>
+            <li><strong>Topic-wise CEE MCQs</strong> with step-by-step solutions</li>
+            <li><strong>Sub-Chapter High-Yield Notes</strong> (Bio, Chem, Physics, MAT)</li>
             <li><strong>24/7 AI Live Teacher Avatar &amp; Doubt Solver</strong> (Instant help)</li>
             <li><strong>Real-Time 2-Player Battle Arena</strong> for entrance speed</li>
             <li><strong>Weekly Full-Length 200-Mark Saturday Mock Exams</strong> with national percentiles</li>
@@ -307,7 +307,7 @@ export const EMAIL_TEMPLATES: Record<string, { subject: string; render: (ctx: Em
           Hi ${ctx.firstName}, traditional coaching institutes in Kathmandu charge Rs. 35,000 to Rs. 50,000+ for crowded halls where asking doubts is nearly impossible.
         </p>
         <p style="margin: 0 0 20px 0; font-size: 15px; color: #CBD5E1;">
-          With <strong>Samyak CEE</strong>, you get full 1-year access to all classes, 15,000+ MCQs, 24/7 AI tutor help, and full mock exams at a fraction of the cost.
+          With <strong>Samyak CEE</strong>, you get full 1-year access to all classes, the MCQ bank, 24/7 AI tutor help, and full mock exams at a fraction of the cost.
         </p>
 
         <div style="text-align: center; margin: 28px 0;">

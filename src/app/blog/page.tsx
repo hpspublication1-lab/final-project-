@@ -217,7 +217,7 @@ export default function BlogHubPage() {
             Ready to Accelerate Your SEE, CEE &amp; IELTS Scores?
           </h2>
           <p className="text-sm sm:text-base text-white/80 max-w-xl mx-auto">
-            Join over 15,000+ students mastering topics with 24/7 AI Tutors, video lectures, and live mock exams.
+            Master topics with 24/7 AI Tutors, video lectures, and live mock exams.
           </p>
           <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
             <Link

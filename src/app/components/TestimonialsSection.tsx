@@ -68,7 +68,16 @@ const REVIEWS: StudentReview[] = [
   },
 ];
 
+/**
+ * Hidden until confirmed (owner decision for /results, 2 Dec 2026). These
+ * named students and results (e.g. "CEE Merit Rank #48") have no record of
+ * the students, their results or their consent. Set to true only once each
+ * review is confirmed real, with permission.
+ */
+const SHOW_REVIEWS = false;
+
 export default function TestimonialsSection() {
+  if (!SHOW_REVIEWS) return null;
   return (
     <section id="success" aria-label="Student Success Stories" className="py-20 sm:py-28 bg-muted/20 border-t border-border/60">
       <div className="max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8 xl:px-10 space-y-14">

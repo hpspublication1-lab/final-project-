@@ -307,7 +307,7 @@ export const CANONICAL_CATALOG: CourseData[] = [
       'Target 160–180+ Marks & Merit Scholarship Rank in MBBS, BDS, B.Sc. Nursing, and Paramedical streams.',
     headline: 'Comprehensive MECEE Medical Entrance Preparation with Verified Faculty & Mock Engine.',
     description:
-      '15,000+ topic-wise MCQs with step-by-step rationales, 200-question timed mock exams with authentic -0.25 negative marking, high-yield sub-chapter notes across Physics, Chemistry, Botany, Zoology & MAT, and 24/7 AI medical doubt resolution.',
+      'Topic-wise MCQs with step-by-step rationales, 200-question timed mock exams with authentic -0.25 negative marking, high-yield sub-chapter notes across Physics, Chemistry, Botany, Zoology & MAT, and 24/7 AI medical doubt resolution.',
     priceNpr: 7990,
     originalPriceNpr: 14990,
     payableNowNpr: 7990,
@@ -396,7 +396,7 @@ export const CANONICAL_CATALOG: CourseData[] = [
       },
     ],
     includedFeatures: [
-      '15,000+ Topicwise High-Yield MCQs with Step-by-Step Rationales',
+      'Topicwise High-Yield MCQs with Step-by-Step Rationales',
       '200-Question Timed Mock Exams with -0.25 Negative Marking',
       'Topic Accuracy, Time-Use Breakdown & Mistake Analyser',
       'Sub-Chapter High-Yield Revision Notes (Bio, Chem, Physics, MAT)',
@@ -415,7 +415,7 @@ export const CANONICAL_CATALOG: CourseData[] = [
     teachingAssetStatus: {
       status: 'partial_blocker',
       summary:
-        '15,000+ MCQ Practice Engine, 200-Q Timed Mock Simulator, Chapter Revision Notes, SM-2 Flashcards, and AI Doubt Solver are live now.',
+        'MCQ Practice Engine, 200-Q Timed Mock Simulator, Chapter Revision Notes, SM-2 Flashcards, and AI Doubt Solver are live now.',
       blockerNote:
         'DRM-signed CEE video lecture streams (BUNNY_TOKEN_KEY) and live 100ms classroom broadcast rooms are pending production credentials.',
     },
@@ -592,12 +592,12 @@ export const CANONICAL_CATALOG: CourseData[] = [
     title: 'CEE AI Pro Self-Paced Annual Pass',
     badge: 'SELF-PACED PASS · 365 DAYS',
     targetStudent:
-      'Self-study CEE aspirants and Grade 11/12 students who want full access to the 15,000+ MCQ bank, mock exams, notes, and AI tutor without live evening classes.',
+      'Self-study CEE aspirants and Grade 11/12 students who want full access to the MCQ bank, mock exams, notes, and AI tutor without live evening classes.',
     examOutcome:
       'Year-round self-paced mastery across all 200-mark MECEE subjects with unlimited mock practice.',
-    headline: 'Full Year Self-Paced Access to 15,000+ MCQs, Unlimited Mocks & AI Doubt Solver.',
+    headline: 'Full Year Self-Paced Access to the MCQ Bank, Unlimited Mocks & AI Doubt Solver.',
     description:
-      'Designed for disciplined self-study students. Includes complete digital chapter notes, 15,000+ past & model MCQs, unlimited 200-question timed mocks, SM-2 spaced repetition flashcards, and 75 daily AI tutor requests for a full year (also available as a 30-day monthly pass at NPR 600).',
+      'Designed for disciplined self-study students. Includes complete digital chapter notes, past & model MCQs, unlimited 200-question timed mocks, SM-2 spaced repetition flashcards, and 75 daily AI tutor requests for a full year (also available as a 30-day monthly pass at NPR 600).',
     priceNpr: 5400,
     originalPriceNpr: 7200,
     payableNowNpr: 5400,
@@ -633,7 +633,7 @@ export const CANONICAL_CATALOG: CourseData[] = [
     },
     curriculum: [
       {
-        moduleTitle: 'Self-Paced Digital Notes & 15,000+ Chapterwise MCQ Bank',
+        moduleTitle: 'Self-Paced Digital Notes & Chapterwise MCQ Bank',
         topicsCount: 112,
         topics: [
           'All 112 Chapters across Zoology, Botany, Chemistry, Physics & MAT',
@@ -646,7 +646,7 @@ export const CANONICAL_CATALOG: CourseData[] = [
     ],
     includedFeatures: [
       '365 Days Access to All CEE Chapter Notes & Formula Sheets',
-      '15,000+ Topicwise MCQs with Instant Step-by-Step Rationales',
+      'Topicwise MCQs with Instant Step-by-Step Rationales',
       'Unlimited 200-Question Timed Mocks (-0.25 Negative Marking)',
       '75 Daily AI Tutor & Mistake Diagnosis Queries',
       'SM-2 Spaced Repetition Flashcards & Study Planner',
@@ -682,7 +682,7 @@ export const CANONICAL_CATALOG: CourseData[] = [
     faqs: [
       {
         q: 'What is the difference between the Self-Paced Pass (NPR 5,400) and the CEE Super Target Batch (NPR 7,990)?',
-        a: 'The Self-Paced Pass gives you 365 days of access to all digital notes, 15,000+ MCQs, mock tests, and the AI Doubt Solver. The Super Target Batch (NPR 7,990) adds live faculty masterclasses and cohort mentoring.',
+        a: 'The Self-Paced Pass gives you 365 days of access to all digital notes, the MCQ bank, mock tests, and the AI Doubt Solver. The Super Target Batch (NPR 7,990) adds live faculty masterclasses and cohort mentoring.',
       },
       {
         q: 'Is there a monthly option if I do not want an annual pass?',

@@ -645,7 +645,7 @@ export const STUDENT_GROUP_OFFERS: Record<StudentGroupId, StudentGroupOffer> = {
       summary:
         'Larger practice bank, full-length test series, structured teaching, additional adaptive practice and mentoring.',
       features: [
-        'Massive 15,000+ reviewed MCQ question bank with in-depth distractor breakdowns',
+        'Reviewed MCQ question bank with in-depth distractor breakdowns',
         '25 full-length 200-question MEC timed mock examinations with video solutions',
         'Structured daily live teaching with faculty from IOM and leading institutes',
         'Adaptive practice engine that drills your individual weakest subtopics',
