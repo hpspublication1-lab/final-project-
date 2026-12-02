@@ -524,7 +524,17 @@ export default function MockTestsPageClient() {
       if (json.success && Array.isArray(json.questions) && json.questions.length > 0) {
         setQuestions(json.questions);
         setQuestionsLoading(false);
+        if (json.shortfall) {
+          toast(`This test has ${json.questions.length} questions for now: that's all the published questions available.`);
+        }
         return true;
+      }
+
+      if (json.success && Array.isArray(json.questions) && json.questions.length === 0) {
+        // Not a network problem: there are simply no published questions yet.
+        toast.error('No questions have been published for this test yet.');
+        setQuestionsLoading(false);
+        return false;
       }
 
       throw new Error(json.error || 'No questions available for this examination.');
