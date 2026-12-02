@@ -49,6 +49,8 @@ interface StepDraft {
   /** null: the layers students have on by default */
   visibleLayers: string[] | null;
   highlight: string[];
+  /** Step settings this editor doesn't edit (cross-section, flows, cycle, labels…), kept as they are. */
+  extra?: Record<string, unknown>;
 }
 interface TourDraft {
   key: string;
@@ -78,13 +80,17 @@ function fromManifest(m: Manifest | null) {
     ? {
         key: s.key,
         title: s.title,
-        steps: s.steps.map((st, i) => ({
-          caption: st.caption,
-          seconds: i < s.steps.length - 1 ? Math.max(1, Math.round((s.steps[i + 1].atMs - st.atMs) / 1000)) : 5,
-          camera: (st.camera as CameraPose | undefined) ?? null,
-          visibleLayers: st.visibleLayers ?? null,
-          highlight: st.highlight ?? [],
-        })),
+        steps: s.steps.map((st, i) => {
+          const { atMs: _atMs, caption: _caption, camera: _camera, visibleLayers: _visible, highlight: _highlight, ...extra } = st;
+          return {
+            caption: st.caption,
+            seconds: i < s.steps.length - 1 ? Math.max(1, Math.round((s.steps[i + 1].atMs - st.atMs) / 1000)) : 5,
+            camera: (st.camera as CameraPose | undefined) ?? null,
+            visibleLayers: st.visibleLayers ?? null,
+            highlight: st.highlight ?? [],
+            extra,
+          };
+        }),
       }
     : null;
   return { parts, layers, tour, initialCamera: (m?.model?.initialCamera as CameraPose | undefined) ?? null };
@@ -153,7 +159,12 @@ export default function ManifestEditor({
     if (!base) return null;
     let at = 0;
     const steps = (tour?.steps ?? []).map((st) => {
+      const keptExtra = { ...(st.extra ?? {}) } as Record<string, unknown>;
+      // A see-through layer that has since been removed is dropped, like visibleLayers.
+      if (Array.isArray(keptExtra.ghostLayers)) keptExtra.ghostLayers = (keptExtra.ghostLayers as string[]).filter((k) => layers.some((l) => l.key === k));
+      if (Array.isArray(keptExtra.labels)) keptExtra.labels = (keptExtra.labels as string[]).filter((id) => parts.some((pt) => pt.id === id));
       const out = {
+        ...keptExtra,
         atMs: at,
         caption: st.caption.trim(),
         ...(st.camera ? { camera: st.camera } : {}),
@@ -166,6 +177,10 @@ export default function ManifestEditor({
     return {
       ...base,
       model: {
+        // Flows, sections and the cycle aren't edited here; keep them as they are.
+        ...(base?.model?.flows ? { flows: base.model.flows } : {}),
+        ...(base?.model?.sections ? { sections: base.model.sections } : {}),
+        ...(base?.model?.cycle ? { cycle: base.model.cycle } : {}),
         format: 'glb',
         ...(initialCamera ? { initialCamera } : {}),
         layers: layers.map((l) => ({ key: l.key, label: l.label.trim(), nodeNames: l.nodeNames, visibleByDefault: l.visibleByDefault })),

@@ -65,17 +65,32 @@ def valve_group(name):
             return label
     raise SystemExit(f"valve part names no valve: {name}")
 
-# Display colours only (no anatomical claim): by layer, warm for arteries, cool for veins as the source's systems say.
-COLOURS = {
-    "heart-wall": (0.70, 0.33, 0.30, 1.0),
-    "chambers": (0.86, 0.55, 0.50, 1.0),
-    "valves": (0.93, 0.88, 0.74, 1.0),
-    "papillary-muscles": (0.62, 0.25, 0.24, 1.0),
-    "coronary-arteries": (0.80, 0.14, 0.16, 1.0),
-    "cardiac-veins": (0.25, 0.32, 0.72, 1.0),
-    "great-vessels-arterial": (0.78, 0.18, 0.18, 1.0),
-    "great-vessels-venous": (0.22, 0.30, 0.68, 1.0),
+# Display colours, given as sRGB and stored linear (glTF base colours are linear).
+# Blood follows the usual teaching convention: deoxygenated blue, oxygenated red.
+def srgb(hex_):
+    c = [int(hex_[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+    return tuple(round(((x + 0.055) / 1.055) ** 2.4 if x > 0.04045 else x / 12.92, 4) for x in c) + (1.0,)
+
+SRGB = {
+    "heart-wall": "#9E3B33",
+    "cavity-right": "#4F6BD0",
+    "cavity-left": "#C8403C",
+    "valves": "#EADFC8",
+    "papillary-muscles": "#8E2F2A",
+    "coronary-arteries": "#D3302B",
+    "cardiac-veins": "#4A5CC4",
+    "blood-deoxy": "#5670CF",
+    "blood-oxy": "#CF3B36",
 }
+COLOURS = {k: srgb(v) for k, v in SRGB.items()}
+DEOXY_VESSELS = {"Superior vena cava", "Inferior vena cava", "Pulmonary trunk", "Right pulmonary artery", "Left pulmonary artery"}
+
+def colour_key(name: str, cat: str) -> str:
+    if cat == "great-vessels":
+        return "blood-deoxy" if name in DEOXY_VESSELS else "blood-oxy"
+    if cat == "chambers":
+        return "cavity-right" if "right" in name.lower() else "cavity-left"
+    return cat
 
 def mesh_arrays(p):
     b = chunks[p["chunk"]]
@@ -123,7 +138,7 @@ valve_children: "OrderedDict[str, list[int]]" = OrderedDict()
 top_level: list = []
 for name, group in by_name.items():
     cat = category(group[0])
-    key = cat if cat != "great-vessels" else ("great-vessels-arterial" if group[0]["system"] == "arterial" else "great-vessels-venous")
+    key = colour_key(name, cat)
     prims = []
     for p in group:
         pos, nrm, idx = mesh_arrays(p)
@@ -208,9 +223,22 @@ for layer in summary["layers"]:
 # ── Player manifest ─────────────────────────────────────────────────────────
 # Labels are the dataset's names. No explanations: teaching text must come from
 # an author and pass expert review, so every part says that instead.
+# Readable ids for names too long for a 64-character key.
+ID_ALIASES = {
+    "Trunk of anterior interventricular branch of left coronary artery": "anterior-interventricular-artery",
+    "Conus branch of anterior interventricular branch of left coronary artery": "conus-branch-of-anterior-interventricular-artery",
+    "Diagonal branch of anterior descending branch of left coronary artery": "diagonal-branch-of-left-anterior-descending-artery",
+    "First right anterior branch of anterior interventricular branch of left coronary artery": "first-right-anterior-branch-of-anterior-interventricular-artery",
+    "Second right anterior branch of anterior interventricular branch of left coronary artery": "second-right-anterior-branch-of-anterior-interventricular-artery",
+    "Third right anterior branch of anterior interventricular branch of left coronary artery": "third-right-anterior-branch-of-anterior-interventricular-artery"
+}
+
 def slug(name: str) -> str:
+    if name in ID_ALIASES:
+        return ID_ALIASES[name]
     s = re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")
-    return s[:64].rstrip("-")
+    assert len(s) <= 64, f"id too long, add an alias: {name}"
+    return s
 
 fma_of = {}
 for i in ids:
@@ -223,53 +251,152 @@ def node_centre(name: str):
         pts = np.concatenate([p for p, _, _ in node_points[name]])
     return ((pts.min(axis=0) + pts.max(axis=0)) / 2).round(3).tolist()
 
+DRAFT = json.loads((Path(__file__).resolve().parents[3] / "content/cee-visual-pilot/heart/draft/heart-lesson.draft.json").read_text())
+
 hotspots = []
 for layer in summary["layers"]:
     for name in layer["nodeNames"]:
-        fma = fma_of.get(name)
-        hotspots.append({
-            "id": slug(name),
-            "label": name,
-            "targetNode": name,
-            "explanation": (f"Name from BodyParts3D 4.0 ({fma}). " if fma else "Name from BodyParts3D 4.0. ")
-            + "Teaching text has not been written yet; it needs expert review.",
-        })
+        hid = slug(name)
+        if hid not in DRAFT["hotspotExplanations"]:
+            raise SystemExit(f"draft has no explanation for {hid}")
+        hotspots.append({"id": hid, "label": name, "targetNode": name, "explanation": DRAFT["hotspotExplanations"][hid]})
 assert len({h["id"] for h in hotspots}) == len(hotspots), "hotspot ids collide"
+unused = set(DRAFT["hotspotExplanations"]) - {h["id"] for h in hotspots}
+assert not unused, f"draft explains parts the model doesn't have: {unused}"
 
-R = lambda v: [round(float(x), 2) for x in v]
+R = lambda v: [round(float(x), 3) for x in v]
+
+# ── Geometry-derived pieces: flow routes, the four-chamber cut, camera views ──
+def pts_of(name):
+    if name in valve_children:
+        return np.concatenate([np.concatenate([p for p, _, _ in node_points[nodes[c]["name"]]]) for c in valve_children[name]])
+    return np.concatenate([p for p, _, _ in node_points[name]]).astype(float)
+
+def bbox_centre(name):
+    P = pts_of(name)
+    return (P.min(0) + P.max(0)) / 2
+
+def pca(P):
+    c = P.mean(0)
+    _, _, vt = np.linalg.svd(P - c, full_matrices=False)
+    return c, vt
+
+def centreline(name, k, start_near):
+    """Slice centroids along the vessel's main axis, starting at the end nearest `start_near`."""
+    X = pts_of(name); c, vt = pca(X); t = (X - c) @ vt[0]
+    edges = np.linspace(t.min(), t.max(), k + 1)
+    pts = np.array([X[(t >= a) & (t <= b)].mean(0) for a, b in zip(edges[:-1], edges[1:]) if ((t >= a) & (t <= b)).sum() > 3])
+    return pts if np.linalg.norm(pts[0] - start_near) <= np.linalg.norm(pts[-1] - start_near) else pts[::-1]
+
+def tracked(name, target, k=6, R_=0.3):
+    """From the far tip to the end nearest `target`, keeping to one branch."""
+    X = pts_of(name); d = np.linalg.norm(X - target, axis=1)
+    tip, base = X[np.argmax(d)], X[np.argmin(d)]
+    axis = (base - tip) / np.linalg.norm(base - tip); t = (X - tip) @ axis; L = t.max()
+    out, cur = [], tip.copy()
+    for a, b in zip(np.linspace(0, L, k + 1)[:-1], np.linspace(0, L, k + 1)[1:]):
+        S = X[(t >= a) & (t <= b)]
+        if not len(S):
+            continue
+        pred = cur + axis * ((a + b) / 2 - (cur - tip) @ axis)
+        near = S[np.linalg.norm(S - pred, axis=1) < R_]
+        if len(near) < 4:
+            near = S[np.argsort(np.linalg.norm(S - pred, axis=1))[:8]]
+        cur = near.mean(0); out.append(cur)
+    return np.array(out)
+
+def arch_line(name, k, start_near):
+    X = pts_of(name); c, vt = pca(X); ang = np.arctan2((X - c) @ vt[1], (X - c) @ vt[0])
+    order = np.sort(ang); gaps = np.diff(np.concatenate([order, [order[0] + 2 * np.pi]])); g = np.argmax(gaps)
+    a = (ang - order[(g + 1) % len(order)]) % (2 * np.pi)
+    edges = np.linspace(0, a.max(), k + 1)
+    pts = np.array([X[(a >= x) & (a <= y)].mean(0) for x, y in zip(edges[:-1], edges[1:]) if ((a >= x) & (a <= y)).sum() > 3])
+    return pts if np.linalg.norm(pts[0] - start_near) <= np.linalg.norm(pts[-1] - start_near) else pts[::-1]
+
+def toward_apex(name, frm, frac=0.55):
+    X = pts_of(name); apex = X[np.argmax(np.linalg.norm(X - frm, axis=1))]
+    return frm + (apex - frm) * frac
+
+ra, rv, la, lv = (bbox_centre(f"Cavity of {x}") for x in ("right atrium", "right ventricle", "left atrium", "left ventricle"))
+tv, pvv, mv, av = (bbox_centre(f"{x} valve") for x in ("Tricuspid", "Pulmonary", "Mitral", "Aortic"))
+pt = centreline("Pulmonary trunk", 4, pvv)
+right_side = [ra, tv, toward_apex("Cavity of right ventricle", tv), rv, pvv]
+deoxy_paths = [
+    np.vstack([centreline("Superior vena cava", 5, ra)[::-1], right_side, pt, centreline("Right pulmonary artery", 7, pt[-1])]),
+    np.vstack([centreline("Inferior vena cava", 6, ra)[::-1], right_side, pt, centreline("Left pulmonary artery", 6, pt[-1])]),
+]
+asc = centreline("Ascending aorta", 4, av)
+left_side = [la, la + (mv - la) * 0.35, mv, toward_apex("Cavity of left ventricle", mv), lv, av]
+oxy_paths = [
+    np.vstack([tracked(v, la), left_side, asc, arch_line("Arch of aorta", 8, asc[-1])])
+    for v in ("Right superior pulmonary vein", "Right inferior pulmonary vein", "Left superior pulmonary vein", "Left inferior pulmonary vein")
+]
+flows = [
+    {"key": "deoxygenated", "label": DRAFT["flows"]["deoxygenated"], "kind": "deoxygenated", "paths": [[R(p) for p in path] for path in deoxy_paths], "seeThrough": ["heart-wall", "chambers", "great-vessels"]},
+    {"key": "oxygenated", "label": DRAFT["flows"]["oxygenated"], "kind": "oxygenated", "paths": [[R(p) for p in path] for path in oxy_paths], "seeThrough": ["heart-wall", "chambers", "great-vessels"]},
+]
+
+# The four-chamber cut: the plane through the four cavity centres. Keep the lower half; look from above.
+C = np.array([ra, rv, la, lv]); m = C.mean(0)
+n = np.linalg.svd(C - m)[2][2]
+n = n if n[1] > 0 else -n  # points up
+SECTION_CAMERA = {"position": R(m + n * 6.2), "target": R(m)}
+sections = [{"key": DRAFT["section"]["key"], "label": DRAFT["section"]["label"], "point": R(m), "normal": R(-n), "camera": SECTION_CAMERA}]
+
 FRONT = {"position": [0.0, 0.6, 7.0], "target": [0.0, 0.0, 0.0]}  # +Z is anterior in BodyParts3D (sternum at +Z)
-all_layers = [l["key"] for l in summary["layers"]]
-valve_c = np.mean([node_centre(v) for v in valve_children] + [node_centre(n) for n in layer_nodes["papillary-muscles"]], axis=0)
+valve_c = np.mean([bbox_centre(v) for v in valve_children] + [bbox_centre(x) for x in layer_nodes["papillary-muscles"]], axis=0)
+CAMERAS = {
+    "front": FRONT,
+    "section": SECTION_CAMERA,
+    "valves": {"position": R(valve_c + np.array([0.0, 2.0, 5.6])), "target": R(valve_c)},
+    "back": {"position": [-2.6, 1.6, -6.4], "target": [0.0, 0.3, -0.3]},
+    "cycle": {"position": R(valve_c + np.array([0.0, 1.5, 4.3])), "target": R(valve_c)},
+}
+
+ATRIA = ["Wall of left atrium", "Wall of right atrium", "Cavity of left atrium", "Cavity of right atrium"]
+VENTRICLES = ["Wall of ventricle", "Cavity of left ventricle", "Cavity of right ventricle"] + layer_nodes["papillary-muscles"] + layer_nodes["coronary-arteries"] + layer_nodes["cardiac-veins"]
+cycle = {
+    "key": DRAFT["cycle"]["key"],
+    "title": DRAFT["cycle"]["title"],
+    "valves": list(valve_children.keys()),
+    "phases": [
+        {k: v for k, v in ph.items() if k != "contract"} | {"contract": {"atria": ATRIA, "ventricles": VENTRICLES, None: []}[ph["contract"]]}
+        for ph in DRAFT["cycle"]["phases"]
+    ],
+}
+
+steps = []
+for i, st in enumerate(DRAFT["scenes"]["steps"]):
+    step = {"atMs": i * 8000, "title": st["title"], "caption": st["caption"], "camera": CAMERAS[st["camera"]]}
+    for k in ("visibleLayers", "ghostLayers", "section", "flows", "cycle", "labels"):
+        if k in st:
+            step[k] = st[k]
+    if "visibleLayers" not in step:
+        step["visibleLayers"] = [l["key"] for l in summary["layers"]]
+    steps.append(step)
+
 manifest = {
     "schemaVersion": "1.0",
     "kind": "MODEL_3D",
-    "title": "Human heart (BodyParts3D 4.0), preview",
+    "title": "Human heart",
     "model": {
         "format": "glb",
         "initialCamera": FRONT,
         "layers": [{"key": l["key"], "label": l["label"], "nodeNames": l["nodeNames"], "visibleByDefault": True} for l in summary["layers"]],
+        "flows": flows,
+        "sections": sections,
+        "cycle": cycle,
     },
     "hotspots": hotspots,
-    "sequences": [{
-        "key": "tour",
-        "title": "Guided tour",
-        "steps": [
-            {"atMs": 0, "caption": "Front view of the whole model.", "camera": FRONT, "visibleLayers": all_layers},
-            {"atMs": 3500, "caption": "Heart wall hidden: Cavity of right atrium, Cavity of right ventricle, Cavity of left atrium and Cavity of left ventricle.",
-             "camera": FRONT, "visibleLayers": ["chambers", "great-vessels"]},
-            {"atMs": 7000, "caption": "Walls and cavities hidden: the valves and the papillary muscles.",
-             "camera": {"position": R(valve_c + np.array([0.0, 2.0, 5.6])), "target": R(valve_c)}, "visibleLayers": ["valves", "papillary-muscles"]},
-            {"atMs": 10500, "caption": "Coronary arteries and cardiac veins on their own.", "camera": FRONT, "visibleLayers": ["coronary-arteries", "cardiac-veins"]},
-            {"atMs": 14000, "caption": "Back to the whole model.", "camera": FRONT, "visibleLayers": all_layers},
-        ],
-    }],
+    "sequences": [{"key": DRAFT["scenes"]["key"], "title": DRAFT["scenes"]["title"], "steps": steps}],
     "fallback": {"assetVersionId": "6b0e3f1c-5a2d-4e8f-9c71-2d4a8b6e0f02", "kind": "png"},
     "accessibility": {
         "description": (
             "A 3D model of the human heart seen from the front, built from the BodyParts3D 4.0 dataset. "
-            "The outside shows the heart wall with the coronary arteries and cardiac veins on its surface, and the great vessels at the top. "
-            "The cavities of the four chambers, the four valves and the papillary muscles are inside; switch the heart wall layer off to see them. "
-            "Every part can also be chosen from the Parts list."
+            "The outside shows the heart wall with the coronary arteries (red) and cardiac veins (blue) on its surface, and the great vessels at the top: "
+            "the aorta and pulmonary veins in red, the venae cavae, pulmonary trunk and pulmonary arteries in blue. "
+            "Inside are the four chambers (blood in the right atrium and ventricle shown blue, in the left atrium and ventricle red), the four valves and the papillary muscles. "
+            "The guided scenes cut the heart open, show the path of blood through each side, and play the cardiac cycle; every scene's text describes what it shows."
         ),
         "reducedMotionSupported": True,
     },
@@ -291,8 +418,8 @@ for name, items in node_points.items():
     for pos, idx, cat in items:
         if cat not in OUTSIDE:
             continue
-        key = cat if cat != "great-vessels" else ("great-vessels-arterial" if by_name[name][0]["system"] == "arterial" else "great-vessels-venous")
-        base = np.array(COLOURS[key][:3])
+        hx = SRGB[colour_key(name, cat)]
+        base = np.array([int(hx[i:i + 2], 16) / 255 for i in (1, 3, 5)])
         tri = pos[idx.reshape(-1, 3)]
         n = np.cross(tri[:, 1] - tri[:, 0], tri[:, 2] - tri[:, 0])
         n /= np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-9)

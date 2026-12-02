@@ -2,6 +2,27 @@
 
 30 November 2026 · PR #6 (`feat/cee-visual-foundation` → `recovery/production-nov12`) at `3239045`
 
+## Update, 2 Dec: the Human Heart pilot, scenes 1–9, as a full lesson preview
+
+You said the 1 Dec preview fell short of the blueprint, and chose all four areas, with Claude drafting the teaching
+text for expert review. Now on previews (production unchanged, 404):
+
+- **Lesson page** (`/cee/visual/preview/heart`): the real student lesson component with the draft lesson, run by an
+  in-page backend that uses the server's own completion rules; nothing is saved.
+- **The nine blueprint scenes**: outside and great vessels; four-chamber cross-section; valves with flow direction;
+  deoxygenated path; oxygenated path; cardiac cycle; find the part; questions; review.
+- **Player**: cut-through (solid cut faces), see-through layers, isolate a part, labels pinned to the model,
+  blood-flow particles along routes computed from the anatomy, a five-phase cardiac cycle (valves open and close,
+  chambers contract; play, pause, speed, step), studio lighting and tissue-like materials.
+- **Questions tied to scenes**: nine questions; a wrong answer offers "Review this scene", which jumps the model to it.
+- **Draft content**: `content/cee-visual-pilot/heart/draft/`, every item marked draft, with references and review notes.
+- **Bug fixed** (in the merged player too): clicks were caught by hidden layers, so a student who switched the heart
+  wall off and clicked a chamber was marked wrong. Confirmed by removing the fix and watching the test fail.
+- Checked: 792 unit tests; 21/21 browser checks on the lesson page and 21/21 on the lab; 0 axe violations in 5 states
+  (including phone width and reduced motion).
+- Still needed for students: expert review of the draft, rights sign-off, D7 scanner, migration and flag approvals;
+  question-to-scene links are not yet stored in the database (the preview holds them in the draft).
+
 ## Update, 1 Dec: a real heart model in the preview lab
 
 - The player lab (previews only; production answers 404) now shows a **real 3D human heart** instead of test shapes:

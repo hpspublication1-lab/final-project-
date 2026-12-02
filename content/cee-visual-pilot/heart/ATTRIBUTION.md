@@ -15,6 +15,8 @@
 1. Geometry taken from the browser-ready copy of BodyParts3D 4.0 in https://github.com/ashemag/human-atlas (`public/models`, commit `1c38bf3`). That project converted the official OBJ files to metres with Y up and simplified each structure with meshoptimizer (0.2 % relative error). Its own attribution file says the same.
 2. `scripts/cee/pilot/build_heart_glb.py` selects the dataset's "heart" concept (FMA7088), the wall of ventricle, the cardiac veins (FMA12846) and the 14 great-vessel segments that meet the heart. The long descending aorta and lower inferior vena cava are left out.
 3. Recentred on the heart, scaled ×25 for the player, given display colours, and packed as one GLB with one named node per dataset structure. The valve leaflets and cusps are grouped under one node per valve, using the valve named in each part's own name.
+4. Colours follow the teaching convention for blood: deoxygenated blue (venae cavae, pulmonary trunk and arteries, right-side chambers), oxygenated red (pulmonary veins, aorta, left-side chambers).
+5. Blood-flow routes, the four-chamber cut and camera views are computed from this geometry by the same script (see the draft lesson's review notes).
 
 Only geometry and the dataset's English structure names and FMA IDs are used. The human-atlas project's written descriptions are **not** used: nobody has reviewed them.
 
@@ -31,5 +33,5 @@ The player manifest is generated next to the code, at `src/lib/cee-visual/pilot/
 ## Before production use
 
 - [ ] Rights reviewer confirms CC BY 4.0 covers this use and the attribution placement in the player.
-- [ ] Subject expert reviews the part names, the layer grouping and the colours. Colours follow the dataset's system (arterial red, venous blue), so the pulmonary trunk and arteries are red; the reviewer should decide whether lessons need the oxygenation convention instead.
-- [ ] Authors write the explanations, tour narration and questions; an expert reviews them through the normal workflow.
+- [ ] Subject expert reviews the part names, the layer grouping, the colours and the draft lesson in `draft/` (text, scenes, cycle phases, questions).
+- [ ] The reviewed text is entered in the CMS and approved through the normal workflow.

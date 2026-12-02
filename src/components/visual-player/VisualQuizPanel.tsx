@@ -12,14 +12,32 @@ export interface GradedView {
   score: number;
   maxScore: number;
   percent: number;
-  questions: { id: string; choice: string | null; correct: boolean; answerKey: string; rationale: string }[];
+  questions: {
+    id: string;
+    choice: string | null;
+    correct: boolean;
+    answerKey: string;
+    rationale: string;
+    /** The scene of the visual this question tests, for "Review this scene". */
+    revisit?: Revisit;
+  }[];
+}
+
+export interface Revisit {
+  sequenceKey: string;
+  stepIndex: number;
 }
 
 export default function VisualQuizPanel({
   questions,
   submit,
+  revisitLabel,
+  onRevisit,
 }: {
   questions: StudentQuestion[];
+  /** The name of a scene, or null if the visual has no such scene. */
+  revisitLabel?(r: Revisit): string | null;
+  onRevisit?(r: Revisit): void;
   /** Sends the answers with the given idempotency key; resolves to the graded result. */
   submit(answers: { questionRevisionId: string; choice: Choice | null }[], idempotencyKey: string): Promise<GradedView>;
 }) {
@@ -78,8 +96,10 @@ export default function VisualQuizPanel({
       <form onSubmit={onSubmit} className="mt-4 space-y-5">
         {questions.map((q, i) => {
           const g = graded.get(q.id);
+          const sceneName = g && !g.correct && g.revisit && onRevisit ? (revisitLabel?.(g.revisit) ?? null) : null;
           return (
-            <fieldset key={q.id} disabled={Boolean(result)} className="space-y-2">
+            <div key={q.id} className="space-y-2">
+            <fieldset disabled={Boolean(result)} className="space-y-2">
               <legend className="text-sm font-semibold text-foreground">
                 {i + 1}. {q.stem}
               </legend>
@@ -105,8 +125,18 @@ export default function VisualQuizPanel({
                   </label>
                 );
               })}
-              {g && <p className="text-sm text-muted-foreground">{g.rationale}</p>}
             </fieldset>
+            {g && <p className="text-sm text-muted-foreground">{g.rationale}</p>}
+            {sceneName && g?.revisit && (
+              <button
+                type="button"
+                onClick={() => onRevisit?.(g.revisit!)}
+                className="rounded-lg border border-border px-3 py-1.5 text-sm font-medium text-foreground hover:bg-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
+              >
+                Review this scene: {sceneName}
+              </button>
+            )}
+            </div>
           );
         })}
 

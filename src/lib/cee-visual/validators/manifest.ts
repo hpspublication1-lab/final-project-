@@ -37,6 +37,11 @@ export function checkManifest(raw: unknown, model: GlbReport | null): ManifestCh
       for (const l of m.model?.layers ?? []) for (const node of l.nodeNames) check(node, `Layer "${l.key}"`);
       for (const s of m.sequences)
         s.steps.forEach((st, i) => (st.highlight ?? []).forEach((node) => check(node, `Sequence "${s.key}" step ${i + 1}`)));
+      const cycle = m.model?.cycle;
+      if (cycle) {
+        for (const node of cycle.valves) check(node, `Cycle "${cycle.key}" valve`);
+        for (const p of cycle.phases) for (const node of p.contract) check(node, `Cycle phase "${p.key}"`);
+      }
     }
   } else if (m.model) {
     errors.push({ code: 'MODEL_UNEXPECTED', message: 'Only 3D manifests may have a model block.' });
