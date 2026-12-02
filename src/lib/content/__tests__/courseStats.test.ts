@@ -33,7 +33,28 @@ describe('countCourseStats', () => {
       { id: 'v2', title: 'Optics' },
       { id: 'v3', title: 'Science chapter 4', program_type: 'see_class_10' },
     ];
-    expect(countCourseStats('cee_medical', [], videos).videoLessons).toBe(2);
+    expect(countCourseStats('cee_medical', [], videos, []).videoLessons).toBe(2);
+  });
+
+  it("a video belongs to its subject's course, even when the video row is unlabelled", () => {
+    // The production case: lectures with no course of their own, filed under SEE subjects.
+    const subjects = [
+      { id: 's-eng', name: 'english', program_type: 'cee' }, // column default; the name decides
+      { id: 's-soc', name: 'social_studies' },
+      { id: 's-phy', name: 'physics' },
+    ];
+    const videos = [
+      { id: 'v1', title: 'Tenses', subject_id: 's-eng' },
+      { id: 'v2', title: 'Federalism', subject_id: 's-soc' },
+      { id: 'v3', title: 'Kinematics', subject_id: 's-phy' },
+      { id: 'v4', title: 'Untitled upload' }, // no subject: the row's own rule (CEE)
+    ];
+    expect(countCourseStats('cee_medical', [], videos, subjects)).toMatchObject({ videoLessons: 2, videosBySubject: { physics: 1 } });
+    expect(countCourseStats('see_class_10', [], videos, subjects)).toMatchObject({ videoLessons: 2, videosBySubject: { english: 1, social_studies: 1 } });
+  });
+
+  it('leaves the video count out when subjects could not be read', () => {
+    expect(countCourseStats('cee_medical', [], [{ id: 'v1', title: 'Optics' }], null).videoLessons).toBeNull();
   });
 
   it('gives null when the rows could not be read', () => {

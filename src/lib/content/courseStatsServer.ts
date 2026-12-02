@@ -41,4 +41,4 @@ export async function readCourseStats(course: string): Promise<CourseStats> {
 }
 
 /** Cached for an hour per course. */
-export const getCourseStats = unstable_cache(readCourseStats, ['course-stats-v2'], { revalidate: 3600 });
+export const getCourseStats = unstable_cache(readCourseStats, ['course-stats-v3'], { revalidate: 3600 });

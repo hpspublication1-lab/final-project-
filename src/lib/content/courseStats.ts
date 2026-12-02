@@ -21,8 +21,9 @@ export type CourseStat = { label: string; value: string; live?: LiveStatKey };
  * - mock tests: the built-in exams the mock-tests page shows for the course,
  *   plus published database exams resolveRowCourse() places in it (an exam
  *   stored under a built-in id is counted once);
- * - video lessons: active video lectures resolveRowCourse() places in it, and
- *   the same lectures per subject (by the subject's `name`).
+ * - video lessons: active video lectures whose subject belongs to the course
+ *   (or, for a lecture with no known subject, that resolveRowCourse() places
+ *   in it), and the same lectures per subject (by the subject's `name`).
  * Rows that could not be read give null.
  */
 export function countCourseStats(
@@ -37,14 +38,24 @@ export function countCourseStats(
     examRows === null
       ? null
       : builtIn.length + examRows.filter((r) => !builtInIds.has(r?.id) && resolveRowCourse(r) === course).length;
-  const courseVideos = videoRows === null ? null : videoRows.filter((r) => resolveRowCourse(r) === course);
-  const videoLessons = courseVideos === null ? null : courseVideos.length;
+  // A video belongs to its subject's course. Video rows usually store no course
+  // of their own, and the site's default for an unlabelled row is CEE: counted
+  // that way, 181 videos filed under SEE English, Science, Social Studies and
+  // Maths were shown as CEE lessons (3 Dec 2026). Without the subjects the
+  // count can't be trusted, so it is null and the tile is left out.
+  let videoLessons: number | null = null;
   let videosBySubject: Record<string, number> | null = null;
-  if (courseVideos !== null && subjectRows !== null) {
-    const nameOf = new Map(subjectRows.map((s) => [s?.id, String(s?.name ?? '').trim().toLowerCase()]));
+  if (videoRows !== null && subjectRows !== null) {
+    const subjectById = new Map(subjectRows.map((s) => [s?.id, s]));
+    const courseOfVideo = (v: any) => {
+      const subject = v?.subject_id ? subjectById.get(v.subject_id) : undefined;
+      return (subject && resolveRowCourse(subject)) || resolveRowCourse(v);
+    };
+    const courseVideos = videoRows.filter((v) => courseOfVideo(v) === course);
+    videoLessons = courseVideos.length;
     videosBySubject = {};
     for (const v of courseVideos) {
-      const name = nameOf.get(v?.subject_id);
+      const name = String(subjectById.get(v?.subject_id)?.name ?? '').trim().toLowerCase();
       if (name) videosBySubject[name] = (videosBySubject[name] ?? 0) + 1;
     }
   }
