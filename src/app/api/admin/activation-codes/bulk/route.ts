@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getSessionUser } from '@/lib/supabase/route-auth';
+import { verifyServerPermission } from '@/lib/auth/serverGuard';
 import { createAdminClient } from '@/lib/supabase/admin';
-import { mintBulkActivationCodes, verifyCodeChecksum } from '@/lib/billing/bulkActivationCodesEngine';
+import { codesToCsv, mintBulkActivationCodes } from '@/lib/billing/bulkActivationCodesEngine';
 import { AuditService } from '@/lib/services/auditService';
 
 export const dynamic = 'force-dynamic';
@@ -13,11 +13,12 @@ export const dynamic = 'force-dynamic';
  */
 export async function POST(req: NextRequest) {
   try {
-    const user = await getSessionUser(req);
-    // Allow admin or superadmin
-    if (!user || (user.role !== 'admin' && user.role !== 'superadmin')) {
-      return NextResponse.json({ success: false, error: 'Unauthorized: Admin privileges required.' }, { status: 403 });
-    }
+    // `user.role` on a Supabase user is always 'authenticated', so the old
+    // check refused everyone. Codes unlock paid access: same permission as
+    // coupons (admins and payment staff, who can open this admin page).
+    const guard = await verifyServerPermission(req, 'coupons:manage');
+    if (!guard.authorized) return guard.response;
+    const user = guard.user;
 
     const body = await req.json().catch(() => ({}));
     const {
@@ -34,20 +35,33 @@ export async function POST(req: NextRequest) {
     const validatedDuration = Math.max(1, Number(durationDays) || 30);
 
     // 1. Generate high-entropy cryptographic codes with checksum validation
-    const { batchId, totalMinted, codes, csvContent } = mintBulkActivationCodes({
+    const { batchId, totalMinted, codes } = mintBulkActivationCodes({
       batchName: String(batchName).trim(),
       count: validatedCount,
       plan: validatedPlan,
       durationDays: validatedDuration,
       notes: String(notes).trim(),
-      expiresInDays: Number(expiresInDays) || 180,
+      expiresInDays: expiresInDays === null || expiresInDays === 0 ? undefined : Number(expiresInDays) || 180,
     });
 
+    // An exact expiry date (single-code form) overrides expiresInDays.
+    if (body.expiresAt !== undefined && body.expiresAt !== null && body.expiresAt !== '') {
+      const at = new Date(String(body.expiresAt));
+      if (Number.isNaN(at.getTime()) || at.getTime() <= Date.now()) {
+        return NextResponse.json({ success: false, error: 'Expiry date must be in the future.' }, { status: 400 });
+      }
+      for (const c of codes) c.expires_at = at.toISOString();
+    }
+
     const admin = createAdminClient();
+    if (!admin) {
+      return NextResponse.json({ success: false, error: 'Database unavailable: no codes were created.' }, { status: 503 });
+    }
     let dbInsertedCount = 0;
+    const savedCodes: typeof codes = [];
 
     // 2. Insert into PostgreSQL in optimized chunks of 250 rows
-    if (admin) {
+    {
       const CHUNK_SIZE = 250;
       for (let i = 0; i < codes.length; i += CHUNK_SIZE) {
         const chunk = codes.slice(i, i + CHUNK_SIZE).map((c) => ({
@@ -65,6 +79,7 @@ export async function POST(req: NextRequest) {
           console.warn(`[BulkCodes] Chunk ${i}-${i + chunk.length} DB insert warning:`, insertError.message);
         } else {
           dbInsertedCount += chunk.length;
+          savedCodes.push(...codes.slice(i, i + chunk.length));
         }
       }
     }
@@ -72,7 +87,7 @@ export async function POST(req: NextRequest) {
     // 3. Record audit trail
     await AuditService.recordAuditEvent({
       actorId: user.id,
-      actorEmail: user.email,
+      actorEmail: user.email ?? undefined,
       action: 'BULK_MINT_ACTIVATION_CODES',
       resourceType: 'activation_code',
       resourceId: batchId,
@@ -85,16 +100,34 @@ export async function POST(req: NextRequest) {
       },
     }).catch(() => null);
 
-    return NextResponse.json({
-      success: true,
+    // Only codes that were saved can be redeemed, so only those are returned.
+    const saved = {
       batchId,
-      totalMinted,
       dbInsertedCount,
       plan: validatedPlan,
       durationDays: validatedDuration,
-      csvContent,
-      sampleCodes: codes.slice(0, 5).map((c) => c.code),
-      message: `Successfully generated ${totalMinted.toLocaleString()} cryptographic activation codes (Batch ${batchId}).`,
+      csvContent: codesToCsv(savedCodes),
+      sampleCodes: savedCodes.slice(0, 5).map((c) => c.code),
+    };
+    if (dbInsertedCount < totalMinted) {
+      return NextResponse.json(
+        {
+          success: false,
+          ...saved,
+          totalMinted: dbInsertedCount,
+          error: dbInsertedCount === 0
+            ? 'No codes were saved, so none were created. Try again.'
+            : `Only ${dbInsertedCount.toLocaleString()} of ${totalMinted.toLocaleString()} codes were saved (Batch ${batchId}). Only the saved codes are included in the download.`,
+        },
+        { status: 500 }
+      );
+    }
+
+    return NextResponse.json({
+      success: true,
+      ...saved,
+      totalMinted,
+      message: `Created ${totalMinted.toLocaleString()} activation codes (Batch ${batchId}).`,
     });
   } catch (err: any) {
     console.error('[BulkCodes] Error minting codes:', err);
@@ -111,10 +144,8 @@ export async function POST(req: NextRequest) {
  */
 export async function GET(req: NextRequest) {
   try {
-    const user = await getSessionUser(req);
-    if (!user || (user.role !== 'admin' && user.role !== 'superadmin')) {
-      return NextResponse.json({ success: false, error: 'Unauthorized.' }, { status: 403 });
-    }
+    const guard = await verifyServerPermission(req, 'coupons:manage');
+    if (!guard.authorized) return guard.response;
 
     const admin = createAdminClient();
     if (!admin) {
