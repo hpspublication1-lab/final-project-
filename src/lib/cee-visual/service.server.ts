@@ -298,7 +298,7 @@ async function loadLesson(client: SupabaseClient, lessonId: string, withAnswers:
       .order('sort_key'),
     client
       .from('cee_lesson_questions')
-      .select(`sort_key, cee_question_revisions!inner(${QUESTION_COLUMNS}${withAnswers ? ', answer_key, rationale' : ''})`)
+      .select(`sort_key, revisit_step, cee_question_revisions!inner(${QUESTION_COLUMNS}${withAnswers ? ', answer_key, rationale' : ''})`)
       .eq('lesson_revision_id', pub.lesson_revision_id)
       .order('sort_key'),
     // Never the part to find: practice is graded by checkPractice() from its own query.
@@ -341,17 +341,19 @@ async function loadLesson(client: SupabaseClient, lessonId: string, withAnswers:
 
   type QuestionRow = {
     sort_key: number;
+    revisit_step: number | null;
     cee_question_revisions: Embed<{ id: string; stem: string; options: unknown; answer_key?: string; rationale?: string; objective_id: string | null; status: string }>;
   };
   const questions: LessonQuestion[] = (check(questionsRes) as unknown as QuestionRow[])
-    .map((row) => ({ sortKey: row.sort_key, q: one(row.cee_question_revisions) }))
+    .map((row) => ({ sortKey: row.sort_key, revisitStep: row.revisit_step, q: one(row.cee_question_revisions) }))
     .filter(({ q }) => q.status === 'APPROVED' && Array.isArray(q.options) && q.options.length === 4)
-    .map(({ sortKey, q }) => ({
+    .map(({ sortKey, revisitStep, q }) => ({
       id: q.id,
       stem: q.stem,
       options: (q.options as unknown[]).map(String),
       objectiveId: q.objective_id,
       sortKey,
+      revisitStep: revisitStep ?? null,
       ...(withAnswers ? { answerKey: (q.answer_key ?? '').trim() as PinnedQuestion['answerKey'], rationale: q.rationale ?? '' } : {}),
     }));
 
@@ -569,7 +571,7 @@ export interface AttemptResult {
   score: number;
   maxScore: number;
   percent: number;
-  questions: { id: string; choice: string | null; correct: boolean; answerKey: string; rationale: string }[];
+  questions: { id: string; choice: string | null; correct: boolean; answerKey: string; rationale: string; revisit?: { sequenceKey: string; stepIndex: number } }[];
   progress: ProgressView;
 }
 
@@ -665,7 +667,7 @@ export async function submitAttempt(
       throw new CeeApiError('IDEMPOTENCY_CONFLICT');
     }
     const progress = await recomputeProgress(client, studentId, lesson);
-    return { attemptId: prior.id, replay: true, ...summarise(graded), progress };
+    return { attemptId: prior.id, replay: true, ...summarise(graded, lesson), progress };
   };
 
   const existing = await replayOf();
@@ -689,15 +691,22 @@ export async function submitAttempt(
   }
   const row = check(res) as { id: string };
   const progress = await recomputeProgress(client, studentId, lesson);
-  return { attemptId: row.id, replay: false, ...summarise(graded), progress };
+  return { attemptId: row.id, replay: false, ...summarise(graded, lesson), progress };
 }
 
-function summarise(g: ReturnType<typeof gradeAttempt>) {
+function summarise(g: ReturnType<typeof gradeAttempt>, lesson: PublishedLesson) {
+  // "Review this scene" for a wrong answer: the step of the main visual's guided tour the question tests.
+  const tour = lesson.primary?.manifest.sequences[0];
+  const stepOf = new Map(lesson.questions.map((q) => [q.id, q.revisitStep ?? null]));
   return {
     score: g.score,
     maxScore: g.maxScore,
     percent: g.percent,
-    questions: g.questions.map((q) => ({ id: q.id, choice: q.choice, correct: q.correct, answerKey: q.answerKey, rationale: q.rationale })),
+    questions: g.questions.map((q) => {
+      const step = stepOf.get(q.id);
+      const revisit = tour && step != null && step < tour.steps.length ? { sequenceKey: tour.key, stepIndex: step } : undefined;
+      return { id: q.id, choice: q.choice, correct: q.correct, answerKey: q.answerKey, rationale: q.rationale, ...(revisit ? { revisit } : {}) };
+    }),
   };
 }
 

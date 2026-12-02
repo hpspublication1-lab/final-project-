@@ -19,6 +19,8 @@ export interface PinnedQuestion {
   rationale: string;
   objectiveId: string | null;
   sortKey: number;
+  /** "Review this scene": the step of the main visual's guided tour this question tests. */
+  revisitStep?: number | null;
 }
 
 /** A question without its answer: everything a page render needs. */

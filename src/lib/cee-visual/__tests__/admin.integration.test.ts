@@ -94,6 +94,7 @@ INSERT INTO user_profiles (id, subscription_plan, status) SELECT * FROM (VALUES 
       revisions: await import('@/app/api/v1/cee/admin/lessons/[id]/revisions/route'),
       draft: await import('@/app/api/v1/cee/admin/lesson-revisions/[id]/route'),
       questions: await import('@/app/api/v1/cee/admin/lesson-revisions/[id]/questions/route'),
+      questionItem: await import('@/app/api/v1/cee/admin/lesson-revisions/[id]/questions/[questionId]/route'),
       submit: await import('@/app/api/v1/cee/admin/lesson-revisions/[id]/submit/route'),
       reviews: await import('@/app/api/v1/cee/admin/reviews/route'),
       decide: await import('@/app/api/v1/cee/admin/reviews/[id]/decision/route'),
@@ -279,12 +280,24 @@ INSERT INTO user_profiles (id, subscription_plan, status) SELECT * FROM (VALUES 
     expect(q.status).toBe(201);
     ids.q1 = q.body.data.id;
 
+    // "Review this scene": refused while the lesson has no visual with a guided tour; unlinking is always fine.
+    const qp = params({ id: ids.rev1, questionId: ids.q1 });
+    const noScene = await call(r.questionItem.PATCH(req('PATCH', { revisitStep: 0 }), qp));
+    expect(noScene.status).toBe(400);
+    expect(noScene.body.error.message).toContain('no scene 1');
+    expect((await call(r.questionItem.PATCH(req('PATCH', { revisitStep: 100 }), qp))).status).toBe(400);
+    expect((await call(r.questionItem.PATCH(req('PATCH', { revisitStep: null }), qp))).status).toBe(200);
+    const withScenes = await call(r.lesson.GET(req('GET'), params({ id: ids.lesson })));
+    expect(withScenes.body.data.scenes).toEqual([]);
+    expect(withScenes.body.data.questions[0].revisitStep).toBeNull();
+
     const sub = await call(r.submit.POST(req('POST'), params({ id: ids.rev1 })));
     expect(sub.status).toBe(200);
     const after = await call(r.draft.PATCH(req('PATCH', { content, baseUpdatedAt: saved.body.data.updatedAt }), params({ id: ids.rev1 })));
     expect(after.body.error.code).toBe('STATE_CONFLICT');
     const lateQ = await call(r.questions.POST(req('POST', { stem: 'Late question?', options: ['a', 'b', 'c', 'd'], answerKey: 'A', rationale: 'Late one.' }), params({ id: ids.rev1 })));
     expect(lateQ.status).toBe(409);
+    expect((await call(r.questionItem.PATCH(req('PATCH', { revisitStep: null }), params({ id: ids.rev1, questionId: ids.q1 })))).status).toBe(409);
   });
 
   it('routes each gate to the right reviewer and keeps authors out', async () => {

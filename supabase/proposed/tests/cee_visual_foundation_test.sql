@@ -253,6 +253,27 @@ SELECT pg_temp.expect('a practice task naming a part the 3D model lacks blocks p
   format($q$SELECT cee_publish_revision('e0000000-0000-0000-0000-000000000005','%s','k-r5')$q$, pg_temp.u('publisher')), 'IDENTIFY_TARGET_MISSING');
 SELECT pg_temp.expect('practice tasks without a 3D model as the main visual block publication',
   format($q$SELECT cee_publish_revision('e0000000-0000-0000-0000-000000000006','%s','k-r6')$q$, pg_temp.u('publisher')), 'IDENTIFY_NEEDS_3D');
+-- revision 7: a question's "Review this scene" link must point at a real scene
+INSERT INTO cee_lesson_revisions (id, lesson_id, revision_number, content, created_by) VALUES
+ ('e0000000-0000-0000-0000-000000000007','c0000000-0000-0000-0000-000000000001',7,'{"v":7}', pg_temp.u('editor'));
+INSERT INTO cee_lesson_assets (lesson_revision_id, asset_version_id, role) VALUES
+ ('e0000000-0000-0000-0000-000000000007','20000000-0000-0000-0000-000000000001','PRIMARY'),
+ ('e0000000-0000-0000-0000-000000000007','20000000-0000-0000-0000-000000000002','FALLBACK');
+SELECT pg_temp.expect('a scene link outside steps 0–99 is refused',
+  $q$INSERT INTO cee_lesson_questions (lesson_revision_id, question_revision_id, sort_key, revisit_step) VALUES ('e0000000-0000-0000-0000-000000000007','30000000-0000-0000-0000-000000000001',1,100)$q$, 'revisit_step_check');
+INSERT INTO cee_lesson_questions (lesson_revision_id, question_revision_id, sort_key, revisit_step)
+VALUES ('e0000000-0000-0000-0000-000000000007','30000000-0000-0000-0000-000000000001',1,0);
+UPDATE cee_lesson_revisions SET status = 'IN_REVIEW' WHERE id = 'e0000000-0000-0000-0000-000000000007';
+DO $g$ DECLARE g text; rid uuid; BEGIN
+  FOREACH g IN ARRAY ARRAY['SYLLABUS_MAPPING','SCIENTIFIC','VISUAL','ASSESSMENT','ACCESSIBILITY','RIGHTS'] LOOP
+    INSERT INTO cee_review_requests (entity_type, entity_id, gate, requested_by)
+    VALUES ('LESSON_REVISION', 'e0000000-0000-0000-0000-000000000007', g, pg_temp.u('editor')) RETURNING id INTO rid;
+    INSERT INTO cee_review_decisions (request_id, decision, reviewer_id) VALUES (rid, 'APPROVE', pg_temp.u('expert'));
+  END LOOP;
+END $g$;
+UPDATE cee_lesson_revisions SET status = 'APPROVED' WHERE id = 'e0000000-0000-0000-0000-000000000007';
+SELECT pg_temp.expect('a question linked to a scene the main visual lacks blocks publication',
+  format($q$SELECT cee_publish_revision('e0000000-0000-0000-0000-000000000007','%s','k-r7')$q$, pg_temp.u('publisher')), 'QUESTION_SCENE_MISSING');
 SELECT pg_temp.check('the refused publications left the live one in place',
   (SELECT count(*) FROM cee_publications WHERE lesson_id='c0000000-0000-0000-0000-000000000001' AND superseded_at IS NULL AND archived_at IS NULL) = 1);
 SELECT pg_temp.check('the previous revision is superseded', (SELECT status FROM cee_lesson_revisions WHERE id='e0000000-0000-0000-0000-000000000002') = 'SUPERSEDED');

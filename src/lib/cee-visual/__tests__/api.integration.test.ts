@@ -104,7 +104,7 @@ INSERT INTO cee_lesson_revisions (id, lesson_id, revision_number, content, creat
 VALUES ('${ID.revision}', '${ID.lesson}', 1, ${json(lessonForIt)}, '${ID.editor}');
 INSERT INTO cee_lesson_assets (lesson_revision_id, asset_version_id, role) VALUES
  ('${ID.revision}', '${FIXTURE_ASSET_VERSION_ID}', 'PRIMARY'), ('${ID.revision}', '${FIXTURE_FALLBACK_VERSION_ID}', 'FALLBACK');
-INSERT INTO cee_lesson_questions VALUES ('${ID.revision}', '${ID.q1}', 1), ('${ID.revision}', '${ID.q2}', 2);
+INSERT INTO cee_lesson_questions (lesson_revision_id, question_revision_id, sort_key, revisit_step) VALUES ('${ID.revision}', '${ID.q1}', 1, 1), ('${ID.revision}', '${ID.q2}', 2, NULL);
 INSERT INTO cee_identify_tasks (id, lesson_revision_id, prompt, target_hotspot_id, explanation, sort_key, created_by) VALUES
  ('${PRACTICE.cube}', '${ID.revision}', 'Test task: find the cube (fixture)', 'cube', 'The cube is on the left (fixture).', 10, '${ID.editor}');
 UPDATE cee_lesson_revisions SET status = 'IN_REVIEW', submitted_at = now() WHERE id = '${ID.revision}';
@@ -292,6 +292,9 @@ describe.skipIf(!enabled)('CEE visual student API (real PostgREST)', () => {
     expect(first.status).toBe(201);
     expect(first.body.data).toMatchObject({ score: 0, maxScore: 2, replay: false });
     expect(first.body.data.questions[0]).toMatchObject({ answerKey: 'B', correct: false, rationale: 'The sphere sits between the cube and the cone.' });
+    // "Review this scene": q1 is linked to step 2 of the visual's tour; q2 has no link.
+    expect(first.body.data.questions[0].revisit).toEqual({ sequenceKey: 'tour', stepIndex: 1 });
+    expect(first.body.data.questions[1].revisit).toBeUndefined();
 
     const replay = await call(routes.attempts.POST(post(answersWrong, { 'Idempotency-Key': 'attempt-0001' }), params({ id: ID.lesson })));
     expect(replay.status).toBe(200);

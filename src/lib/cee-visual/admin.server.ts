@@ -744,17 +744,28 @@ export async function lessonDetail(ctx: StaffContext, lessonId: string) {
   let reviews: unknown[] = [];
   let attached: unknown[] = [];
   if (latest) {
-    type QRow = { sort_key: number; cee_question_revisions: unknown };
+    type QRow = { sort_key: number; revisit_step: number | null; cee_question_revisions: unknown };
     const qrows = check(
       await ctx.client
         .from('cee_lesson_questions')
-        .select('sort_key, cee_question_revisions!inner(id, stem, options, answer_key, rationale, difficulty, status, objective_id, created_by)')
+        .select('sort_key, revisit_step, cee_question_revisions!inner(id, stem, options, answer_key, rationale, difficulty, status, objective_id, created_by)')
         .eq('lesson_revision_id', latest.id)
         .order('sort_key')
     ) as unknown as QRow[];
     questions = qrows.map((r) => {
       const q = (Array.isArray(r.cee_question_revisions) ? r.cee_question_revisions[0] : r.cee_question_revisions) as Record<string, unknown>;
-      return { id: q.id, sortKey: r.sort_key, stem: q.stem, options: q.options, answerKey: q.answer_key, rationale: q.rationale, difficulty: q.difficulty, status: q.status, objectiveId: q.objective_id };
+      return {
+        id: q.id,
+        sortKey: r.sort_key,
+        stem: q.stem,
+        options: q.options,
+        answerKey: q.answer_key,
+        rationale: q.rationale,
+        difficulty: q.difficulty,
+        status: q.status,
+        objectiveId: q.objective_id,
+        revisitStep: r.revisit_step,
+      };
     });
     reviews = await gateSummary(ctx.client, latest.id);
     const arows = check(
@@ -808,6 +819,8 @@ export async function lessonDetail(ctx: StaffContext, lessonId: string) {
     attached,
     objectives: (await objectivesForLesson(ctx.client, lessonId)).map((o) => ({ id: o.id, code: o.code, text: o.text, nodeTitle: o.nodeTitle })),
     ...(await practiceForRevision(ctx.client, latest?.id ?? null)),
+    /** The main visual's guided-tour steps, for "Review this scene" links on questions. */
+    scenes: latest ? await primaryScenes(ctx.client, latest.id) : [],
     publications: pubs.map((p) => ({ id: p.id, revisionId: p.lesson_revision_id, publishedAt: p.published_at, active: !p.superseded_at && !p.archived_at })),
     permissions: {
       edit: can('lesson:edit'),
@@ -867,10 +880,10 @@ export async function newRevision(ctx: StaffContext, lessonId: string) {
     // Carry the pins over; questions keep their approved revisions until someone replaces them.
     const [assets, questions] = await Promise.all([
       ctx.client.from('cee_lesson_assets').select('asset_version_id, role, sort_key').eq('lesson_revision_id', latest.id),
-      ctx.client.from('cee_lesson_questions').select('question_revision_id, sort_key').eq('lesson_revision_id', latest.id),
+      ctx.client.from('cee_lesson_questions').select('question_revision_id, sort_key, revisit_step').eq('lesson_revision_id', latest.id),
     ]);
     const a = check(assets) as { asset_version_id: string; role: string; sort_key: number }[];
-    const q = check(questions) as { question_revision_id: string; sort_key: number }[];
+    const q = check(questions) as { question_revision_id: string; sort_key: number; revisit_step: number | null }[];
     if (a.length) check(await ctx.client.from('cee_lesson_assets').insert(a.map((x) => ({ ...x, lesson_revision_id: created.id }))));
     if (q.length) check(await ctx.client.from('cee_lesson_questions').insert(q.map((x) => ({ ...x, lesson_revision_id: created.id }))));
     const t = check(
@@ -981,6 +994,36 @@ export async function removeQuestion(ctx: StaffContext, revisionId: string, ques
   ) as unknown[];
   if (removed.length === 0) throw new CeeApiError('NOT_FOUND');
   await audit(ctx, 'QUESTION_UNPIN', 'LESSON_REVISION', revisionId, { questionRevisionId });
+}
+
+/** The steps of the main visual's guided tour (any kind of visual), by index and title. */
+async function primaryScenes(client: SupabaseClient, revisionId: string): Promise<{ index: number; title: string }[]> {
+  const rows = check(
+    await client.from('cee_lesson_assets').select('cee_asset_versions!inner(manifest)').eq('lesson_revision_id', revisionId).eq('role', 'PRIMARY')
+  ) as unknown as { cee_asset_versions: Embed<{ manifest: { sequences?: { steps?: { title?: string; caption?: string }[] }[] } | null }> }[];
+  const steps = oneEmbed(rows[0]?.cee_asset_versions)?.manifest?.sequences?.[0]?.steps ?? [];
+  return steps.map((st, index) => ({ index, title: st.title ?? (st.caption ?? '').slice(0, 60) }));
+}
+
+/** Link a pinned question to the scene it tests ("Review this scene" after a wrong answer), or unlink it. */
+export async function setQuestionScene(ctx: StaffContext, revisionId: string, questionRevisionId: string, revisitStep: number | null) {
+  const { rev, lesson, subjectId } = await revisionWithScope(ctx.client, revisionId);
+  authorize(ctx, 'question:edit', lesson.program_code, subjectId);
+  if (rev.status !== 'DRAFT') throw new CeeApiError('STATE_CONFLICT', 'Only a draft can be changed.');
+  if (revisitStep !== null) {
+    const scenes = await primaryScenes(ctx.client, revisionId);
+    if (revisitStep >= scenes.length) throw new CeeApiError('INVALID_REQUEST', `The main visual has no scene ${revisitStep + 1}.`);
+  }
+  const updated = check(
+    await ctx.client
+      .from('cee_lesson_questions')
+      .update({ revisit_step: revisitStep })
+      .eq('lesson_revision_id', revisionId)
+      .eq('question_revision_id', questionRevisionId)
+      .select('question_revision_id')
+  ) as unknown[];
+  if (updated.length === 0) throw new CeeApiError('NOT_FOUND');
+  await audit(ctx, 'QUESTION_SCENE', 'LESSON_REVISION', revisionId, { questionRevisionId, revisitStep });
 }
 
 export async function submitRevision(ctx: StaffContext, revisionId: string) {

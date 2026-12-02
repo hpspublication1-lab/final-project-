@@ -291,6 +291,9 @@ CREATE TABLE public.cee_lesson_questions (
   lesson_revision_id    uuid NOT NULL REFERENCES public.cee_lesson_revisions(id) ON DELETE RESTRICT,
   question_revision_id  uuid NOT NULL REFERENCES public.cee_question_revisions(id) ON DELETE RESTRICT,
   sort_key              integer NOT NULL DEFAULT 0,
+  -- "Review this scene": the step (0-based) of the main visual's guided tour that this
+  -- question tests. Offered to a student who gets it wrong. Checked at publication.
+  revisit_step          smallint CHECK (revisit_step IS NULL OR revisit_step BETWEEN 0 AND 99),
   PRIMARY KEY (lesson_revision_id, question_revision_id)
 );
 
@@ -661,6 +664,18 @@ BEGIN
         RAISE EXCEPTION 'IDENTIFY_TARGET_MISSING: %', t.id USING ERRCODE = 'check_violation';
       END IF;
     END LOOP;
+  END IF;
+
+  -- "Review this scene" links must name a step of the main visual's guided tour.
+  IF EXISTS (SELECT 1 FROM public.cee_lesson_questions WHERE lesson_revision_id = p_revision AND revisit_step IS NOT NULL) THEN
+    SELECT av.manifest INTO primary_manifest FROM public.cee_lesson_assets la
+      JOIN public.cee_asset_versions av ON av.id = la.asset_version_id
+     WHERE la.lesson_revision_id = p_revision AND la.role = 'PRIMARY';
+    IF EXISTS (SELECT 1 FROM public.cee_lesson_questions
+                WHERE lesson_revision_id = p_revision AND revisit_step IS NOT NULL
+                  AND revisit_step >= coalesce(jsonb_array_length(primary_manifest->'sequences'->0->'steps'), 0)) THEN
+      RAISE EXCEPTION 'QUESTION_SCENE_MISSING: a question links to a scene the main visual does not have' USING ERRCODE = 'check_violation';
+    END IF;
   END IF;
 
   PERFORM set_config('cee.publishing', 'on', true);

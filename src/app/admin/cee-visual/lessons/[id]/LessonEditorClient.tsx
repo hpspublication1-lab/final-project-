@@ -38,7 +38,9 @@ interface Detail {
   lesson: { id: string; slug: string; title: string; program: string; topic: { id: string; path: string[] } | null };
   revisions: { id: string; number: number; status: string; createdAt: string; submittedAt: string | null }[];
   latest: { id: string; number: number; status: string; content: Partial<DraftContent>; updatedAt: string; createdBy: string } | null;
-  questions: { id: string; stem: string; options: string[]; answerKey: string; rationale: string; status: string; objectiveId: string | null }[];
+  questions: { id: string; stem: string; options: string[]; answerKey: string; rationale: string; status: string; objectiveId: string | null; revisitStep: number | null }[];
+  /** The main visual's guided-tour steps, for "Review this scene" links. */
+  scenes: { index: number; title: string }[];
   objectives: Objective[];
   practiceTasks: { id: string; prompt: string; targetHotspotId: string; targetLabel: string | null; explanation: string | null }[];
   practiceParts: { id: string; label: string }[] | null;
@@ -198,6 +200,13 @@ export default function LessonEditorClient({ lessonId }: { lessonId: string }) {
       setQ(blankQuestion);
       await detail.reload();
       return 'Question added.';
+    });
+  const setScene = (id: string, revisitStep: number | null) =>
+    run('scene', async () => {
+      if (!latest) return;
+      await ceeAdmin(`/lesson-revisions/${latest.id}/questions/${id}`, { method: 'PATCH', json: { revisitStep } });
+      await detail.reload();
+      return revisitStep === null ? 'The question no longer links to a scene.' : `A wrong answer will offer scene ${revisitStep + 1} to review.`;
     });
   const removeQuestion = (id: string) =>
     run('remove', async () => {
@@ -455,6 +464,31 @@ export default function LessonEditorClient({ lessonId }: { lessonId: string }) {
                       Checks: <span className="font-medium text-foreground">{objectiveById.get(qq.objectiveId)!.code}</span> {objectiveById.get(qq.objectiveId)!.text}
                     </p>
                   )}
+                  {(d.scenes.length > 0 || qq.revisitStep !== null) &&
+                    (editable ? (
+                      <label className="flex flex-wrap items-center gap-2">
+                        <span className="text-muted-foreground">If answered wrongly, offer to review:</span>
+                        <select
+                          className="rounded-md border border-border bg-background px-2 py-1 text-sm"
+                          value={qq.revisitStep ?? ''}
+                          disabled={busy !== null}
+                          onChange={(e) => setScene(qq.id, e.target.value === '' ? null : Number(e.target.value))}
+                        >
+                          <option value="">No scene</option>
+                          {d.scenes.map((sc) => (
+                            <option key={sc.index} value={sc.index}>
+                              Scene {sc.index + 1}: {sc.title}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                    ) : (
+                      qq.revisitStep !== null && (
+                        <p className="text-muted-foreground">
+                          Review scene if wrong: {d.scenes[qq.revisitStep] ? `${qq.revisitStep + 1}. ${d.scenes[qq.revisitStep].title}` : `${qq.revisitStep + 1} (not in the main visual)`}
+                        </p>
+                      )
+                    ))}
                   {editable && (
                     <button type="button" className={buttonSecondary} onClick={() => removeQuestion(qq.id)} disabled={busy !== null}>
                       Remove from this draft
