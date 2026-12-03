@@ -8,18 +8,11 @@ import {
   RefreshCw, Check, X, HelpCircle, Download, ExternalLink, Code
 } from 'lucide-react';
 import toast from 'react-hot-toast';
-import { CambridgeReadingPassage } from '@/app/api/english/cambridge/reading/route';
+import type { IeltsReadingPassage } from '@/lib/english/ieltsPractice';
 
-const CAMBRIDGE_BOOKS = [
-  { vol: '19', year: '2024', type: 'Academic & General', status: 'Official Test Bank' },
-  { vol: '18', year: '2023', type: 'Academic & General', status: 'High-Yield Bank' },
-  { vol: '17', year: '2022', type: 'Academic & General', status: 'High-Yield Bank' },
-  { vol: '16', year: '2021', type: 'Academic & General', status: 'Core Vault' },
-  { vol: '15', year: '2020', type: 'Academic & General', status: 'Core Vault' },
-  { vol: '14', year: '2019', type: 'Academic & General', status: 'Core Vault' },
-];
-
-const CAMBRIDGE_WRITING_TASK1 = [
+// Model answers written for this site. They are practice material, not
+// examiner-certified scripts.
+const MODEL_ANSWERS_TASK1 = [
   {
     title: '📊 Global IT Freelancing & Remote Work Growth (2015 - 2025)',
     type: 'Line Graph & Data Comparison',
@@ -34,12 +27,12 @@ const CAMBRIDGE_WRITING_TASK1 = [
   },
 ];
 
-export default function CambridgeStudyVaultPage() {
+export default function IeltsPracticePage() {
   const [isDark, setIsDark] = useState(false);
-  const [activeTab, setActiveTab] = useState<'reading' | 'writing' | 'vault'>('reading');
+  const [activeTab, setActiveTab] = useState<'reading' | 'writing'>('reading');
 
   // Reading Passage State
-  const [passage, setPassage] = useState<CambridgeReadingPassage | null>(null);
+  const [passage, setPassage] = useState<IeltsReadingPassage | null>(null);
   const [loadingPassage, setLoadingPassage] = useState(false);
   const [userAnswers, setUserAnswers] = useState<Record<number, string>>({});
   const [submittedAnswers, setSubmittedAnswers] = useState(false);
@@ -61,7 +54,7 @@ export default function CambridgeStudyVaultPage() {
     setSubmittedAnswers(false);
     setUserAnswers({});
     try {
-      const res = await fetch('/api/english/cambridge/reading', {
+      const res = await fetch('/api/english/ielts-reading', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ topic: 'Artificial Intelligence & Software Engineering History' }),
@@ -69,7 +62,7 @@ export default function CambridgeStudyVaultPage() {
       const data = await res.json();
       setPassage(data);
     } catch {
-      toast.error('Failed to load Cambridge passage.');
+      toast.error('Could not load a practice passage. Try again.');
     } font: null;
     setLoadingPassage(false);
   };
@@ -97,14 +90,13 @@ export default function CambridgeStudyVaultPage() {
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
             <div>
               <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-violet-500/10 text-violet-600 text-xs font-bold border border-violet-500/20 mb-3">
-                <BookOpen size={14} /> Cambridge IELTS Books 1–19 Official Material Vault
+                <BookOpen size={14} /> IELTS Academic Reading &amp; Writing practice
               </div>
               <h1 className="text-2xl sm:text-4xl font-black text-foreground tracking-tight flex items-center gap-3">
-                Cambridge Level Study Vault
-                <span className="text-xs px-2.5 py-0.5 rounded-full bg-violet-500/10 text-violet-600 font-extrabold">BAND 9.0 BENCHMARK</span>
+                IELTS Reading &amp; Writing Practice
               </h1>
               <p className="text-xs sm:text-sm text-muted-foreground mt-2 max-w-2xl">
-                Authentic Cambridge Academic Reading passages, True/False/Not Given solvers, Cambridge Band 9 Examiner Model Essays, and official IT/Tech essay topic repositories.
+                AI-generated IELTS-format Academic Reading passages with True/False/Not Given and summary questions, and model answers for Writing Task 1. Practice material written for this site, not taken from published IELTS books.
               </p>
             </div>
 
@@ -124,15 +116,7 @@ export default function CambridgeStudyVaultPage() {
                   activeTab === 'writing' ? 'bg-violet-600 text-white shadow-sm' : 'text-muted-foreground hover:text-foreground'
                 }`}
               >
-                ✍️ Task 1 &amp; 2 Band 9 Essays
-              </button>
-              <button
-                onClick={() => setActiveTab('vault')}
-                className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${
-                  activeTab === 'vault' ? 'bg-violet-600 text-white shadow-sm' : 'text-muted-foreground hover:text-foreground'
-                }`}
-              >
-                📚 Books 1-19 Vault
+                ✍️ Writing Model Answers
               </button>
             </div>
           </div>
@@ -143,19 +127,19 @@ export default function CambridgeStudyVaultPage() {
       <section className="py-8 max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8 w-full flex-1 space-y-8">
 
         {activeTab === 'reading' ? (
-          /* CAMBRIDGE ACADEMIC READING SOLVER */
+          /* ACADEMIC READING PRACTICE */
           <div className="grid lg:grid-cols-12 gap-8 items-start">
             {/* Left Passage Box */}
             <div className="lg:col-span-7 bg-card border border-border rounded-3xl p-6 shadow-sm space-y-4">
               <div className="flex items-center justify-between pb-3 border-b border-border">
                 <span className="text-xs font-extrabold uppercase text-violet-600 tracking-wider">
-                  {passage?.bookReference || 'Cambridge Academic Reading'}
+                  {passage?.bookReference || 'IELTS-format practice passage'}
                 </span>
                 <button
                   onClick={fetchReadingPassage}
                   disabled={loadingPassage}
                   className="p-2 rounded-xl bg-card border border-border hover:border-violet-500/40 text-muted-foreground hover:text-foreground transition-all"
-                  title="Generate New Cambridge Passage"
+                  title="Generate a new practice passage"
                 >
                   <RefreshCw size={14} className={loadingPassage ? 'animate-spin' : ''} />
                 </button>
@@ -164,7 +148,7 @@ export default function CambridgeStudyVaultPage() {
               {loadingPassage ? (
                 <div className="py-16 flex flex-col items-center justify-center text-center space-y-3">
                   <RefreshCw size={28} className="animate-spin text-violet-600" />
-                  <p className="text-xs text-muted-foreground font-semibold">Loading authentic Cambridge C1/C2 Academic Reading Passage...</p>
+                  <p className="text-xs text-muted-foreground font-semibold">Generating a C1/C2-level practice passage...</p>
                 </div>
               ) : passage ? (
                 <div className="space-y-4">
@@ -234,7 +218,7 @@ export default function CambridgeStudyVaultPage() {
                   className="w-full py-4 rounded-2xl bg-violet-600 hover:bg-violet-700 text-white font-black text-sm flex items-center justify-center gap-2 shadow-lg shadow-violet-600/25 transition-all disabled:opacity-50"
                 >
                   <CheckCircle2 size={18} />
-                  <span>Submit Answers &amp; View Cambridge Explanations</span>
+                  <span>Submit Answers &amp; See Explanations</span>
                 </button>
 
                 {submittedAnswers && (
@@ -252,20 +236,20 @@ export default function CambridgeStudyVaultPage() {
               </div>
             </div>
           </div>
-        ) : activeTab === 'writing' ? (
-          /* CAMBRIDGE WRITING TASK 1 & 2 EXAMINER MODEL ESSAYS */
+        ) : (
+          /* WRITING TASK 1 MODEL ANSWERS */
           <div className="space-y-6">
             <h2 className="text-xl font-black text-foreground flex items-center gap-2">
               <Sparkles size={22} className="text-violet-600" />
-              Cambridge Band 9 Examiner Model Essays (IT &amp; Technical Topics)
+              Writing Task 1 Model Answers (IT &amp; Technical Topics)
             </h2>
 
             <div className="grid md:grid-cols-2 gap-6">
-              {CAMBRIDGE_WRITING_TASK1.map((item, idx) => (
+              {MODEL_ANSWERS_TASK1.map((item, idx) => (
                 <div key={idx} className="bg-card border border-border rounded-3xl p-6 shadow-sm space-y-4">
                   <div className="flex items-center justify-between pb-3 border-b border-border">
                     <span className="text-xs font-bold text-violet-600 uppercase tracking-wider">{item.type}</span>
-                    <span className="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-violet-500/10 text-violet-600">BAND 9.0 MODEL</span>
+                    <span className="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-violet-500/10 text-violet-600">MODEL ANSWER</span>
                   </div>
 
                   <h3 className="text-sm font-bold text-foreground">{item.title}</h3>
@@ -274,48 +258,10 @@ export default function CambridgeStudyVaultPage() {
                   </p>
 
                   <div className="space-y-2 pt-2">
-                    <p className="text-[11px] font-extrabold uppercase text-muted-foreground">Cambridge Examiner Model Overview:</p>
+                    <p className="text-[11px] font-extrabold uppercase text-muted-foreground">Model answer:</p>
                     <p className="text-xs font-serif text-foreground leading-relaxed bg-violet-500/5 p-4 rounded-2xl border border-violet-500/20">
                       {item.band9Model}
                     </p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        ) : (
-          /* CAMBRIDGE BOOKS 1-19 VAULT INDEX */
-          <div className="space-y-6">
-            <div className="flex items-center justify-between">
-              <h2 className="text-xl font-black text-foreground">Official Cambridge IELTS Books 1–19 Repository</h2>
-              <span className="text-xs text-muted-foreground font-semibold">Academic &amp; General Modules</span>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
-              {CAMBRIDGE_BOOKS.map((b) => (
-                <div key={b.vol} className="bg-card border border-border rounded-2xl p-5 shadow-sm space-y-3 hover:border-violet-500/40 transition-all">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-black text-violet-600">Book Volume {b.vol}</span>
-                    <span className="text-[10px] font-extrabold px-2 py-0.5 rounded bg-muted text-muted-foreground">{b.year}</span>
-                  </div>
-
-                  <div>
-                    <h3 className="text-sm font-bold text-foreground">Cambridge IELTS {b.vol}</h3>
-                    <p className="text-xs text-muted-foreground mt-0.5">{b.type} Practice Tests</p>
-                  </div>
-
-                  <div className="pt-2 flex items-center justify-between">
-                    <span className="text-[10px] font-semibold text-success">{b.status}</span>
-                    <button
-                      onClick={() => {
-                        setActiveTab('reading');
-                        fetchReadingPassage();
-                      }}
-                      className="text-xs font-bold text-violet-600 hover:text-violet-700 flex items-center gap-1"
-                    >
-                      <span>Practice Now</span>
-                      <ArrowRight size={12} />
-                    </button>
                   </div>
                 </div>
               ))}

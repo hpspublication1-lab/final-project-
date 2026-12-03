@@ -47,7 +47,7 @@ export default function AutonomousAutoPilotModal({ isOpen, onClose, onCompleted 
     setLogs([]);
 
     addLog(`🚀 Initializing Autonomous Curriculum Auto-Pilot [Scope: ${program.toUpperCase()}, Batch: ${maxItems}]...`, 'info');
-    addLog(`🔍 Loading syllabus blueprints for Nepal MEC CEE, CDC SEE, and Cambridge IELTS...`, 'info');
+    addLog(`🔍 Loading syllabus blueprints for Nepal MEC CEE, CDC SEE, and IELTS...`, 'info');
 
     try {
       addLog(`⚡ Server synthesizing high-yield study materials & KaTeX formula sheets...`, 'info');

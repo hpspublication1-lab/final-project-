@@ -345,7 +345,7 @@ export default function FreeResourcesPage() {
             <div className="flex items-start gap-3">
               <ShieldCheck size={20} className="text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
               <div>
-                <span className="font-bold">Pedagogical Standard Guarantee:</span> Every resource in this repository is mapped to the Nepal Medical Education Commission (CEE), CDC Class 10 (SEE), or Cambridge IELTS grid. Formatted with LaTeX formulas and real examination traps.
+                <span className="font-bold">Pedagogical Standard Guarantee:</span> Every resource in this repository is mapped to the Nepal Medical Education Commission (CEE), CDC Class 10 (SEE), or IELTS band-descriptor grid. Formatted with LaTeX formulas and real examination traps.
               </div>
             </div>
             <button

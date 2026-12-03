@@ -66,7 +66,7 @@ const FAQ_DATA: FAQItem[] = [
     categoryLabel: 'AI Features',
     question: 'How does the AI handwritten answer checker work?',
     answer:
-      'Our AI Evaluator (Vision Marker) uses advanced neural OCR to read your handwritten exam answers from photos. It parses your work step-by-step against official NEB CDC / Cambridge marking rubrics, assigns exact step marks, identifies missed formula substitutions, and generates red-pen annotations showing where you lost points and how to gain full marks.',
+      'Our AI Evaluator (Vision Marker) uses advanced neural OCR to read your handwritten exam answers from photos. It parses your work step-by-step against NEB CDC marking schemes and the public IELTS band descriptors, assigns exact step marks, identifies missed formula substitutions, and generates red-pen annotations showing where you lost points and how to gain full marks.',
     badge: 'Vision Marker',
   },
   {
@@ -129,8 +129,8 @@ const FAQ_DATA: FAQItem[] = [
     categoryLabel: 'Curriculum & Syllabus',
     question: 'How is the IELTS AI Speaking & Writing evaluated?',
     answer:
-      'Our IELTS scoring engine evaluates your responses using official Cambridge Band Descriptors across 4 criteria: Fluency & Coherence (FC), Lexical Resource (LR), Grammatical Range & Accuracy (GRA), and Pronunciation (PR). It provides instant band score estimates (from 5.0 to 9.0) with detailed constructive feedback.',
-    badge: 'Cambridge Band 8.5+',
+      'Our IELTS scoring engine evaluates your responses using the public IELTS band descriptors across 4 criteria: Fluency & Coherence (FC), Lexical Resource (LR), Grammatical Range & Accuracy (GRA), and Pronunciation (PR). It provides instant band score estimates (from 5.0 to 9.0) with detailed constructive feedback.',
+    badge: 'IELTS Band Descriptors',
   },
   {
     id: 'faq-12',

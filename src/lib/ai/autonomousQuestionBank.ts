@@ -198,7 +198,7 @@ export const SYLLABUS_RESEARCH_MATRIX: ResearchTopicBlueprint[] = [
     topic: 'Academic Text Analysis & Skimming',
     subtopics: ['True / False / Not Given Mastery', 'Paragraph Heading Matching', 'Summary Completion with Word Limits', 'Writer Stance Identification'],
     weightage: 'Band 9 Scale',
-    pastYears: ['Cambridge IELTS 16-19'],
+    pastYears: ['IELTS-format practice'],
   },
   {
     program: 'ielts',
@@ -206,7 +206,7 @@ export const SYLLABUS_RESEARCH_MATRIX: ResearchTopicBlueprint[] = [
     topic: 'Task 1 & Task 2 Argumentation',
     subtopics: ['Data Trend Synthesis (Line Graph, Bar, Flowchart)', 'Opinion & Balanced Argument Structure', 'Band 9 Lexical Resource & Connectives', 'Coherence & Cohesion Devices'],
     weightage: 'Band 9 Scale',
-    pastYears: ['Cambridge IELTS 17-19'],
+    pastYears: ['IELTS-format practice'],
   },
 ];
 
@@ -368,7 +368,7 @@ export const MUST_SOLVE_MASTER_BANK: Omit<AutonomousMCQ, 'id'>[] = [
     explanation: 'The passage explicitly limits the right-to-left direction to "some ancient scripts," which directly contradicts the qualifying absolute quantifier "All ancient scripts" in the target statement. Therefore, the answer is FALSE.',
     hint: 'Contrast the qualifier "some" in the text with the absolute quantifier "All" in the statement.',
     difficulty: 'medium',
-    past_year_tag: 'Cambridge IELTS 18',
+    past_year_tag: 'IELTS-format practice',
     is_high_yield: true,
     marks: 1,
   },

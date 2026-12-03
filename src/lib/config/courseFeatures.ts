@@ -186,11 +186,11 @@ export const COURSE_PORTAL_CONFIGS: Record<CanonicalCourseId, CoursePortalConfig
     quickActions: [
       { key: 'qa-speak', label: 'AI Speaking Cue Card', desc: 'Voice recording with fluency & pronunciation', href: '/english', iconName: 'Mic', badge: 'AI VOICE' },
       { key: 'qa-write', label: 'Writing Task 1 & 2 Grader', desc: 'Instant Band 8.0+ rubric essay feedback', href: '/english', iconName: 'FileEdit', badge: 'ESSAY RUBRIC' },
-      { key: 'qa-listen', label: 'Listening Audio Simulators', desc: 'Cambridge standard 40-Q audio drills', href: '/english', iconName: 'Headphones' },
+      { key: 'qa-listen', label: 'Listening Audio Simulators', desc: 'IELTS-format 40-question audio drills', href: '/english', iconName: 'Headphones' },
       { key: 'qa-read', label: 'Speed Reading Passages', desc: 'True/False/Not Given timed drills', href: '/english', iconName: 'BookOpen' },
     ],
     announcements: [
-      { id: 'i-1', title: 'New 2026 Cambridge Speaking Part 2 Cue Cards added to AI Examiner', date: 'New Prompts', tag: 'Speaking', important: true },
+      { id: 'i-1', title: 'New Speaking Part 2 cue cards added to the AI examiner', date: 'New Prompts', tag: 'Speaking', important: true },
       { id: 'i-2', title: 'Band 8.5+ Sample Academic Essays available for download', date: 'Study Materials', tag: 'Writing' },
       { id: 'i-3', title: 'Top 500 Academic Word List (AWL) Flashcard deck now live', date: 'Vocabulary', tag: 'Vocab' },
     ],

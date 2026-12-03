@@ -63,7 +63,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json(getFallbackWritingEvaluation(wordCount, wordCountStatus));
     }
 
-    const systemPrompt = `You are a Chief IELTS Writing Examiner (Ex-British Council / IDP Senior Assessor) trained at Cambridge Assessment English.
+    const systemPrompt = `You are an experienced IELTS writing assessor. Score strictly against the public IELTS Writing band descriptors. Do not claim to be, or to have been trained by, Cambridge, the British Council or IDP.
 Evaluate the candidate's IELTS Writing ${essayType === 'task1' ? 'Task 1' : 'Task 2'} essay against official Band Descriptors.
 
 Prompt / Question: "${promptText || 'Write an essay discussing the impact of digital technology on global education.'}"

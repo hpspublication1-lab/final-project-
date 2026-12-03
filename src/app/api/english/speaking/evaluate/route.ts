@@ -67,7 +67,7 @@ export interface AcousticSpeakingPipelineResult {
 
   // Score Calibration & Band Prediction
   uncalibratedAverage: number;
-  overallBand: number; // Cambridge rounded (0.5 increments)
+  overallBand: number; // rounded to the nearest 0.5
 
   // Weakest-skill Detection & Next Exercise
   weakestSkill: {
@@ -85,7 +85,7 @@ export interface AcousticSpeakingPipelineResult {
 
 export type SpeakingEvaluationResult = AcousticSpeakingPipelineResult;
 
-/** Official Cambridge IELTS Half-Band Rounding Algorithm */
+/** IELTS half-band rounding: averages round to the nearest 0.5 (.25 up to .5, .75 up to the next band). */
 function calibrateIeltsBand(rawAverage: number): number {
   const decimal = rawAverage % 1;
   const whole = Math.floor(rawAverage);
@@ -160,7 +160,7 @@ STAGE 3: Prosody Analysis (Pitch contour range Hz, pause duration distribution m
 STAGE 4: Pronunciation Analysis (Phonetic clarity, /v/ vs /w/ distinction, past tense -ed voicing, word stress)
 STAGE 5: IELTS Scoring Engine (Fluency & Coherence, Lexical Resource, Grammatical Range & Accuracy, Pronunciation)
 STAGE 6: Evidence Extraction (3-4 verbatim quotes as praise/penalty evidence)
-STAGE 7: Cambridge Band Calibration & Weakest Skill Detection
+STAGE 7: Half-Band Rounding & Weakest Skill Detection
 STAGE 8: Personalized Next Best Exercise Generation
 
 Return ONLY valid JSON matching this schema:

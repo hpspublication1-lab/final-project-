@@ -54,7 +54,7 @@ export default function IELTSWritingRubricPage() {
       <section className="pt-28 pb-8 bg-gradient-to-b from-cyan-500/10 via-card to-background border-b border-border">
         <div className="max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-3">
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-cyan-500/10 text-cyan-600 text-xs font-black border border-cyan-500/20">
-            <PenTool size={14} /> Official Cambridge IELTS Writing Rubric Explorer
+            <PenTool size={14} /> IELTS Writing Rubric Explorer (public band descriptors)
           </div>
           <h1 className="text-3xl sm:text-5xl font-black text-foreground tracking-tight leading-tight">
             IELTS Writing <span className="text-cyan-600">Band Rubric Explorer</span>

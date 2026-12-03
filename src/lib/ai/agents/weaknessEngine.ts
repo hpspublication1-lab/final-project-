@@ -222,11 +222,11 @@ function generateTargetedExercise(weakest: WeakestSubskill): NextBestExercise {
       skillTarget: 'Reading Speed & Inference',
       category: 'Reading',
       type: 'speed-skimming',
-      instructions: 'Skim a 450-word Cambridge C1 Academic Reading passage in under 2 minutes and solve 4 True/False/Not Given questions.',
+      instructions: 'Skim a 450-word C1-level IELTS-format reading passage in under 2 minutes and solve 4 True/False/Not Given questions.',
       promptText: 'The Evolution of Neural Architectures in Modern Computing',
       targetMetrics: '100% Accuracy in < 2 mins',
       estimatedDurationMinutes: 5,
-      routePath: '/english/cambridge',
+      routePath: '/english/ielts-practice',
     };
   }
 

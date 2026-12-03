@@ -198,7 +198,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.75,
     },
     {
-      url: `${baseUrl}/english/cambridge`,
+      url: `${baseUrl}/english/ielts-practice`,
       lastModified: now,
       changeFrequency: 'weekly',
       priority: 0.75,

@@ -294,7 +294,7 @@ export default function AiContentGeneratorModal({ isOpen, onClose, onSuccess }: 
             <div className="p-3 bg-muted/40 border border-border/70 rounded-xl flex items-center gap-2 text-[10px] text-muted-foreground">
               <ShieldCheck size={16} className="text-primary shrink-0" />
               <span>
-                Content strictly grounded in official Nepal MEC, CDC &amp; Cambridge rubrics with KaTeX rendering.
+                Content strictly grounded in official Nepal MEC, CDC &amp; public IELTS band descriptors with KaTeX rendering.
               </span>
             </div>
           </div>

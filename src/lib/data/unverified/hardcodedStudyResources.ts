@@ -750,7 +750,7 @@ export const UNVERIFIED_ADMIN_DEFAULT_RESOURCES = [
   },
   {
     id: 'res_ielts_3',
-    title: 'IELTS Academic Reading: Cambridge 1-19 True/False/Not Given Trap Breaker',
+    title: 'IELTS Academic Reading: True/False/Not Given Trap Breaker',
     program_type: 'ielts',
     subject: 'Reading Mastery',
     chapter: 'T/F/NG & Heading Matching Strategy',
