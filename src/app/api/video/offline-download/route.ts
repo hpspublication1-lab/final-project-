@@ -97,6 +97,18 @@ export async function POST(req: NextRequest) {
 
     // 3. Device binding validation (Max 2 devices)
     // We record or check device registration in user metadata or active_devices
+    // Offline links can only be signed with the real Bunny token key. There used to
+    // be a fixed fallback secret in the code (security audit S15): anyone reading the
+    // repository could forge download tokens if that value were ever used as the key.
+    // Without the key, refuse before a device slot is used up.
+    const tokenKey = process.env.BUNNY_TOKEN_KEY;
+    if (!tokenKey) {
+      return NextResponse.json(
+        { success: false, code: 'OFFLINE_DOWNLOAD_UNAVAILABLE', error: 'Offline downloads are not available yet.' },
+        { status: 503 }
+      );
+    }
+
     const registeredDevices: string[] = (user.user_metadata?.offline_devices || []) as string[];
     let updatedDevices = [...registeredDevices];
 
@@ -126,7 +138,6 @@ export async function POST(req: NextRequest) {
     }
 
     // 4. Generate 24-hour time-limited signed download token
-    const tokenKey = process.env.BUNNY_TOKEN_KEY || 'samyak-lms-offline-signing-secret';
     const expires = Math.floor(Date.now() / 1000) + 86400; // 24 hours
     const url = new URL(video.video_url);
     const dirPath = url.pathname.substring(0, url.pathname.lastIndexOf('/') + 1);
@@ -162,7 +173,7 @@ export async function POST(req: NextRequest) {
           maxOfflinePlayDays: 7,
           watermark: {
             text: `${candidateName} (${maskPhone(candidatePhone)})`,
-            subText: `ID: ${user.id.slice(0, 8)} • Samyak Tutor`,
+            subText: `ID: ${user.id.slice(0, 8)} • Samyak CEE`,
             opacity: 0.25,
             intervalSeconds: 20,
           },
