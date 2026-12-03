@@ -167,3 +167,13 @@ Owner facts and decisions:
 - Brand: "Samyak CEE" everywhere. **PR #27** replaces "Samyak Tutor" in 41 files and adds a guard test (910 unit tests). Owner: "Yes, after preview". Merged as `31c1103`; production deployment `dpl_Hizy4CsvRYHHEPpUhj3USPfCLJLa`; no runtime errors.
 - Found: the app manifest's icons point to the held-back logo file, so the install icon is missing until a real logo arrives.
 - Next: speed report.
+
+## 3 December 2026, midday — course column in the database
+- The owner asked to make it live and ran Step 2 himself.
+- The first two attempts were rejected before running: his SQL tool's generic parser doesn't accept `DO` or `CREATE FUNCTION`.
+  - Rewrote both files as one temporary function (no `DO`). They pass the parser with the Postgres dialect.
+  - On a live-shaped Postgres 16 copy: identical to the original, 77/77 lines. The undo restores every value and default. Without the approval line it refuses; it can't be applied twice.
+  - Run in Supabase's own SQL Editor.
+- Production redeployed as the same commit `31c1103` (`dpl_HtiJrubyD1G3HKHyZp336eT3fhVB`), so running copies re-check the course column.
+- Live dashboards: SEE gets its 5 subjects and 311 lessons; CEE its 4 subjects and 89 lessons. No runtime errors.
+- I have no database access, so the clean-up's own output hasn't been seen.
