@@ -1,0 +1,123 @@
+{
+ "activate_plan_with_code": {
+  "inMigrations": true,
+  "files": [
+   "src/app/activate-plan/components/ActivatePlanClient.tsx"
+  ]
+ },
+ "cee_decide_asset_review": {
+  "inMigrations": false,
+  "files": [
+   "src/lib/cee-visual/admin.server.ts"
+  ]
+ },
+ "cee_decide_review": {
+  "inMigrations": false,
+  "files": [
+   "src/lib/cee-visual/admin.server.ts"
+  ]
+ },
+ "cee_import_curriculum": {
+  "inMigrations": false,
+  "files": [
+   "src/lib/cee-visual/admin.server.ts"
+  ]
+ },
+ "cee_publish_revision": {
+  "inMigrations": false,
+  "files": [
+   "src/lib/cee-visual/admin.server.ts"
+  ]
+ },
+ "cee_submit_asset_version": {
+  "inMigrations": false,
+  "files": [
+   "src/lib/cee-visual/assets.server.ts"
+  ]
+ },
+ "cee_submit_revision": {
+  "inMigrations": false,
+  "files": [
+   "src/lib/cee-visual/admin.server.ts"
+  ]
+ },
+ "cee_verify_syllabus": {
+  "inMigrations": false,
+  "files": [
+   "src/lib/cee-visual/admin.server.ts"
+  ]
+ },
+ "check_and_increment_ai_usage": {
+  "inMigrations": true,
+  "files": [
+   "src/app/api/ai/chat-completion/route.ts",
+   "src/app/api/ai/neural/chat/route.ts",
+   "src/app/api/subjective/evaluate/route.ts",
+   "src/lib/ai/completion.ts",
+   "src/lib/security/aiQuota.ts"
+  ]
+ },
+ "create_prebooking": {
+  "inMigrations": true,
+  "files": [
+   "src/app/prebook/components/PrebookClient.tsx"
+  ]
+ },
+ "create_private_battle_room": {
+  "inMigrations": true,
+  "files": [
+   "src/app/battle-arena/components/BattleArenaPageClient.tsx"
+  ]
+ },
+ "find_or_create_battle_match": {
+  "inMigrations": true,
+  "files": [
+   "src/app/api/arena/matchmake/route.ts"
+  ]
+ },
+ "get_leaderboard": {
+  "inMigrations": true,
+  "files": [
+   "src/app/leaderboard/components/LeaderboardClient.tsx"
+  ]
+ },
+ "get_my_rank": {
+  "inMigrations": true,
+  "files": [
+   "src/app/leaderboard/components/LeaderboardClient.tsx"
+  ]
+ },
+ "get_student_learning_context": {
+  "inMigrations": true,
+  "files": [
+   "src/app/api/ai/neural/chat/route.ts",
+   "src/app/api/ai/neural/profile/route.ts",
+   "src/lib/ai/agents/studentProfile.ts"
+  ]
+ },
+ "join_private_battle_room": {
+  "inMigrations": true,
+  "files": [
+   "src/app/battle-arena/components/BattleArenaPageClient.tsx"
+  ]
+ },
+ "record_championship_match": {
+  "inMigrations": false,
+  "files": [
+   "src/app/api/arena/championship/route.ts"
+  ]
+ },
+ "respond_battle_invitation": {
+  "inMigrations": true,
+  "files": [
+   "src/app/api/arena/invitations/route.ts"
+  ]
+ },
+ "submit_battle_result": {
+  "inMigrations": true,
+  "files": [
+   "src/app/api/arena/results/submit/route.ts",
+   "src/app/battle-arena/components/BattleArenaPageClient.tsx"
+  ]
+ }
+}

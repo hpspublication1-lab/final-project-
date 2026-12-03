@@ -1,0 +1,562 @@
+[
+ {
+  "file": "src/app/about/page.tsx",
+  "url": "/about"
+ },
+ {
+  "file": "src/app/account/page.tsx",
+  "url": "/account"
+ },
+ {
+  "file": "src/app/account/purchases/page.tsx",
+  "url": "/account/purchases"
+ },
+ {
+  "file": "src/app/activate-plan/page.tsx",
+  "url": "/activate-plan"
+ },
+ {
+  "file": "src/app/admin/activation-codes/page.tsx",
+  "url": "/admin/activation-codes"
+ },
+ {
+  "file": "src/app/admin/ai-review/page.tsx",
+  "url": "/admin/ai-review"
+ },
+ {
+  "file": "src/app/admin/analytics/page.tsx",
+  "url": "/admin/analytics"
+ },
+ {
+  "file": "src/app/admin/announcements/page.tsx",
+  "url": "/admin/announcements"
+ },
+ {
+  "file": "src/app/admin/arena/championship/page.tsx",
+  "url": "/admin/arena/championship"
+ },
+ {
+  "file": "src/app/admin/arena/page.tsx",
+  "url": "/admin/arena"
+ },
+ {
+  "file": "src/app/admin/audit-logs/page.tsx",
+  "url": "/admin/audit-logs"
+ },
+ {
+  "file": "src/app/admin/autonomous/page.tsx",
+  "url": "/admin/autonomous"
+ },
+ {
+  "file": "src/app/admin/batches/page.tsx",
+  "url": "/admin/batches"
+ },
+ {
+  "file": "src/app/admin/billing/page.tsx",
+  "url": "/admin/billing"
+ },
+ {
+  "file": "src/app/admin/cee-visual/assets/page.tsx",
+  "url": "/admin/cee-visual/assets"
+ },
+ {
+  "file": "src/app/admin/cee-visual/curriculum/page.tsx",
+  "url": "/admin/cee-visual/curriculum"
+ },
+ {
+  "file": "src/app/admin/cee-visual/lessons/[id]/page.tsx",
+  "url": "/admin/cee-visual/lessons/[id]"
+ },
+ {
+  "file": "src/app/admin/cee-visual/lessons/page.tsx",
+  "url": "/admin/cee-visual/lessons"
+ },
+ {
+  "file": "src/app/admin/cee-visual/reviews/page.tsx",
+  "url": "/admin/cee-visual/reviews"
+ },
+ {
+  "file": "src/app/admin/cee-visual/roles/page.tsx",
+  "url": "/admin/cee-visual/roles"
+ },
+ {
+  "file": "src/app/admin/chapters/page.tsx",
+  "url": "/admin/chapters"
+ },
+ {
+  "file": "src/app/admin/coupons/page.tsx",
+  "url": "/admin/coupons"
+ },
+ {
+  "file": "src/app/admin/courses/page.tsx",
+  "url": "/admin/courses"
+ },
+ {
+  "file": "src/app/admin/curriculum/page.tsx",
+  "url": "/admin/curriculum"
+ },
+ {
+  "file": "src/app/admin/dashboard/page.tsx",
+  "url": "/admin/dashboard"
+ },
+ {
+  "file": "src/app/admin/doubts/page.tsx",
+  "url": "/admin/doubts"
+ },
+ {
+  "file": "src/app/admin/enrollments/page.tsx",
+  "url": "/admin/enrollments"
+ },
+ {
+  "file": "src/app/admin/exams/page.tsx",
+  "url": "/admin/exams"
+ },
+ {
+  "file": "src/app/admin/flashcards/page.tsx",
+  "url": "/admin/flashcards"
+ },
+ {
+  "file": "src/app/admin/leads/page.tsx",
+  "url": "/admin/leads"
+ },
+ {
+  "file": "src/app/admin/lessons/page.tsx",
+  "url": "/admin/lessons"
+ },
+ {
+  "file": "src/app/admin/live-classes/page.tsx",
+  "url": "/admin/live-classes"
+ },
+ {
+  "file": "src/app/admin/login/page.tsx",
+  "url": "/admin/login"
+ },
+ {
+  "file": "src/app/admin/notifications/page.tsx",
+  "url": "/admin/notifications"
+ },
+ {
+  "file": "src/app/admin/orders/page.tsx",
+  "url": "/admin/orders"
+ },
+ {
+  "file": "src/app/admin/page.tsx",
+  "url": "/admin"
+ },
+ {
+  "file": "src/app/admin/prebookings/page.tsx",
+  "url": "/admin/prebookings"
+ },
+ {
+  "file": "src/app/admin/questions/page.tsx",
+  "url": "/admin/questions"
+ },
+ {
+  "file": "src/app/admin/reports/page.tsx",
+  "url": "/admin/reports"
+ },
+ {
+  "file": "src/app/admin/resources/page.tsx",
+  "url": "/admin/resources"
+ },
+ {
+  "file": "src/app/admin/roles/page.tsx",
+  "url": "/admin/roles"
+ },
+ {
+  "file": "src/app/admin/see-importer/page.tsx",
+  "url": "/admin/see-importer"
+ },
+ {
+  "file": "src/app/admin/settings/page.tsx",
+  "url": "/admin/settings"
+ },
+ {
+  "file": "src/app/admin/subjects/page.tsx",
+  "url": "/admin/subjects"
+ },
+ {
+  "file": "src/app/admin/teachers/page.tsx",
+  "url": "/admin/teachers"
+ },
+ {
+  "file": "src/app/admin/uploads/page.tsx",
+  "url": "/admin/uploads"
+ },
+ {
+  "file": "src/app/admin/users/page.tsx",
+  "url": "/admin/users"
+ },
+ {
+  "file": "src/app/ai-python-course/page.tsx",
+  "url": "/ai-python-course"
+ },
+ {
+  "file": "src/app/ai-studio/page.tsx",
+  "url": "/ai-studio"
+ },
+ {
+  "file": "src/app/ai-tutor/page.tsx",
+  "url": "/ai-tutor"
+ },
+ {
+  "file": "src/app/app-feature/page.tsx",
+  "url": "/app-feature"
+ },
+ {
+  "file": "src/app/batches/[slug]/page.tsx",
+  "url": "/batches/[slug]"
+ },
+ {
+  "file": "src/app/batches/page.tsx",
+  "url": "/batches"
+ },
+ {
+  "file": "src/app/battle-arena/page.tsx",
+  "url": "/battle-arena"
+ },
+ {
+  "file": "src/app/billing/page.tsx",
+  "url": "/billing"
+ },
+ {
+  "file": "src/app/blog/[slug]/page.tsx",
+  "url": "/blog/[slug]"
+ },
+ {
+  "file": "src/app/blog/page.tsx",
+  "url": "/blog"
+ },
+ {
+  "file": "src/app/bookmarks/page.tsx",
+  "url": "/bookmarks"
+ },
+ {
+  "file": "src/app/cee/visual/[lessonId]/page.tsx",
+  "url": "/cee/visual/[lessonId]"
+ },
+ {
+  "file": "src/app/cee/visual/lab/page.tsx",
+  "url": "/cee/visual/lab"
+ },
+ {
+  "file": "src/app/cee-medical-entrance/page.tsx",
+  "url": "/cee-medical-entrance"
+ },
+ {
+  "file": "src/app/checkout/page.tsx",
+  "url": "/checkout"
+ },
+ {
+  "file": "src/app/contact/page.tsx",
+  "url": "/contact"
+ },
+ {
+  "file": "src/app/courses/[slug]/page.tsx",
+  "url": "/courses/[slug]"
+ },
+ {
+  "file": "src/app/courses/page.tsx",
+  "url": "/courses"
+ },
+ {
+  "file": "src/app/dashboard/page.tsx",
+  "url": "/dashboard"
+ },
+ {
+  "file": "src/app/digital/page.tsx",
+  "url": "/digital"
+ },
+ {
+  "file": "src/app/digital-marketing/page.tsx",
+  "url": "/digital-marketing"
+ },
+ {
+  "file": "src/app/doubts/page.tsx",
+  "url": "/doubts"
+ },
+ {
+  "file": "src/app/english/band-predictor/page.tsx",
+  "url": "/english/band-predictor"
+ },
+ {
+  "file": "src/app/english/cambridge/page.tsx",
+  "url": "/english/cambridge"
+ },
+ {
+  "file": "src/app/english/classroom/page.tsx",
+  "url": "/english/classroom"
+ },
+ {
+  "file": "src/app/english/duolingo/page.tsx",
+  "url": "/english/duolingo"
+ },
+ {
+  "file": "src/app/english/it-english/page.tsx",
+  "url": "/english/it-english"
+ },
+ {
+  "file": "src/app/english/listening/page.tsx",
+  "url": "/english/listening"
+ },
+ {
+  "file": "src/app/english/page.tsx",
+  "url": "/english"
+ },
+ {
+  "file": "src/app/english/reading/speed-drills/page.tsx",
+  "url": "/english/reading/speed-drills"
+ },
+ {
+  "file": "src/app/english/speaking/page.tsx",
+  "url": "/english/speaking"
+ },
+ {
+  "file": "src/app/english/speaking/simulator/page.tsx",
+  "url": "/english/speaking/simulator"
+ },
+ {
+  "file": "src/app/english/syllabus/page.tsx",
+  "url": "/english/syllabus"
+ },
+ {
+  "file": "src/app/english/vocabulary/page.tsx",
+  "url": "/english/vocabulary"
+ },
+ {
+  "file": "src/app/english/writing/rubric/page.tsx",
+  "url": "/english/writing/rubric"
+ },
+ {
+  "file": "src/app/faq/page.tsx",
+  "url": "/faq"
+ },
+ {
+  "file": "src/app/flashcards/page.tsx",
+  "url": "/flashcards"
+ },
+ {
+  "file": "src/app/free-cee-biology-mcqs/page.tsx",
+  "url": "/free-cee-biology-mcqs"
+ },
+ {
+  "file": "src/app/free-resources/page.tsx",
+  "url": "/free-resources"
+ },
+ {
+  "file": "src/app/friends/page.tsx",
+  "url": "/friends"
+ },
+ {
+  "file": "src/app/gate/page.tsx",
+  "url": "/gate"
+ },
+ {
+  "file": "src/app/ielts-preparation/page.tsx",
+  "url": "/ielts-preparation"
+ },
+ {
+  "file": "src/app/leaderboard/page.tsx",
+  "url": "/leaderboard"
+ },
+ {
+  "file": "src/app/learn/[lessonId]/page.tsx",
+  "url": "/learn/[lessonId]"
+ },
+ {
+  "file": "src/app/learn/page.tsx",
+  "url": "/learn"
+ },
+ {
+  "file": "src/app/lecture-videos/page.tsx",
+  "url": "/lecture-videos"
+ },
+ {
+  "file": "src/app/live-classes/page.tsx",
+  "url": "/live-classes"
+ },
+ {
+  "file": "src/app/live-teacher/page.tsx",
+  "url": "/live-teacher"
+ },
+ {
+  "file": "src/app/login/page.tsx",
+  "url": "/login"
+ },
+ {
+  "file": "src/app/match-lobby/page.tsx",
+  "url": "/match-lobby"
+ },
+ {
+  "file": "src/app/mcq-generator/page.tsx",
+  "url": "/mcq-generator"
+ },
+ {
+  "file": "src/app/mistake-analyser/page.tsx",
+  "url": "/mistake-analyser"
+ },
+ {
+  "file": "src/app/mock/page.tsx",
+  "url": "/mock"
+ },
+ {
+  "file": "src/app/mock-tests/page.tsx",
+  "url": "/mock-tests"
+ },
+ {
+  "file": "src/app/my-courses/page.tsx",
+  "url": "/my-courses"
+ },
+ {
+  "file": "src/app/onboarding/page.tsx",
+  "url": "/onboarding"
+ },
+ {
+  "file": "src/app/page.tsx",
+  "url": "/"
+ },
+ {
+  "file": "src/app/parent-dashboard/page.tsx",
+  "url": "/parent-dashboard"
+ },
+ {
+  "file": "src/app/payment-success/page.tsx",
+  "url": "/payment-success"
+ },
+ {
+  "file": "src/app/post-match-summary/page.tsx",
+  "url": "/post-match-summary"
+ },
+ {
+  "file": "src/app/practice/page.tsx",
+  "url": "/practice"
+ },
+ {
+  "file": "src/app/practice/subjective/page.tsx",
+  "url": "/practice/subjective"
+ },
+ {
+  "file": "src/app/prebook/page.tsx",
+  "url": "/prebook"
+ },
+ {
+  "file": "src/app/pricing/page.tsx",
+  "url": "/pricing"
+ },
+ {
+  "file": "src/app/privacy/page.tsx",
+  "url": "/privacy"
+ },
+ {
+  "file": "src/app/profile/[username]/page.tsx",
+  "url": "/profile/[username]"
+ },
+ {
+  "file": "src/app/profile/page.tsx",
+  "url": "/profile"
+ },
+ {
+  "file": "src/app/progress/page.tsx",
+  "url": "/progress"
+ },
+ {
+  "file": "src/app/question-bank/page.tsx",
+  "url": "/question-bank"
+ },
+ {
+  "file": "src/app/rank-predictor/page.tsx",
+  "url": "/rank-predictor"
+ },
+ {
+  "file": "src/app/receipt/[invoiceNumber]/page.tsx",
+  "url": "/receipt/[invoiceNumber]"
+ },
+ {
+  "file": "src/app/refund/page.tsx",
+  "url": "/refund"
+ },
+ {
+  "file": "src/app/reset-password/page.tsx",
+  "url": "/reset-password"
+ },
+ {
+  "file": "src/app/results/page.tsx",
+  "url": "/results"
+ },
+ {
+  "file": "src/app/revise/page.tsx",
+  "url": "/revise"
+ },
+ {
+  "file": "src/app/revision/page.tsx",
+  "url": "/revision"
+ },
+ {
+  "file": "src/app/rewards/page.tsx",
+  "url": "/rewards"
+ },
+ {
+  "file": "src/app/see/checkout/page.tsx",
+  "url": "/see/checkout"
+ },
+ {
+  "file": "src/app/see/lessons/[lessonId]/page.tsx",
+  "url": "/see/lessons/[lessonId]"
+ },
+ {
+  "file": "src/app/see/page.tsx",
+  "url": "/see"
+ },
+ {
+  "file": "src/app/see/question-bank/page.tsx",
+  "url": "/see/question-bank"
+ },
+ {
+  "file": "src/app/see/subject/[subjectId]/page.tsx",
+  "url": "/see/subject/[subjectId]"
+ },
+ {
+  "file": "src/app/staff/page.tsx",
+  "url": "/staff"
+ },
+ {
+  "file": "src/app/student-dashboard/page.tsx",
+  "url": "/student-dashboard"
+ },
+ {
+  "file": "src/app/study-plan/page.tsx",
+  "url": "/study-plan"
+ },
+ {
+  "file": "src/app/subjects/[subjectId]/[chapterId]/page.tsx",
+  "url": "/subjects/[subjectId]/[chapterId]"
+ },
+ {
+  "file": "src/app/subjects/page.tsx",
+  "url": "/subjects"
+ },
+ {
+  "file": "src/app/support/page.tsx",
+  "url": "/support"
+ },
+ {
+  "file": "src/app/teacher/evaluations/page.tsx",
+  "url": "/teacher/evaluations"
+ },
+ {
+  "file": "src/app/teacher/page.tsx",
+  "url": "/teacher"
+ },
+ {
+  "file": "src/app/terms/page.tsx",
+  "url": "/terms"
+ },
+ {
+  "file": "src/app/verify-receipt/page.tsx",
+  "url": "/verify-receipt"
+ },
+ {
+  "file": "src/app/vision-marker/page.tsx",
+  "url": "/vision-marker"
+ }
+]

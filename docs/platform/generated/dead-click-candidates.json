@@ -1,0 +1,74 @@
+[
+ {
+  "file": "src/app/account/components/AccountManagementClient.tsx",
+  "line": 1204,
+  "kind": "button-without-handler",
+  "text": "Request Data Export "
+ },
+ {
+  "file": "src/app/account/components/AccountManagementClient.tsx",
+  "line": 1207,
+  "kind": "button-without-handler",
+  "text": "Delete Account "
+ },
+ {
+  "file": "src/app/account/components/AccountManagementClient.tsx",
+  "line": 1251,
+  "kind": "button-without-handler",
+  "text": "<Download size={14} />"
+ },
+ {
+  "file": "src/app/admin/analytics/components/AdminAnalyticsClient.tsx",
+  "line": 424,
+  "kind": "button-without-handler",
+  "text": "<LogOut size={16} /><span className=\"text-sm font-medium\">Si"
+ },
+ {
+  "file": "src/app/live-classes/components/LiveClassesClient.tsx",
+  "line": 297,
+  "kind": "button-without-handler",
+  "text": "{cls.status === 'live' ? ( <><Radio size={11} /> Join Live</"
+ },
+ {
+  "file": "src/app/student-dashboard/components/CeeDashboardView.tsx",
+  "line": 245,
+  "kind": "button-without-handler",
+  "text": "{t.completed ? ( <CheckCircle2 size={22} className=\"text-eme"
+ },
+ {
+  "file": "src/app/student-dashboard/components/RecentExamsTable.tsx",
+  "line": 243,
+  "kind": "button-without-handler",
+  "text": "<Eye size={15} />"
+ },
+ {
+  "file": "src/app/student-dashboard/components/RecentExamsTable.tsx",
+  "line": 249,
+  "kind": "button-without-handler",
+  "text": "<BarChart2 size={15} />"
+ },
+ {
+  "file": "src/app/student-dashboard/components/SubjectMasteryRings.tsx",
+  "line": 16,
+  "kind": "button-without-handler",
+  "text": "View Details"
+ },
+ {
+  "file": "src/app/teacher/components/TeacherDashboardClient.tsx",
+  "line": 311,
+  "kind": "button-without-handler",
+  "text": "<Play size={12} />Enter Studio "
+ },
+ {
+  "file": "src/app/teacher/components/TeacherDashboardClient.tsx",
+  "line": 363,
+  "kind": "button-without-handler",
+  "text": "<Play size={13} />Launch Session "
+ },
+ {
+  "file": "src/app/teacher/components/TeacherDashboardClient.tsx",
+  "line": 427,
+  "kind": "button-without-handler",
+  "text": "Choose File &amp; Upload "
+ }
+]

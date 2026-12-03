@@ -1,0 +1,362 @@
+{
+ "AAKASH_SMS_AUTH_TOKEN": [
+  "src/app/api/auth/sms-hook/route.ts"
+ ],
+ "ADMIN_ACCESS_KEY": [
+  "src/middleware.ts"
+ ],
+ "ANTHROPIC_API_KEY": [
+  "src/app/api/ai/chat-completion/route.ts",
+  "src/lib/ai/autonomousContentEngine.ts"
+ ],
+ "BILLING_SIGNING_SECRET": [
+  "src/lib/billing/invoiceEngine.ts"
+ ],
+ "BUNNY_CDN_HOSTNAME": [
+  "src/app/api/bunny/sync/route.ts",
+  "src/app/api/bunny/videos/route.ts",
+  "src/lib/bunny.ts"
+ ],
+ "BUNNY_LIBRARY_ID": [
+  "src/app/api/bunny/sync/route.ts",
+  "src/app/api/bunny/videos/route.ts",
+  "src/lib/bunny.ts",
+  "src/lib/config/env.ts"
+ ],
+ "BUNNY_STREAM_API_KEY": [
+  "src/app/api/bunny/sync/route.ts",
+  "src/app/api/bunny/videos/route.ts",
+  "src/lib/bunny.ts",
+  "src/lib/config/env.ts"
+ ],
+ "BUNNY_STREAM_API_KEY_367785": [
+  "src/app/api/bunny/videos/route.ts"
+ ],
+ "BUNNY_STREAM_API_KEY_379737": [
+  "src/app/api/bunny/videos/route.ts"
+ ],
+ "BUNNY_STREAM_API_KEY_EM": [
+  "src/app/api/bunny/videos/route.ts"
+ ],
+ "BUNNY_STREAM_API_KEY_NM": [
+  "src/app/api/bunny/videos/route.ts"
+ ],
+ "BUNNY_STREAM_LIBRARY_ID": [
+  "src/app/api/admin/health-pulse/route.ts"
+ ],
+ "BUNNY_TOKEN_KEY": [
+  "src/app/api/video/offline-download/route.ts",
+  "src/app/api/video/sign/route.ts"
+ ],
+ "CEE_VISUAL_FORCE_OFF": [
+  "src/lib/cee-visual/service.server.ts"
+ ],
+ "CEE_VISUAL_LAB": [
+  "src/app/cee/visual/lab/page.tsx"
+ ],
+ "CRM_EMAIL_SECRET": [
+  "src/lib/crm/emailAutomation.ts"
+ ],
+ "CRON_SECRET": [
+  "src/app/api/cron/championship-finalize/route.ts",
+  "src/app/api/cron/email-automation/route.ts"
+ ],
+ "ELEVENLABS_API_KEY": [
+  "src/app/api/ai/tts/route.ts"
+ ],
+ "EMAIL_FROM": [
+  "src/lib/email/service.ts"
+ ],
+ "ESEWA_ENV": [
+  "src/lib/payments/gateways.ts"
+ ],
+ "ESEWA_PRODUCT_CODE": [
+  "src/lib/payments/gateways.ts"
+ ],
+ "ESEWA_SECRET_KEY": [
+  "src/lib/payments/gateways.ts"
+ ],
+ "FONEPAY_ENV": [
+  "src/app/api/payments/fonepay/prebook-qr/route.ts",
+  "src/app/api/payments/fonepay/prebook-status/route.ts",
+  "src/app/api/payments/fonepay/qr/route.ts",
+  "src/app/api/payments/fonepay/status/route.ts",
+  "src/app/api/see/order/create/route.ts",
+  "src/app/api/see/order/verify/route.ts"
+ ],
+ "FONEPAY_MERCHANT_CODE": [
+  "src/app/api/payments/fonepay/notification/route.ts",
+  "src/app/api/payments/fonepay/prebook-qr/route.ts",
+  "src/app/api/payments/fonepay/prebook-status/route.ts",
+  "src/app/api/payments/fonepay/qr/route.ts",
+  "src/app/api/payments/fonepay/status/route.ts",
+  "src/app/api/see/order/create/route.ts",
+  "src/app/api/see/order/verify/route.ts",
+  "src/lib/config/env.ts",
+  "src/lib/payments/gateways.ts"
+ ],
+ "FONEPAY_PASSWORD": [
+  "src/app/api/payments/fonepay/prebook-qr/route.ts",
+  "src/app/api/payments/fonepay/prebook-status/route.ts",
+  "src/app/api/payments/fonepay/qr/route.ts",
+  "src/app/api/payments/fonepay/status/route.ts",
+  "src/app/api/see/order/create/route.ts",
+  "src/app/api/see/order/verify/route.ts",
+  "src/lib/payments/gateways.ts"
+ ],
+ "FONEPAY_SECRET_KEY": [
+  "src/app/api/payments/fonepay/notification/route.ts",
+  "src/app/api/payments/fonepay/prebook-qr/route.ts",
+  "src/app/api/payments/fonepay/prebook-status/route.ts",
+  "src/app/api/payments/fonepay/qr/route.ts",
+  "src/app/api/payments/fonepay/status/route.ts",
+  "src/app/api/see/order/create/route.ts",
+  "src/app/api/see/order/verify/route.ts",
+  "src/lib/billing/invoiceEngine.ts",
+  "src/lib/config/env.ts",
+  "src/lib/payments/gateways.ts"
+ ],
+ "FONEPAY_USERNAME": [
+  "src/app/api/payments/fonepay/prebook-qr/route.ts",
+  "src/app/api/payments/fonepay/prebook-status/route.ts",
+  "src/app/api/payments/fonepay/qr/route.ts",
+  "src/app/api/payments/fonepay/status/route.ts",
+  "src/app/api/see/order/create/route.ts",
+  "src/app/api/see/order/verify/route.ts",
+  "src/lib/payments/gateways.ts"
+ ],
+ "GEMINI_API_KEY": [
+  "src/app/api/ai/chat-completion/route.ts",
+  "src/app/api/subjective/evaluate/route.ts",
+  "src/lib/ai/autonomousContentEngine.ts"
+ ],
+ "HEYGEN_API_KEY": [
+  "src/lib/ai/heygen.ts"
+ ],
+ "HMS_APP_ACCESS_KEY": [
+  "src/app/api/100ms/token/route.ts",
+  "src/lib/config/env.ts"
+ ],
+ "HMS_APP_SECRET": [
+  "src/app/api/100ms/token/route.ts",
+  "src/lib/config/env.ts"
+ ],
+ "KHALTI_ENV": [
+  "src/lib/payments/gateways.ts"
+ ],
+ "KHALTI_SECRET_KEY": [
+  "src/lib/payments/gateways.ts"
+ ],
+ "KV_REST_API_TOKEN": [
+  "src/lib/security/rateLimiter.ts"
+ ],
+ "KV_REST_API_URL": [
+  "src/lib/security/rateLimiter.ts"
+ ],
+ "MULTIPLAYER_SECRET_KEY": [
+  "src/app/api/arena/auth/ticket/route.ts",
+  "src/app/api/arena/questions/route.ts"
+ ],
+ "MULTIPLAYER_WS_URL": [
+  "src/app/api/arena/auth/ticket/route.ts"
+ ],
+ "NEXT_PUBLIC_APP_DOWNLOAD_URL": [
+  "src/lib/config/support.ts"
+ ],
+ "NEXT_PUBLIC_BILLING_INVOICE_PREFIX": [
+  "src/lib/billing/companyConfig.ts"
+ ],
+ "NEXT_PUBLIC_BILLING_RECEIPT_PREFIX": [
+  "src/lib/billing/companyConfig.ts"
+ ],
+ "NEXT_PUBLIC_BILLING_SIGNATORY_NAME": [
+  "src/lib/billing/companyConfig.ts"
+ ],
+ "NEXT_PUBLIC_BILLING_SIGNATORY_TITLE": [
+  "src/lib/billing/companyConfig.ts"
+ ],
+ "NEXT_PUBLIC_BILLING_STAMP_FOOTER": [
+  "src/lib/billing/companyConfig.ts"
+ ],
+ "NEXT_PUBLIC_BILLING_STAMP_HEADER": [
+  "src/lib/billing/companyConfig.ts"
+ ],
+ "NEXT_PUBLIC_BILLING_TAX_PERCENT": [
+  "src/lib/billing/companyConfig.ts"
+ ],
+ "NEXT_PUBLIC_BUNNY_CDN_HOSTNAME": [
+  "src/app/api/admin/health-pulse/route.ts"
+ ],
+ "NEXT_PUBLIC_CEE_EXAM_DATE": [
+  "src/app/student-dashboard/components/KPIBentoGrid.tsx",
+  "src/components/portals/CeePortalView.tsx"
+ ],
+ "NEXT_PUBLIC_COMPANY_ADDRESS_1": [
+  "src/lib/billing/companyConfig.ts"
+ ],
+ "NEXT_PUBLIC_COMPANY_ADDRESS_2": [
+  "src/lib/billing/companyConfig.ts"
+ ],
+ "NEXT_PUBLIC_COMPANY_EMAIL": [
+  "src/lib/billing/companyConfig.ts"
+ ],
+ "NEXT_PUBLIC_COMPANY_LEGAL_NAME": [
+  "src/lib/billing/companyConfig.ts"
+ ],
+ "NEXT_PUBLIC_COMPANY_PAN": [
+  "src/lib/billing/companyConfig.ts"
+ ],
+ "NEXT_PUBLIC_COMPANY_PHONE": [
+  "src/lib/billing/companyConfig.ts"
+ ],
+ "NEXT_PUBLIC_COMPANY_REG_NO": [
+  "src/lib/billing/companyConfig.ts"
+ ],
+ "NEXT_PUBLIC_COMPANY_TRADE_NAME": [
+  "src/lib/billing/companyConfig.ts"
+ ],
+ "NEXT_PUBLIC_COMPANY_WEBSITE": [
+  "src/lib/billing/companyConfig.ts"
+ ],
+ "NEXT_PUBLIC_MIXPANEL_TOKEN": [
+  "src/lib/analytics/mixpanel.ts"
+ ],
+ "NEXT_PUBLIC_MULTIPLAYER_WS_URL": [
+  "src/app/api/arena/auth/ticket/route.ts",
+  "src/lib/multiplayer/colyseusClient.ts"
+ ],
+ "NEXT_PUBLIC_PHONE_LOGIN": [
+  "src/app/login/components/AuthPageClient.tsx"
+ ],
+ "NEXT_PUBLIC_PREBOOK_DEADLINE": [
+  "src/app/prebook/components/PrebookClient.tsx"
+ ],
+ "NEXT_PUBLIC_SITE_URL": [
+  "src/app/api/auth/otp/route.ts",
+  "src/app/api/auth/signup/route.ts",
+  "src/app/api/lead-magnet/capture/route.ts",
+  "src/app/api/payments/initiate/route.ts",
+  "src/app/api/payments/verify/route.ts",
+  "src/app/layout.tsx",
+  "src/app/robots.ts",
+  "src/app/sitemap.ts",
+  "src/contexts/AuthContext.tsx",
+  "src/lib/ai/agents/orchestrator.ts",
+  "src/lib/crm/emailAutomation.ts",
+  "src/lib/email/service.ts",
+  "src/lib/sms/otpMessage.ts"
+ ],
+ "NEXT_PUBLIC_STRICT_COURSE_ISOLATION": [
+  "src/lib/courses/courseIds.ts"
+ ],
+ "NEXT_PUBLIC_SUPABASE_ANON_KEY": [
+  "src/app/api/arena/admin/route.ts",
+  "src/app/api/arena/daily-missions/route.ts",
+  "src/app/api/arena/friends/route.ts",
+  "src/app/api/arena/monitoring/route.ts",
+  "src/app/api/arena/notifications/route.ts",
+  "src/app/api/arena/privacy/route.ts",
+  "src/app/api/arena/profile/route.ts",
+  "src/app/api/arena/recent-opponents/route.ts",
+  "src/app/api/arena/rivals/route.ts",
+  "src/app/api/arena/subject-ratings/route.ts",
+  "src/app/api/arena/weakness-hunter/route.ts",
+  "src/lib/config/env.ts",
+  "src/lib/supabase/client.ts",
+  "src/lib/supabase/route-auth.ts",
+  "src/lib/supabase/server.ts",
+  "src/middleware.ts"
+ ],
+ "NEXT_PUBLIC_SUPABASE_URL": [
+  "src/app/api/arena/admin/route.ts",
+  "src/app/api/arena/daily-missions/route.ts",
+  "src/app/api/arena/friends/route.ts",
+  "src/app/api/arena/monitoring/route.ts",
+  "src/app/api/arena/notifications/route.ts",
+  "src/app/api/arena/privacy/route.ts",
+  "src/app/api/arena/profile/route.ts",
+  "src/app/api/arena/recent-opponents/route.ts",
+  "src/app/api/arena/rivals/route.ts",
+  "src/app/api/arena/subject-ratings/route.ts",
+  "src/app/api/arena/weakness-hunter/route.ts",
+  "src/lib/config/env.ts",
+  "src/lib/supabase/admin.ts",
+  "src/lib/supabase/client.ts",
+  "src/lib/supabase/route-auth.ts",
+  "src/lib/supabase/server.ts",
+  "src/middleware.ts"
+ ],
+ "NODE_ENV": [
+  "src/app/api/admin/health-pulse/route.ts",
+  "src/app/api/admin/impersonate/route.ts",
+  "src/app/api/cron/championship-finalize/route.ts",
+  "src/app/api/cron/email-automation/route.ts",
+  "src/app/cee/visual/lab/page.tsx",
+  "src/components/pwa/ServiceWorkerRegister.tsx",
+  "src/lib/analytics/mixpanel.ts",
+  "src/lib/supabase/route-auth.ts",
+  "src/lib/supabase/server.ts",
+  "src/middleware.ts"
+ ],
+ "OPENAI_API_KEY": [
+  "src/app/api/ai/chat-completion/route.ts",
+  "src/app/api/ai/heygen/session/route.ts",
+  "src/app/api/ai/neural/chat/route.ts",
+  "src/app/api/ai/realtime/session/route.ts",
+  "src/app/api/ai/vision-marker/route.ts",
+  "src/app/api/english/cambridge/reading/route.ts",
+  "src/app/api/english/duolingo/evaluate/route.ts",
+  "src/app/api/english/speaking/evaluate/route.ts",
+  "src/app/api/english/speaking/generate/route.ts",
+  "src/app/api/english/writing/evaluate/route.ts",
+  "src/app/api/subjective/evaluate/route.ts",
+  "src/lib/ai/agents/orchestrator.ts",
+  "src/lib/ai/autonomousContentEngine.ts",
+  "src/lib/ai/generateQuestions.ts",
+  "src/lib/config/env.ts"
+ ],
+ "PERPLEXITY_API_KEY": [
+  "src/app/api/ai/chat-completion/route.ts"
+ ],
+ "REDIS_REST_TOKEN": [
+  "src/lib/security/rateLimiter.ts"
+ ],
+ "REDIS_REST_URL": [
+  "src/lib/security/rateLimiter.ts"
+ ],
+ "RESEND_API_KEY": [
+  "src/lib/email/service.ts"
+ ],
+ "SEND_SMS_HOOK_SECRET": [
+  "src/app/api/auth/sms-hook/route.ts"
+ ],
+ "SUPABASE_SERVICE_ROLE_KEY": [
+  "src/app/api/arena/admin/route.ts",
+  "src/app/api/arena/auth/ticket/route.ts",
+  "src/app/api/arena/daily-missions/route.ts",
+  "src/app/api/arena/friends/route.ts",
+  "src/app/api/arena/monitoring/route.ts",
+  "src/app/api/arena/notifications/route.ts",
+  "src/app/api/arena/privacy/route.ts",
+  "src/app/api/arena/profile/route.ts",
+  "src/app/api/arena/recent-opponents/route.ts",
+  "src/app/api/arena/rivals/route.ts",
+  "src/app/api/arena/subject-ratings/route.ts",
+  "src/app/api/arena/weakness-hunter/route.ts",
+  "src/lib/auth/impersonationGuard.ts",
+  "src/lib/billing/invoiceEngine.ts",
+  "src/lib/config/env.ts",
+  "src/lib/services/auditService.ts",
+  "src/lib/supabase/admin.ts",
+  "src/lib/supabase/route-auth.ts"
+ ],
+ "UPSTASH_REDIS_REST_TOKEN": [
+  "src/lib/security/rateLimiter.ts"
+ ],
+ "UPSTASH_REDIS_REST_URL": [
+  "src/lib/security/rateLimiter.ts"
+ ],
+ "VERCEL_ENV": [
+  "src/app/cee/visual/lab/page.tsx"
+ ]
+}
