@@ -63,7 +63,7 @@ export default function SeeQuestionBankClient() {
   const [printSubject, setPrintSubject] = useState<string>('science');
   const [printFormat, setPrintFormat] = useState<'full_board' | 'quick_25' | 'group_a' | 'group_b' | 'group_c' | 'group_d'>('full_board');
   const [includeRubricInPrint, setIncludeRubricInPrint] = useState<boolean>(true);
-  const [printSchoolName, setPrintSchoolName] = useState<string>('Samyak Tutor SEE Board Preparation');
+  const [printSchoolName, setPrintSchoolName] = useState<string>('Samyak CEE SEE Board Preparation');
 
   const [activeView, setActiveView] = useState<'practice' | 'questions' | 'digest' | 'mistakes' | 'bookmarks' | 'printable'>('practice');
 

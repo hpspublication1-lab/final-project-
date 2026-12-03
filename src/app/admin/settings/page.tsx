@@ -3,7 +3,7 @@ import type { Metadata } from 'next';
 import AdminSettingsClient from './components/AdminSettingsClient';
 
 export const metadata: Metadata = {
-  title: 'Platform System Settings | Samyak Tutor Admin',
+  title: 'Platform System Settings | Samyak CEE Admin',
   robots: { index: false, follow: false },
 };
 

@@ -3,7 +3,7 @@ import type { Metadata } from 'next';
 import AdminOrdersClient from './components/AdminOrdersClient';
 
 export const metadata: Metadata = {
-  title: 'Orders & Payments Processing | Samyak Tutor Admin',
+  title: 'Orders & Payments Processing | Samyak CEE Admin',
   robots: { index: false, follow: false },
 };
 

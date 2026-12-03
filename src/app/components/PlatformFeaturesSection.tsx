@@ -176,7 +176,7 @@ export default function PlatformFeaturesSection() {
             <span className="text-gradient-primary">Built Into One Platform.</span>
           </h2>
           <p className="text-sm sm:text-base text-muted-foreground leading-relaxed font-medium max-w-2xl mx-auto">
-            No more switching between 5 different portals, PDFs, and question banks. Samyak Tutor unifies your entire preparation journey from concept to exam day.
+            No more switching between 5 different portals, PDFs, and question banks. Samyak CEE unifies your entire preparation journey from concept to exam day.
           </p>
         </div>
 

@@ -3,7 +3,7 @@ import type { Metadata } from 'next';
 import AdminNotificationsClient from './components/AdminNotificationsClient';
 
 export const metadata: Metadata = {
-  title: 'Notification Dispatcher | Samyak Tutor Admin',
+  title: 'Notification Dispatcher | Samyak CEE Admin',
   robots: { index: false, follow: false },
 };
 

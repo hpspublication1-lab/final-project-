@@ -1,5 +1,5 @@
 /**
- * Samyak Tutor LMS — Centralized Audit Trail Service
+ * Samyak CEE — Centralized Audit Trail Service
  * Records, preserves, and queries administrative actions and high-risk operations.
  */
 

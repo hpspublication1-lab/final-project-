@@ -3,7 +3,7 @@ import type { Metadata } from 'next';
 import AdminTeachersClient from './components/AdminTeachersClient';
 
 export const metadata: Metadata = {
-  title: 'Teachers & Staff Directory | Samyak Tutor Admin',
+  title: 'Teachers & Staff Directory | Samyak CEE Admin',
   robots: { index: false, follow: false },
 };
 

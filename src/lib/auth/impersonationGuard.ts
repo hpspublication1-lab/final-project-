@@ -1,5 +1,5 @@
 /**
- * Samyak Tutor LMS — Impersonation & Privileged Action Security Guard
+ * Samyak CEE — Impersonation & Privileged Action Security Guard
  * 
  * Enforces:
  * 1. Mandatory justification reason (min 5 chars) & support ticket tracking.

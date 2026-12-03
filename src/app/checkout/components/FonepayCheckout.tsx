@@ -165,7 +165,7 @@ export default function FonepayCheckout({ plan }: { plan: string }) {
 
   const buildWhatsAppSupportUrl = () => {
     const prnStr = qr?.prn ? ` (PRN: ${qr.prn})` : '';
-    const msg = `Hi! I need help with my payment on Samyak Tutor for *${selectedPlanInfo.title}*${prnStr}. Please guide me.`;
+    const msg = `Hi! I need help with my payment on Samyak CEE for *${selectedPlanInfo.title}*${prnStr}. Please guide me.`;
     return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`;
   };
 

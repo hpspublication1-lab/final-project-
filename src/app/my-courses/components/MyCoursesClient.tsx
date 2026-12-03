@@ -204,7 +204,7 @@ export default function MyCoursesClient() {
               <Award size={36} className="mx-auto text-muted-foreground/60" />
               <h3 className="text-base font-bold text-foreground">No active paid enrollments yet</h3>
               <p className="text-xs text-muted-foreground max-w-md mx-auto leading-relaxed">
-                You are currently exploring Samyak Tutor on Free Preview. Enroll in our Toppers batches to unlock 297+ HD video lectures, live daily classes, and timed mock tests.
+                You are currently exploring Samyak CEE on Free Preview. Enroll in our Toppers batches to unlock 297+ HD video lectures, live daily classes, and timed mock tests.
               </p>
               <div className="pt-2">
                 <Link href="/pricing" className="btn-primary text-xs font-bold py-3 px-6 rounded-2xl inline-flex">

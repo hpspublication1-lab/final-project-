@@ -1,5 +1,5 @@
 /**
- * Samyak CEE / Samyak Tutor — Comprehensive Offline/Fallback Practice Question Bank
+ * Samyak CEE — Comprehensive Offline/Fallback Practice Question Bank
  * Provides authentic, curriculum-aligned questions across all academic streams:
  * - CEE Medical (Biology, Chemistry, Physics, Mental Agility)
  * - SEE Class 10 (Compulsory Science, Compulsory Math, Optional Math, English, Social Studies)

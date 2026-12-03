@@ -619,7 +619,7 @@ export default function LessonPlayerClient({ lessonId }: LessonPlayerClientProps
                     <Shield size={40} className="mx-auto text-primary" />
                     <h3 className="text-base font-bold">Sign In Required</h3>
                     <p className="text-xs text-white/80 leading-relaxed">
-                      Sign in to your Samyak Tutor account to stream this video and synchronize your progress.
+                      Sign in to your Samyak CEE account to stream this video and synchronize your progress.
                     </p>
                     <Link href="/login" className="btn-primary text-xs font-bold py-3 px-6 rounded-2xl inline-flex">
                       Sign In to Account

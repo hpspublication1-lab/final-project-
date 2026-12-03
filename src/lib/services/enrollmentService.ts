@@ -1,5 +1,5 @@
 /**
- * Samyak Tutor LMS — Authoritative Enrollment Service
+ * Samyak CEE — Authoritative Enrollment Service
  * Manages the canonical chain: User → Purchase/Manual Grant → Course → Batch → Access Period.
  */
 

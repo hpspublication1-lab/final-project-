@@ -3,8 +3,8 @@ import type { Metadata } from 'next';
 import LessonPlayerClient from './components/LessonPlayerClient';
 
 export const metadata: Metadata = {
-  title: 'Lesson Player & Study Workspace — Samyak Tutor',
-  description: 'Distraction-free educational lecture player with Bunny CDN streaming, timestamped note taking, and chapter quizzes on Samyak Tutor.',
+  title: 'Lesson Player & Study Workspace — Samyak CEE',
+  description: 'Distraction-free educational lecture player with Bunny CDN streaming, timestamped note taking, and chapter quizzes on Samyak CEE.',
 };
 
 export default async function LessonPage({

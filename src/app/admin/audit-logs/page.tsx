@@ -3,7 +3,7 @@ import type { Metadata } from 'next';
 import AdminAuditLogsClient from './components/AdminAuditLogsClient';
 
 export const metadata: Metadata = {
-  title: 'Platform Audit Trail | Samyak Tutor Admin',
+  title: 'Platform Audit Trail | Samyak CEE Admin',
   robots: { index: false, follow: false },
 };
 

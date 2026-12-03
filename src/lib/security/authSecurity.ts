@@ -1,5 +1,5 @@
 /**
- * Samyak Tutor — Authentication Security Engine
+ * Samyak CEE — Authentication Security Engine
  * Centralized security utilities for login hardening, session protection,
  * brute-force prevention, input sanitization, and audit logging.
  */
