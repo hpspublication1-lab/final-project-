@@ -12,22 +12,20 @@
 Rollback: redeploy the previous row's deployment. Checkpoint branch: `checkpoint/pre-platform-reorg-20261202`.
 
 ## Waiting for approval
-| Change | PR | Tests | Preview | Risk |
-|---|---|---|---|---|
-| Counted figures on the SEE page, IELTS page and CEE curriculum cards; "Cambridge" dropped from the IELTS course copy; text share card; **corrects the live CEE video figure (181 → none: all 297 videos are SEE's)** | #23 | 907 unit; 68/68 journeys | `dpl_2nR1gjBMjWsrMvC8WRQujL7Lhr7M` | Low. The pages show real figures (e.g. 297 SEE lectures, 8 SEE past papers over 5 years, 6 topic MCQs). **Recommended soon:** production's CEE page shows a wrong figure until this ships |
-| No sideways scrolling on narrow phones; layout check | #24 | 898 unit; 138/138 page-widths; 68/68 journeys | `dpl_2zEUgmDdLPHHJANsPJbDEhw8YEqN` READY; home 200 | Low. Small layout changes to the trial bar, announcement bar and Admin › Questions header |
+| Change | PR | Tests | Preview |
+|---|---|---|---|
+| "Samyak CEE" everywhere instead of "Samyak Tutor" (41 files, guard test) | #27 | 910 unit | `dpl_EHFZ6cnMKJkrUkGbivYPv19wMVBi` |
+
+Live since this table was last updated: #23, #24, #25 and #26 (see `CHANGELOG.md`).
 
 ## Open findings waiting on the owner
 | Finding | Where | Why it matters |
 |---|---|---|
-| "Cambridge" across the English section (74 mentions in 25 files), including `/english/cambridge`, FAQ and structured data ("official Cambridge Band Descriptors"), and AI tutor prompts claiming a "trained at Cambridge Assessment English" examiner | `src/app/english/**`, `src/app/api/english/**`, FAQ, `structuredData.ts` | Implies official Cambridge material or examiners. #23 covers the IELTS course copy only |
-| The CEE course has no video lectures in the database: all 297 are filed under SEE subjects | `video_lectures` / `subjects` | The CEE page and pricing promise video lessons |
+| The CEE course has no video lectures: all 297 are filed under SEE subjects (owner: "No CEE videos yet") | `video_lectures` / `subjects` | Promises removed in #25; the video tile shows when CEE videos are added |
 | /lecture-videos lists every Bunny video under "All CEE Subjects" for a CEE student, whatever its course | `LectureVideosClient.tsx` | Course isolation. Dormant while Bunny keys are not set on Vercel |
-| The IELTS portal lists three "full mock" tests; their buttons go to /mock-tests, where IELTS students get no tests | `IeltsPortalView.tsx` | A listing with nothing behind it |
 | Digital-marketing and AI-course pages: "12+ Practical Modules", "10+ Python & AI Modules", fixed module lesson counts; instructor "10+ years" claims in the catalog | `landingData.ts`, `catalog.ts` | Not counted; not covered by the owner's SEE/IELTS/CEE decision |
 | Share image for links | `/og-image.png` (404) | Links shared on social media have no preview image; the held file says "Samyak Tutor". Logo: owner chose to keep the "S" monogram until the real logo is sent |
 | Where the "verified" past-paper questions come from | `CEE_VERIFIED_PYQ_DATA` | Used by the question bank and the exam APIs; source not recorded |
-| S15: offline downloads fall back to a fixed signing secret when the variable is unset | `SECURITY_AUDIT.md` | Open, low traffic path |
 | "1 Video Lectures" (no singular) | `withCount` | Cosmetic; only shows when a count is 1 |
 
 ## Previously: ship one release candidate

@@ -147,3 +147,22 @@ Changes made under the Master Platform Reorganisation directive. Each entry link
 - `scripts/qa/responsive.browser.mjs` covers 23 pages at 6 widths. The first run passed 118/138.
 - Fixes: the VIP-trial bar at 320 px, the home announcement bar at 320 px, and the Admin › Questions header at 320 and 375 px.
 - After: **138/138**. Details in `RESPONSIVE_TEST_REPORT.md`.
+
+
+## 3 December 2026, morning — releases #23–#26 and PR #27
+| Release | PRs | Owner's answer | Production deployment | Commit |
+|---|---|---|---|---|
+| rc5: counted course figures, share card, CEE video figure corrected (181 → none); no sideways scrolling on phones | #23, #24 | "Both now" | `dpl_CxZDAQdERnqCNEo1yF77agJuZDr2` | `e618bcb` |
+| "Cambridge" removed site-wide (`/english/cambridge` → `/english/ielts-practice`, redirected); IELTS mock list hidden; CEE video promises dropped | #25 | "Yes, deploy now" | `dpl_4AhxH3b6uhybc3uGqo55yCWc4Do5` | `a103d43` |
+| S15: offline downloads have no fixed fallback secret (503 without `BUNNY_TOKEN_KEY`); watermark says "Samyak CEE" | #26 | "Yes, after preview" | `dpl_8uobBFhEa2KzkbNpwag4ouTJykjB` | `116685c` |
+
+Evidence:
+- rc5: 907 unit tests; 68/68 journeys; 46/46 admin-menu checks; 138/138 page-widths.
+- #25: 74/74 journeys.
+- #26: 909 unit tests.
+- Every merge matched its tested branch (0 files differ). No runtime errors after each release.
+
+Owner facts and decisions:
+- "No CEE videos yet". All 297 videos in the database are SEE's.
+- Brand: "Samyak CEE" everywhere. **PR #27** (open) replaces "Samyak Tutor" in 41 files and adds a guard test (910 unit tests).
+- Next: speed report.

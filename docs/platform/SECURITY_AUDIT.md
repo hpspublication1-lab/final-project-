@@ -50,3 +50,6 @@ Their register did not cover the arena routes (S1–S3). Not adopted from that b
 ## Not yet covered (next passes)
 
 Row-level security policies on the live database (needs read access to the live schema), Supabase storage bucket policies, rate limits on sign-in/OTP endpoints under load, and dependency vulnerabilities (`npm audit`).
+
+
+**Update, 3 Dec 2026:** S15 is fixed and deployed (PR #26, `116685c`). `/api/video/offline-download` answers 503 `OFFLINE_DOWNLOAD_UNAVAILABLE` without `BUNNY_TOKEN_KEY`, before a device slot is used, and never signs with a value from the code.
