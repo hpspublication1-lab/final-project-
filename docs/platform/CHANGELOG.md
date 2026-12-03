@@ -164,5 +164,6 @@ Evidence:
 
 Owner facts and decisions:
 - "No CEE videos yet". All 297 videos in the database are SEE's.
-- Brand: "Samyak CEE" everywhere. **PR #27** (open) replaces "Samyak Tutor" in 41 files and adds a guard test (910 unit tests).
+- Brand: "Samyak CEE" everywhere. **PR #27** replaces "Samyak Tutor" in 41 files and adds a guard test (910 unit tests). Owner: "Yes, after preview". Merged as `31c1103`; production deployment `dpl_Hizy4CsvRYHHEPpUhj3USPfCLJLa`; no runtime errors.
+- Found: the app manifest's icons point to the held-back logo file, so the install icon is missing until a real logo arrives.
 - Next: speed report.

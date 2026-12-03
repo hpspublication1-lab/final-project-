@@ -12,11 +12,7 @@
 Rollback: redeploy the previous row's deployment. Checkpoint branch: `checkpoint/pre-platform-reorg-20261202`.
 
 ## Waiting for approval
-| Change | PR | Tests | Preview |
-|---|---|---|---|
-| "Samyak CEE" everywhere instead of "Samyak Tutor" (41 files, guard test) | #27 | 910 unit | `dpl_EHFZ6cnMKJkrUkGbivYPv19wMVBi` |
-
-Live since this table was last updated: #23, #24, #25 and #26 (see `CHANGELOG.md`).
+Nothing. #23–#27 are live (see `CHANGELOG.md`). Current production: `dpl_Hizy4CsvRYHHEPpUhj3USPfCLJLa` (`31c1103`).
 
 ## Open findings waiting on the owner
 | Finding | Where | Why it matters |
