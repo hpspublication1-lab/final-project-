@@ -117,7 +117,7 @@ export default function IELTSListeningPage() {
       <section className="pt-28 pb-8 bg-gradient-to-b from-purple-500/10 via-card to-background border-b border-border">
         <div className="max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-3">
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-purple-500/10 text-purple-600 text-xs font-black border border-purple-500/20">
-            <Headphones size={14} /> Cambridge IELTS Listening Audio Engine
+            <Headphones size={14} /> IELTS-format Listening Practice
           </div>
           <h1 className="text-3xl sm:text-5xl font-black text-foreground tracking-tight leading-tight">
             IELTS Academic &amp; GT <span className="text-purple-600">Listening Trainer</span>

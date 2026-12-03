@@ -52,7 +52,7 @@ const programsWith = (questions: number | null): AcademicProgram[] => [
     highlights: [
       '200Q Timed CBT with exact MEC blueprint',
       `${withCount(questions, 'MCQs')} with step-by-step rationales`,
-      'Daily live batches & recorded HD lecture vault',
+      'Daily live batches',
       '24/7 AI Medical Doubt Saarthi & Mistake Log'
     ],
     duration: '180 Days Full Batch',

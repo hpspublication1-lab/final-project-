@@ -53,7 +53,7 @@ export const PLAN_DETAILS: Record<
   'lok-sewa-aayog-preparation-2082': { title: 'Lok Sewa Aayog (Kharidar / Nasu / Officer) GK & IQ Mastery', price: 3490, originalPrice: 5500, validity: '180 Days (6 Months)', desc: 'Complete PSC Nepal First Paper (GK + IQ) & Paper II Governance with -20% negative-marking mocks' },
 
   // Secondary Tracks
-  'english-ielts-target-8-mastery': { title: 'IELTS Target Band 8.0+ Mastery', price: 3490, originalPrice: 5990, validity: '60 Days', desc: 'AI Speaking simulator, Writing Task 1 & 2 evaluation, full Cambridge tests' },
+  'english-ielts-target-8-mastery': { title: 'IELTS Target Band 8.0+ Mastery', price: 3490, originalPrice: 5990, validity: '60 Days', desc: 'AI Speaking simulator, Writing Task 1 & 2 evaluation, IELTS-format practice tests' },
   'english-pte-academic-express': { title: 'PTE Academic 79+ Express Preparation', price: 2990, validity: '30 Days', desc: 'Intensive PTE Academic templates, pronunciation drills, and timed mock evaluations' },
   'english-spoken-fluency-pro': { title: 'Spoken English & Fluency Masterclass', price: 1990, validity: '60 Days', desc: 'Daily speaking practice and professional pronunciation drills' },
   'digital-ai-prompt-engineering': { title: 'AI Tools & Prompt Engineering', price: 1490, validity: '30 Days', desc: 'ChatGPT, Midjourney, Claude & Automation for Beginners' },

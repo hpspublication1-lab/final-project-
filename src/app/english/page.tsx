@@ -173,7 +173,7 @@ export default function EnglishLearningPage() {
               {activeTab === 'spoken' &&
                 'Practice Part 1, Part 2 Cue Cards, and Part 3 abstract discussions with real-time pronunciation and fluency scoring.'}
               {activeTab === 'ielts' &&
-                'Complete 4-module Academic & General preparation with Cambridge Reading vaults, AI Writing Task 1 & 2 evaluator, and Speaking simulator.'}
+                'Complete 4-module Academic & General preparation with IELTS-format reading practice, AI Writing Task 1 & 2 evaluator, and Speaking simulator.'}
               {activeTab === 'pte' &&
                 'Intensive PTE Academic templates, Read Aloud / Repeat Sentence pronunciation drills, and timed mock evaluations.'}
               {activeTab === 'grammar' &&
@@ -233,30 +233,29 @@ export default function EnglishLearningPage() {
             </Link>
           </div>
 
-          {/* Card 2: Cambridge Books 1-19 Vault */}
+          {/* Card 2: Reading & writing practice */}
           <div className="bg-card border border-border rounded-3xl p-6 shadow-sm hover:border-violet-500/40 transition-all space-y-4 flex flex-col justify-between">
             <div className="space-y-3">
               <div className="w-12 h-12 rounded-2xl bg-violet-500/10 text-violet-600 flex items-center justify-center font-bold text-xl">
                 📚
               </div>
               <div className="flex items-center justify-between">
-                <h3 className="text-lg font-bold text-foreground">Cambridge Books 1–19 Vault</h3>
-                <span className="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-violet-500/10 text-violet-600">BAND 9.0</span>
+                <h3 className="text-lg font-bold text-foreground">Reading &amp; Writing Practice</h3>
               </div>
               <p className="text-xs text-muted-foreground leading-relaxed">
-                Official Cambridge Academic Reading passages, True/False/Not Given solvers, and Band 9 examiner model essays.
+                AI-generated IELTS-format Academic Reading passages, True/False/Not Given practice, and Writing Task 1 model answers.
               </p>
               <ul className="space-y-2 text-xs font-medium text-foreground pt-1">
                 <li className="flex items-center gap-2"><CheckCircle size={14} className="text-violet-600" /> Academic Reading Passages (C1/C2)</li>
                 <li className="flex items-center gap-2"><CheckCircle size={14} className="text-violet-600" /> True / False / Not Given Solvers</li>
-                <li className="flex items-center gap-2"><CheckCircle size={14} className="text-violet-600" /> Band 9 Examiner Model Essays</li>
+                <li className="flex items-center gap-2"><CheckCircle size={14} className="text-violet-600" /> Writing Model Answers</li>
               </ul>
             </div>
             <Link
-              href="/english/cambridge"
+              href="/english/ielts-practice"
               className="w-full py-3 rounded-2xl bg-violet-600 hover:bg-violet-700 text-white font-extrabold text-xs flex items-center justify-center gap-2 transition-all mt-4"
             >
-              <span>Open Cambridge Vault</span>
+              <span>Open Practice</span>
               <ArrowRight size={14} />
             </Link>
           </div>

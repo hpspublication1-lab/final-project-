@@ -704,7 +704,7 @@ export default function IeltsSpeakingLivePage() {
                     <CheckCircle2 size={18} className="text-success" />
                   </h2>
                   <p className="text-xs text-muted-foreground mt-1">
-                    Raw Avg: <span className="font-bold text-foreground">{(evaluation as any).uncalibratedAverage || evaluation.overallBand}</span> → Cambridge Half-Band Calibrated: <span className="font-bold text-amber-600">Band {evaluation.overallBand.toFixed(1)}</span>
+                    Raw Avg: <span className="font-bold text-foreground">{(evaluation as any).uncalibratedAverage || evaluation.overallBand}</span> → Half-band rounded: <span className="font-bold text-amber-600">Band {evaluation.overallBand.toFixed(1)}</span>
                   </p>
                 </div>
               </div>

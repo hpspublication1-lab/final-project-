@@ -291,6 +291,15 @@ const studentAttempts = async () =>
   check(J, 'IELTS page: no "Cambridge" and no fixed test or drill counts', !/Cambridge|40\+|100\+/.test(ielts));
   check(J, 'IELTS page: no practice-test tile while there are no IELTS tests', !ielts.includes('Practice Tests'));
 
+  const old = await v.ctx.request.get(BASE + '/english/cambridge', { maxRedirects: 0 });
+  check(J, '/english/cambridge redirects to /english/ielts-practice', [301, 308].includes(old.status()) && (old.headers()['location'] || '').endsWith('/english/ielts-practice'), `${old.status()} ${old.headers()['location']}`);
+  for (const path of ['/english', '/english/ielts-practice', '/english/syllabus', '/faq']) {
+    await v.go(path);
+    check(J, `${path}: no "Cambridge"`, !/Cambridge/.test(await v.page.locator('body').innerText()));
+  }
+  await v.go('/cee-medical-entrance');
+  check(J, 'CEE page no longer promises chapter video lectures', !/chapter video/i.test(await v.page.locator('body').innerText()));
+
   await v.go('/see');
   await v.page.waitForTimeout(1500);
   const see = await v.page.locator('body').innerText();

@@ -63,9 +63,9 @@ export const PROGRAM_CURRICULUM_BLUEPRINTS: Record<TargetProgram, { title: strin
     description: 'Nepal Curriculum Development Centre (CDC) Class 10 board exam specification grid and marking rubric.',
   },
   ielts: {
-    title: 'IELTS Academic & General Training (IDP / Cambridge)',
+    title: 'IELTS Academic & General Training',
     subjects: ['Writing Task 1', 'Writing Task 2', 'Speaking Part 2 Cue Cards', 'Reading Mastery', 'Listening Vocabulary'],
-    description: 'Cambridge IELTS 1-19 Band 8-9 criteria focusing on Lexical Resource, Grammatical Range & Accuracy, and Coherence.',
+    description: 'IELTS Band 8-9 criteria (public band descriptors) focusing on Lexical Resource, Grammatical Range & Accuracy, and Coherence.',
   },
   neb: {
     title: 'NEB Grade 11 & 12 Science Board',

@@ -38,7 +38,7 @@ export default function IELTSSpeakingSimulatorPage() {
       <section className="pt-28 pb-8 bg-gradient-to-b from-emerald-500/10 via-card to-background border-b border-border">
         <div className="max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-3">
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-500/10 text-emerald-600 text-xs font-black border border-emerald-500/20">
-            <Mic size={14} /> Full 3-Part Cambridge Speaking Simulator
+            <Mic size={14} /> Full 3-Part IELTS-format Speaking Simulator
           </div>
           <h1 className="text-3xl sm:text-5xl font-black text-foreground tracking-tight leading-tight">
             IELTS Speaking <span className="text-emerald-600">Exam Simulator</span>

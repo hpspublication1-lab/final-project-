@@ -126,6 +126,7 @@ const nextConfig = {
       { source: '/battle', destination: '/battle-arena', permanent: true },
       { source: '/arena', destination: '/battle-arena', permanent: true },
       { source: '/mcq', destination: '/practice', permanent: true },
+      { source: '/english/cambridge', destination: '/english/ielts-practice', permanent: true },
       { source: '/mcqs', destination: '/practice', permanent: true },
       { source: '/mcq-bank', destination: '/practice', permanent: true },
       { source: '/quiz', destination: '/practice', permanent: true },

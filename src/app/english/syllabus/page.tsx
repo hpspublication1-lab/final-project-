@@ -15,7 +15,7 @@ const WEEKLY_CURRICULUM = [
   {
     week: 'Week 1',
     title: '🎯 Foundation, Phonetics & Diagnostic Benchmark',
-    objective: 'Establish Band 6.5 baseline and master Cambridge Band 9 assessment criteria',
+    objective: 'Establish a Band 6.5 baseline and learn the Band 9 assessment criteria',
     topics: [
       'Diagnostic Mock Exam (4 Skills) & AI Baseline Band Score',
       'Grammar for IELTS: Complex Sentences, Passive Voice, Conditional Clauses',
@@ -95,7 +95,7 @@ const WEEKLY_CURRICULUM = [
     objective: 'Fine-tune weakest criteria, lock in target band score, and exam-day psychology',
     topics: [
       'Individual Weak Criteria Doctor Session with Senior Ex-Examiners',
-      'Full 3-Hour Timed Mock Exam 2 & Verified Cambridge Certificate',
+      'Full 3-Hour Timed Mock Exam 2',
       'Exam Day Survival Blueprint: What to do 24 hours before test',
       'Post-Exam University & Visa Application Guidance (US, UK, Canada, Aus)',
     ],
@@ -170,7 +170,7 @@ export default function WorldClassIeltsSyllabusPage() {
               <span className="text-amber-600">Masterclass Syllabus</span>
             </h1>
             <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed max-w-2xl mx-auto">
-              Structured by certified language faculty and aligned with Cambridge Assessment English, CEFR C1/C2 benchmarks, and public IELTS Band Descriptors.
+              Aligned with CEFR C1/C2 benchmarks and the public IELTS band descriptors.
             </p>
 
             <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
@@ -303,7 +303,7 @@ export default function WorldClassIeltsSyllabusPage() {
               {evaluating ? (
                 <>
                   <RefreshCw size={18} className="animate-spin" />
-                  <span>Evaluating 4 Criteria against Cambridge Band Descriptors...</span>
+                  <span>Evaluating 4 criteria against the public IELTS band descriptors...</span>
                 </>
               ) : (
                 <>
@@ -388,7 +388,7 @@ export default function WorldClassIeltsSyllabusPage() {
                   <td className="p-4 text-muted-foreground">✗ Text-only</td>
                 </tr>
                 <tr>
-                  <td className="p-4 font-bold text-foreground">Cambridge Books 1-19 Academic Passage Solvers</td>
+                  <td className="p-4 font-bold text-foreground">IELTS-format Academic Reading practice</td>
                   <td className="p-4 text-success font-bold">✓ Full Interactive Vault</td>
                   <td className="p-4 text-muted-foreground">✓ Paper Photocopies</td>
                   <td className="p-4 text-muted-foreground">✗ Fragmented</td>

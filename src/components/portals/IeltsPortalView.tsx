@@ -18,6 +18,9 @@ import {
   AlertTriangle,
 } from 'lucide-react';
 
+// Set to true once IELTS mock tests are published on /mock-tests.
+const SHOW_IELTS_MOCK_LIST = false;
+
 interface PortalViewProps {
   displayName: string;
   isEnrolled?: boolean;
@@ -250,7 +253,9 @@ export default function IeltsPortalView({
             </div>
           </div>
 
-          {/* Full 4-Skill Mock Exams */}
+          {/* Full 4-skill mock exams: hidden by the owner (3 Dec 2026) until IELTS tests
+              are published. The buttons opened /mock-tests, which has none for IELTS. */}
+          {SHOW_IELTS_MOCK_LIST && (
           <div className="p-5 rounded-2xl bg-card border border-border space-y-3">
             <div className="flex items-center justify-between">
               <h3 className="text-sm font-extrabold text-foreground flex items-center gap-2">
@@ -284,6 +289,7 @@ export default function IeltsPortalView({
               ))}
             </div>
           </div>
+          )}
         </div>
 
         {/* RIGHT COLUMN: Action Plan, Weakness & Targets (4 cols) */}

@@ -179,7 +179,7 @@ export function getFeaturedCoursesSchema() {
           '@id': `${BASE_URL}/english#course`,
           name: 'IELTS Band 8.5+ Spoken & Academic Mastery',
           description:
-            'Interactive IELTS preparation featuring a real-time 3-part AI Speaking simulator, Task 1 & 2 writing rubric grader, and full Cambridge-style listening audio drills.',
+            'Interactive IELTS preparation featuring a real-time 3-part AI Speaking simulator, Task 1 & 2 writing rubric grader, and IELTS-format listening drills.',
           provider: {
             '@type': 'EducationalOrganization',
             name: 'Samyak Guru',
@@ -450,7 +450,7 @@ export function getFullFAQSchema() {
         name: 'How does the AI handwritten answer checker (AI Evaluator) work?',
         acceptedAnswer: {
           '@type': 'Answer',
-          text: 'You take a photo of your handwritten paper (for SEE Science, Opt Math, or IELTS essays) and upload it to the Vision Marker. The OCR neural engine transcribes your handwriting, evaluates each step against the official NEB/Cambridge marking rubrics, assigns exact step marks, and highlights missed derivations with red-pen annotations.',
+          text: 'You take a photo of your handwritten paper (for SEE Science, Opt Math, or IELTS essays) and upload it to the Vision Marker. The OCR neural engine transcribes your handwriting, evaluates each step against NEB marking schemes and the public IELTS band descriptors, assigns exact step marks, and highlights missed derivations with red-pen annotations.',
         },
       },
       {
@@ -506,7 +506,7 @@ export function getFullFAQSchema() {
         name: 'How is the IELTS AI Speaking & Writing evaluated?',
         acceptedAnswer: {
           '@type': 'Answer',
-          text: 'Our IELTS examiner model uses the official Cambridge Band Descriptors across 4 criteria: Fluency & Coherence (FC), Lexical Resource (LR), Grammatical Range & Accuracy (GRA), and Pronunciation (PR) with native audio feedback and instant band predictions.',
+          text: 'Our IELTS scoring model uses the public IELTS band descriptors across 4 criteria: Fluency & Coherence (FC), Lexical Resource (LR), Grammatical Range & Accuracy (GRA), and Pronunciation (PR) with native audio feedback and instant band predictions.',
         },
       },
       {
