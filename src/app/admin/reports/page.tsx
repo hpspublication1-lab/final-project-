@@ -3,7 +3,7 @@ import type { Metadata } from 'next';
 import AdminReportsClient from './components/AdminReportsClient';
 
 export const metadata: Metadata = {
-  title: 'Operational Reports & Analytics | Samyak Tutor Admin',
+  title: 'Operational Reports & Analytics | Samyak CEE Admin',
   robots: { index: false, follow: false },
 };
 

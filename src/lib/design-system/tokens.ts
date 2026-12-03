@@ -1,5 +1,5 @@
 /**
- * Samyak Tutor Design System Tokens
+ * Samyak CEE Design System Tokens
  * Master token specifications for the world-class international educational platform.
  * Adheres to 8-point spatial grid, semantic color theory, and WCAG 2.2 AA accessibility.
  */

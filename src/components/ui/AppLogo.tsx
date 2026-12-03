@@ -10,7 +10,7 @@ interface AppLogoProps {
   size?: number; // Size for icon/image
   className?: string; // Additional classes
   onClick?: () => void; // Click handler
-  showText?: boolean; // Whether to display 'SAMYAK TUTOR' text alongside
+  showText?: boolean; // Whether to display 'SAMYAK CEE' text alongside
   onDark?: boolean; // Fallback mark sits on a dark or brand-coloured background
 }
 

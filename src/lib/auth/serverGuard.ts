@@ -1,5 +1,5 @@
 /**
- * Samyak Tutor LMS — Authoritative Server Guard
+ * Samyak CEE — Authoritative Server Guard
  * Enforces server-side permission validation, identity resolution,
  * payment staff boundary checks, and duplicate submission prevention.
  */

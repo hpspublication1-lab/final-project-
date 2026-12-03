@@ -3,7 +3,7 @@ import type { Metadata } from 'next';
 import AdminResourcesClient from './components/AdminResourcesClient';
 
 export const metadata: Metadata = {
-  title: 'PDF & Handout Resources Management | Samyak Tutor Admin',
+  title: 'PDF & Handout Resources Management | Samyak CEE Admin',
   robots: { index: false, follow: false },
 };
 

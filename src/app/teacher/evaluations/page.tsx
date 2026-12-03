@@ -2,7 +2,7 @@ import React from 'react';
 import TeacherEvaluationsClient from './components/TeacherEvaluationsClient';
 
 export const metadata = {
-  title: 'Subjective Evaluations Queue | Teacher Dashboard | Samyak Tutor',
+  title: 'Subjective Evaluations Queue | Teacher Dashboard | Samyak CEE',
   description: 'Teacher queue for verifying AI-drafted rubric evaluations and publishing final scores for SEE subjective papers.',
 };
 

@@ -1,5 +1,5 @@
 /**
- * Samyak Tutor LMS — Normalized Core Type System
+ * Samyak CEE — Normalized Core Type System
  * Covers all 36 canonical entities across Public, Student, Teacher, and Admin layers.
  */
 

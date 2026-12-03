@@ -3,7 +3,7 @@ import type { Metadata } from 'next';
 import AdminRolesClient from './components/AdminRolesClient';
 
 export const metadata: Metadata = {
-  title: 'Roles & Permissions | Samyak Tutor Admin',
+  title: 'Roles & Permissions | Samyak CEE Admin',
   robots: { index: false, follow: false },
 };
 

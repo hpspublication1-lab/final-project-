@@ -2,7 +2,7 @@ import { Metadata } from 'next';
 import AdminActivationCodesClient from '@/app/admin/activation-codes/components/AdminActivationCodesClient';
 
 export const metadata: Metadata = {
-  title: 'Coupons & Activation Codes | Samyak Tutor Admin',
+  title: 'Coupons & Activation Codes | Samyak CEE Admin',
   robots: { index: false, follow: false },
 };
 

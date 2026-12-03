@@ -3,7 +3,7 @@ import type { Metadata } from 'next';
 import AdminEnrollmentsClient from './components/AdminEnrollmentsClient';
 
 export const metadata: Metadata = {
-  title: 'Course Enrollments Management | Samyak Tutor Admin',
+  title: 'Course Enrollments Management | Samyak CEE Admin',
   robots: { index: false, follow: false },
 };
 

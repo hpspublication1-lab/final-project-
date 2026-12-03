@@ -5,13 +5,13 @@ import PremiumGate from '@/components/PremiumGate';
 
 export const metadata: Metadata = {
   title: 'Samyak AI Tutor — Intelligent Learning Assistant',
-  description: '24/7 AI-powered personal tutor on Samyak Tutor. Instant doubt clearance, question scanner, mistake analysis, and conceptual drills across SEE and CEE.',
+  description: '24/7 AI-powered personal tutor on Samyak CEE. Instant doubt clearance, question scanner, mistake analysis, and conceptual drills across SEE and CEE.',
   alternates: {
     canonical: '/ai-tutor',
   },
   openGraph: {
     title: 'Samyak AI Tutor',
-    description: '24/7 AI-powered doubt clearing, question scanner, and mistake diagnostics on Samyak Tutor.',
+    description: '24/7 AI-powered doubt clearing, question scanner, and mistake diagnostics on Samyak CEE.',
     url: '/ai-tutor',
     type: 'website',
     images: [

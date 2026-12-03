@@ -161,7 +161,7 @@ export default function AdminReportsClient() {
             <div className="bg-muted/40 border border-border rounded-2xl p-4 text-xs text-muted-foreground flex items-center gap-3">
               <ShieldCheck size={18} className="text-primary shrink-0" />
               <p>
-                <strong>Integrity Policy:</strong> In accordance with Samyak Tutor operational guidelines, all performance statistics, subscriber counts, and revenues reflect live database tables. Zero simulated data, fake trend projections, or decorative graphs are incorporated.
+                <strong>Integrity Policy:</strong> In accordance with Samyak CEE operational guidelines, all performance statistics, subscriber counts, and revenues reflect live database tables. Zero simulated data, fake trend projections, or decorative graphs are incorporated.
               </p>
             </div>
 

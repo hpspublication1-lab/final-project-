@@ -1,5 +1,5 @@
 /**
- * Samyak Tutor LMS — Unified Access Control Service
+ * Samyak CEE — Unified Access Control Service
  * Single authoritative source of truth for user roles, course entitlements,
  * batch access, lifecycle states, and route authorization.
  */
