@@ -614,7 +614,7 @@ Requirements:
 
   return (
     <div className="min-h-screen bg-background">
-      <div className="bg-card border-b border-border px-6 py-4 flex items-center justify-between">
+      <div className="bg-card border-b border-border px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <Link href="/admin" className="p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-colors">
             <ArrowLeft size={18} />
@@ -624,7 +624,7 @@ Requirements:
             <p className="text-xs text-muted-foreground">Authoring, Review Workflow &amp; Soft-Archival · {totalCount} total</p>
           </div>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             onClick={() => { setShowAIGenerate(!showAIGenerate); setShowImport(false); setAIPreview([]); }}
             className="flex items-center gap-2 px-3 py-2 text-xs font-bold text-purple-600 border border-purple-200 bg-purple-50 rounded-xl hover:bg-purple-100 transition-colors"
