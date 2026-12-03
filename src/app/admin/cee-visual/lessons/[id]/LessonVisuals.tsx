@@ -163,7 +163,7 @@ export default function LessonVisuals({ revisionId, program, editable, attached,
           <button type="submit" className={buttonPrimary} disabled={busy || !chosen || !!roleProblem}>
             Attach
           </button>
-          {roleProblem && <p className="text-sm text-error sm:col-span-3">{roleProblem}</p>}
+          {roleProblem && <p className="text-sm text-error-strong sm:col-span-3">{roleProblem}</p>}
         </form>
       )}
       {!editable && attached.length > 0 && <p className="text-xs text-muted-foreground">Visuals can be changed only in a draft.</p>}

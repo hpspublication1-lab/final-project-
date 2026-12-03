@@ -160,6 +160,32 @@ on the development build only. On Vercel, storage URLs are on the Supabase HTTPS
 **Publishing a lesson that uses an uploaded visual stays blocked by D7**, by design: no file is
 promoted until a scanner reports it clean.
 
+## Next phase, Biology pilot: find-the-part practice (1 Dec)
+
+Blueprint: practice mode "hotspot identification" and Human Heart pilot scene 7 ("label-identification exercise").
+Built as practice only, as the blueprint asks ("do not equate clicking a hotspot with mastery"): it never counts
+toward completion or objectives.
+
+| What | How |
+|---|---|
+| Writing tasks | Lesson editor → Find-the-part practice: what to find, the part that answers it (from the main 3D visual's listed parts), an optional explanation. Draft only; carried into the next revision; reviewers see each task with its answer |
+| Keeping the answer secret | The student lesson lists prompts only; the page loader never selects the answer; the server checks the click and only then names the part |
+| Fair practice | While a task is open, part names, labels and the guided tour are hidden; layers stay usable to reach inner parts |
+| Publishing | Refused for tasks without a 3D model as the main visual, or naming a part it doesn't list; submitting refuses them earlier with the task named |
+| Accessibility | WCAG 1.1.1 exempts tests that would be invalid as text. It's never required, and without the 3D view the panel says so |
+| Monitoring | `health.sql` query 11: parts most often missed and the most common wrong click |
+
+| Evidence | Environment | Result |
+|---|---|---|
+| SQL: tasks freeze with the revision, part ids validated, attempts append-only and once per key, publication refuses broken tasks, the live lesson stays live | Postgres 16 | 118/118 (8 new) |
+| Student API: prompts only in the lesson and in every database response during the page load; checked on the server; idempotent; conflicts refused; unknown task 404; no course, no practice; progress unchanged | PostgREST 12 | 14/14 |
+| Authoring API: course scope, roles, parts of the main visual only, no main visual → refused, remove, carried into the next revision, audited | PostgREST 12 | 12/12 |
+| Chrome: student practises (wrong click, explanation, the right part labelled in 3D, correct click, summary, names and tour back after, 2D says it needs 3D); editor sees the task, starts a revision, adds and removes tasks | Chrome (SwiftShader), dev build | 22/22, axe clean on three states |
+
+Found while checking contrast: the theme's green (#10B981, 2.5:1 on white) was used for five small texts and the
+objective tick in the student lesson, and axe hadn't flagged them because it couldn't resolve their backgrounds.
+They now use an additive `--success-strong` (5.5:1; dark mode 12.4:1).
+
 ## Were the superseded migrations ever installed? (objective 3)
 
 **Not yet answerable for production**: it needs read access (the Supabase connector sign-in, or
@@ -175,7 +201,7 @@ someone running `check_superseded.sql`). What the code shows:
 - The commits were pushed to the production branch but not deployed, and nothing in the repo applies
   migrations on deploy. That makes an install less likely, but it doesn't prove one never happened.
 
-## Defects found and fixed (M2–M6 on 25 Nov; nos. 6–8 on 30 Nov)
+## Defects found and fixed (M2–M6 on 25 Nov; nos. 6–9 on 30 Nov)
 
 | # | Severity | Finding | Fix | Evidence |
 |---|---|---|---|---|
@@ -187,6 +213,7 @@ someone running `check_superseded.sql`). What the code shows:
 | 6 | High for real content (latent) | three.js renames glTF parts when it loads a model: spaces become `_`, and `. : / [ ]` are dropped. Manifests and the upload checks use the names written in the file. A part called “Left Ventricle” or “heart.001” would pass the checks and review, then fail silently for students: no highlight, no hide, no label. The geometric test model had simple names, so nothing showed it. Found while building the M11 editor. | The player maps objects by the file's node names (`gltfNames.ts`), the same names the checks read. | `gltfNames.test.ts`; Chrome: a part named “Test cube A” is labelled and highlighted in 3D |
 | 7 | Medium (development builds only) | On a development build (`next dev`), the student lesson page's HTML contained each question's answer key and rationale. React 19 writes values awaited during a server render into the page for its debugging tools in development, and the page's loader fetched answers (needed only for grading) before passing the answer-free student view on. Production builds strip that data: re-measured absent, as the earlier production check found. Vercel previews are production builds. Found by the M12 walkthrough (2 of 4 development runs). | The page uses `loadPublishedLessonWithoutAnswers()`, which never selects them; only the grading routes load answers. The lesson type is generic in its question type, so rendering code can't reach an answer key. | `api.integration`: every database response during the page load is recorded and checked; Chrome: 3/3 development runs and the production run clean |
 | 8 | High (process) | The CI job reported success while every integration test failed. The step piped Vitest into `tee`, and GitHub's default shell has no `pipefail`, so the failure was dropped. The tests failed because CI ran Node 20: `@supabase/supabase-js` 2.110 needs a native WebSocket and throws on Node 20, so every route returned 500. Production runs Node 24 (Vercel project setting) and is not affected. Found while collecting evidence for the release report. | The job runs under explicit `bash` (`-eo pipefail`) on Node 24. | GitHub run on `3239045`: 41/41 integration, 102/102 SQL. The earlier runs (`ab0dd15`, `34fbd44`, `89007df`, `b719bb2`) show the failures in their logs |
+| 9 | Medium (data loss, latent in production) | The lesson editor replaced its local draft whenever the lesson was reloaded, and every action reloads it, so adding a question or a visual wiped text typed but not saved; in development the page's duplicate first load did the same. Not reachable in production yet (no migration). Found through an intermittent browser-test failure. | The draft is replaced only for a different revision, or when the server has a newer save and there are no unsaved edits (PR #7). | Chrome regression 7/7 ×3; fails against the previous editor |
 
 Also found: the superseded migration `…000001` can't apply to this schema (see above), and MEC's
 Bachelor-level syllabus was revised again on 28 April 2026, per a mirrored copy of MEC's document. The existing course chapters may predate that revision.

@@ -116,6 +116,10 @@ INSERT INTO cee_lesson_revisions (id, lesson_id, revision_number, content, creat
       decide: await import('@/app/api/v1/cee/admin/reviews/[id]/decision/route'),
       pin: await import('@/app/api/v1/cee/admin/lesson-revisions/[id]/assets/route'),
       unpin: await import('@/app/api/v1/cee/admin/lesson-revisions/[id]/assets/[versionId]/route'),
+      practice: await import('@/app/api/v1/cee/admin/lesson-revisions/[id]/practice/route'),
+      practiceTask: await import('@/app/api/v1/cee/admin/lesson-revisions/[id]/practice/[taskId]/route'),
+      lesson: await import('@/app/api/v1/cee/admin/lessons/[id]/route'),
+      revisions: await import('@/app/api/v1/cee/admin/lessons/[id]/revisions/route'),
     };
   }, 60000);
 
@@ -299,5 +303,56 @@ INSERT INTO cee_lesson_revisions (id, lesson_id, revision_number, content, creat
     expect(v).toMatchObject({ status: 'VALIDATED', scanStatus: 'CLEAN', published: true, locked: true, review: { state: 'APPROVED' } });
     expect(model.versions.some((x: any) => x.status === 'REJECTED' && x.report.errors[0].code === 'HASH_MISMATCH')).toBe(true);
     expect(list.body.data.acceptedTypes.MODEL_3D[0].ext).toBe('glb');
+  });
+  it('practice tasks: written on a draft with a main 3D visual, naming its parts, carried into the next revision', async () => {
+    const add = (w: Who, body: unknown) => {
+      as(w);
+      return call(r.practice.POST(req('POST', body), params({ id: ID.revision })));
+    };
+    const detail = async () => {
+      as('editor');
+      return (await call(r.lesson.GET(req('GET'), params({ id: ID.lesson })))).body.data;
+    };
+    const task = { prompt: 'Test task: find part A (fixture)', targetHotspotId: 'part-a', explanation: 'Part A is the first shape (fixture).' };
+    expect((await add('ieltsEditor', task)).status).toBe(403);
+    expect((await add('animator', task)).status).toBe(403);
+    const wrong = await add('editor', { ...task, targetHotspotId: 'no-such-part' });
+    expect([wrong.status, wrong.body.error?.code]).toEqual([422, 'PRACTICE_INVALID']);
+    expect((await add('editor', { ...task, prompt: 'x' })).status).toBe(400);
+    const made = await add('editor', task);
+    expect(made.status, JSON.stringify(made.body)).toBe(201);
+    const extra = await add('editor', { ...task, prompt: 'Test task: to be removed (fixture)' });
+    expect(extra.status).toBe(201);
+
+    let d = await detail();
+    expect(d.practiceParts).toEqual([{ id: 'part-a', label: 'Part A' }]);
+    expect(d.practiceTasks.map((t: any) => [t.prompt, t.targetHotspotId, t.targetLabel])).toEqual([
+      ['Test task: find part A (fixture)', 'part-a', 'Part A'],
+      ['Test task: to be removed (fixture)', 'part-a', 'Part A'],
+    ]);
+    as('editor');
+    expect((await call(r.practiceTask.DELETE(req('DELETE'), params({ id: ID.revision, taskId: extra.body.data.id })))).status).toBe(200);
+    expect((await call(r.practiceTask.DELETE(req('DELETE'), params({ id: ID.revision, taskId: extra.body.data.id })))).status).toBe(404);
+
+    // Without a main 3D visual there is nothing to point at.
+    expect((await call(r.unpin.DELETE(req('DELETE'), params({ id: ID.revision, versionId: ids.modelV })))).status).toBe(200);
+    expect((await detail()).practiceParts).toBeNull();
+    expect((await add('editor', task)).body.error?.message).toMatch(/Attach a 3D model/);
+    as('editor');
+    expect((await call(r.pin.POST(req('POST', { assetVersionId: ids.modelV, role: 'PRIMARY' }), params({ id: ID.revision })))).status).toBe(201);
+
+    // Frozen once the draft leaves DRAFT; a new revision starts with the same tasks.
+    sql(`UPDATE cee_lesson_revisions SET status = 'IN_REVIEW', submitted_at = now() WHERE id = '${ID.revision}'`);
+    expect((await add('editor', task)).status).toBe(409);
+    sql(`UPDATE cee_lesson_revisions SET status = 'CHANGES_REQUESTED' WHERE id = '${ID.revision}'`);
+    as('editor');
+    const next = await call(r.revisions.POST(req('POST'), params({ id: ID.lesson })));
+    expect(next.status, JSON.stringify(next.body)).toBe(201);
+    d = await detail();
+    expect(d.latest.id).toBe(next.body.data.id);
+    expect(d.practiceTasks.map((t: any) => [t.prompt, t.targetLabel, t.explanation])).toEqual([
+      ['Test task: find part A (fixture)', 'Part A', 'Part A is the first shape (fixture).'],
+    ]);
+    expect(sql(`SELECT count(*) FROM cee_audit_logs WHERE action LIKE 'PRACTICE_TASK_%' AND request_id IS NOT NULL`)).toBe('3');
   });
 });

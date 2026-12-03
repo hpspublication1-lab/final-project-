@@ -74,6 +74,7 @@ interface LessonReviewItem {
 interface LessonForReview {
   latest: { id: string; content: { summary?: string; sections?: { key: string; heading: string; body: string }[] } } | null;
   questions: { id: string; stem: string; options: string[]; answerKey: string; rationale: string }[];
+  practiceTasks?: { id: string; prompt: string; targetLabel: string | null; targetHotspotId: string; explanation: string | null }[];
 }
 
 const GATE_HELP: Record<string, string> = {
@@ -125,7 +126,7 @@ function AssetReview({ item }: { item: AssetReviewItem }) {
         )}
       </dl>
       {p.loading && <p className="text-sm text-muted-foreground">Loading the visual…</p>}
-      {p.error && <p className="text-sm text-error">{p.error.message}</p>}
+      {p.error && <p className="text-sm text-error-strong">{p.error.message}</p>}
       {visual && <VisualPlayerShell key={item.versionId} visual={visual} />}
       {p.data && !p.data.manifest && <p className="text-sm">This version has no description yet.</p>}
     </div>
@@ -358,6 +359,24 @@ export default function ReviewQueueClient() {
                               </li>
                             ))}
                           </ol>
+                        )}
+                        {(lesson.data.practiceTasks ?? []).length > 0 && (
+                          <div className="text-sm">
+                            <h3 className="font-semibold">Find-the-part practice</h3>
+                            <ol className="mt-1 space-y-2">
+                              {(lesson.data.practiceTasks ?? []).map((t, i) => (
+                                <li key={t.id} className="rounded-lg border border-border p-3">
+                                  <p className="font-medium">
+                                    {i + 1}. {t.prompt}
+                                  </p>
+                                  <p className={t.targetLabel ? 'text-muted-foreground' : 'text-error-strong'}>
+                                    {t.targetLabel ? `Answer: ${t.targetLabel}` : `The main visual doesn’t list the part this names (${t.targetHotspotId}).`}
+                                  </p>
+                                  {t.explanation && <p className="text-muted-foreground">After answering: {t.explanation}</p>}
+                                </li>
+                              ))}
+                            </ol>
+                          </div>
                         )}
                       </div>
                     ) : (

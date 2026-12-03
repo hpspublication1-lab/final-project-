@@ -66,13 +66,74 @@ export const Hotspot = z
   })
   .refine((h) => h.targetNode !== undefined || h.position !== undefined, 'hotspot needs targetNode or position');
 
+const NodeName = z.string().min(1).max(200);
+
 export const SequenceStep = z.strictObject({
   atMs: z.number().int().min(0).max(30 * 60 * 1000),
-  caption: z.string().min(1).max(500),
+  /** Short name shown over the model (the caption is shown beside it). */
+  title: z.string().min(1).max(80).optional(),
+  caption: z.string().min(1).max(1200),
   camera: Camera.optional(),
   visibleLayers: z.array(Key).max(64).optional(),
-  highlight: z.array(z.string().min(1).max(200)).max(64).optional(),
+  /** Layers drawn see-through, so what is inside them shows. */
+  ghostLayers: z.array(Key).max(64).optional(),
+  highlight: z.array(NodeName).max(64).optional(),
+  /** A cross-section from model.sections. */
+  section: Key.optional(),
+  /** Blood-flow paths from model.flows. */
+  flows: z.array(Key).max(8).optional(),
+  /** The cycle (model.cycle): show one phase, or play it. */
+  cycle: z.strictObject({ phase: Key.optional(), play: z.boolean().default(false) }).optional(),
+  /** Hotspots labelled on the model. */
+  labels: z.array(Key).max(40).optional(),
 });
+
+/** A path drawn through the model with moving particles (e.g. blood flow). */
+export const Flow = z.strictObject({
+  key: Key,
+  label: z.string().min(1).max(120),
+  kind: z.enum(['deoxygenated', 'oxygenated', 'other']),
+  paths: z.array(z.array(Vec3).min(2).max(64)).min(1).max(8),
+  /** Layers the path runs inside: made see-through when a student switches the flow on. */
+  seeThrough: z.array(Key).max(64).optional(),
+});
+
+/** A cut through the model: everything on the side the normal points away from is removed. */
+export const Section = z.strictObject({
+  key: Key,
+  label: z.string().min(1).max(120),
+  point: Vec3,
+  normal: Vec3.refine((n) => Math.hypot(...n) > 1e-6, 'normal must not be zero'),
+  camera: Camera.optional(),
+});
+
+/** One phase of a repeating cycle: which valves are open and which parts contract. */
+export const CyclePhase = z.strictObject({
+  key: Key,
+  label: z.string().min(1).max(120),
+  durationMs: z.number().int().min(20).max(5000),
+  caption: z.string().min(1).max(800),
+  open: z.array(NodeName).max(32).default([]),
+  contract: z.array(NodeName).max(200).default([]),
+});
+
+export type Flow = z.infer<typeof Flow>;
+export type Section = z.infer<typeof Section>;
+
+export const Cycle = z
+  .strictObject({
+    key: Key,
+    title: z.string().min(1).max(200),
+    /** Nodes drawn as valves: open in the phases that list them, closed otherwise. */
+    valves: z.array(NodeName).min(1).max(32),
+    phases: z.array(CyclePhase).min(2).max(12),
+  })
+  .refine((c) => uniqueBy(c.phases, (p) => p.key), { message: 'phase keys must be unique', path: ['phases'] })
+  .refine((c) => c.phases.every((p) => p.open.every((n) => c.valves.includes(n))), {
+    message: 'a phase opens something that is not listed as a valve',
+    path: ['phases'],
+  });
+export type Cycle = z.infer<typeof Cycle>;
 
 export const Sequence = z
   .strictObject({
@@ -92,6 +153,9 @@ export const VisualAssetManifest = z
         format: z.literal('glb'),
         initialCamera: Camera.optional(),
         layers: z.array(Layer).max(64).default([]),
+        flows: z.array(Flow).max(8).optional(),
+        sections: z.array(Section).max(8).optional(),
+        cycle: Cycle.optional(),
       })
       .optional(),
     hotspots: z.array(Hotspot).max(200).default([]),
@@ -118,6 +182,34 @@ export const VisualAssetManifest = z
       return m.sequences.every((s) => s.steps.every((st) => (st.visibleLayers ?? []).every((k) => layerKeys.has(k))));
     },
     { message: 'a sequence step names a layer that does not exist', path: ['sequences'] }
+  )
+  .refine((m) => (m.model?.flows ?? []).every((f) => (f.seeThrough ?? []).every((k) => (m.model?.layers ?? []).some((l) => l.key === k))), {
+    message: 'a flow names a layer that does not exist',
+    path: ['model', 'flows'],
+  })
+  .refine((m) => uniqueBy(m.model?.flows ?? [], (f) => f.key) && uniqueBy(m.model?.sections ?? [], (x) => x.key), {
+    message: 'flow and section keys must be unique',
+    path: ['model'],
+  })
+  .refine(
+    (m) => {
+      const layerKeys = new Set((m.model?.layers ?? []).map((l) => l.key));
+      const flows = new Set((m.model?.flows ?? []).map((f) => f.key));
+      const sections = new Set((m.model?.sections ?? []).map((x) => x.key));
+      const phases = new Set((m.model?.cycle?.phases ?? []).map((p) => p.key));
+      const hotspots = new Set(m.hotspots.map((h) => h.id));
+      return m.sequences.every((s) =>
+        s.steps.every(
+          (st) =>
+            (st.ghostLayers ?? []).every((k) => layerKeys.has(k)) &&
+            (st.section === undefined || sections.has(st.section)) &&
+            (st.flows ?? []).every((k) => flows.has(k)) &&
+            (st.cycle === undefined || (m.model?.cycle !== undefined && (st.cycle.phase === undefined || phases.has(st.cycle.phase)))) &&
+            (st.labels ?? []).every((k) => hotspots.has(k))
+        )
+      );
+    },
+    { message: 'a sequence step names a layer, section, flow, cycle phase or hotspot that does not exist', path: ['sequences'] }
   );
 export type VisualAssetManifest = z.infer<typeof VisualAssetManifest>;
 
@@ -224,6 +316,10 @@ export const AttemptRequest = z
 export type AttemptRequest = z.infer<typeof AttemptRequest>;
 
 /** Idempotency keys: opaque, short, no whitespace. */
+/** A student's answer to a "find the part" practice task: the part clicked, or null for somewhere that isn't a listed part. */
+export const PracticeRequest = z.strictObject({ taskId: Uuid, hotspotId: Key.nullable() });
+export type PracticeRequest = z.infer<typeof PracticeRequest>;
+
 export const IdempotencyKey = z.string().regex(/^[A-Za-z0-9_-]{8,128}$/, '8–128 letters, digits, - or _');
 
 // ── Mobile WebView bridge ─────────────────────────────────────────────────

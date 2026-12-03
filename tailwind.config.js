@@ -41,10 +41,12 @@ module.exports = {
         error: {
           DEFAULT: 'var(--error)',
           light: 'var(--error-light)',
+          strong: 'var(--error-strong)',
         },
         success: {
           DEFAULT: 'var(--success)',
           light: 'var(--success-light)',
+          strong: 'var(--success-strong)',
         },
         warning: {
           DEFAULT: 'var(--warning)',

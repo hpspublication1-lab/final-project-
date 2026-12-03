@@ -38,7 +38,7 @@ function Section({ section, read, onRead }: { section: LessonContent['sections']
         <h2 id={`sec-${section.key}`} className="text-lg font-semibold text-foreground">
           {section.heading}
         </h2>
-        {read && <span className="text-xs font-medium text-success">Read</span>}
+        {read && <span className="text-xs font-medium text-success-strong">Read</span>}
       </div>
       <div className="prose prose-sm mt-2 max-w-none text-foreground dark:prose-invert">
         <ReactMarkdown skipHtml>{section.body}</ReactMarkdown>

@@ -48,10 +48,14 @@
 
   --error: #EF4444;
   --error-light: #FEF2F2;
+  /* Small red text (links, notes): #EF4444 is 3.8:1 on white, below WCAG AA. */
+  --error-strong: #B91C1C;
   --warning: #F59E0B;
   --warning-light: #FFFBEB;
   --success: #10B981;
   --success-light: #ECFDF5;
+  /* Small green text: #10B981 is 2.5:1 on white, below WCAG AA. */
+  --success-strong: #047857;
 }
 
 .dark {
@@ -85,8 +89,10 @@
   --physics-light: #08162E;
   --ma-light: #261A02;
   --error-light: #2A0808;
+  --error-strong: #FCA5A5;
   --warning-light: #261A02;
   --success-light: #032A18;
+  --success-strong: #6EE7B7;
 }
 
 @layer base {

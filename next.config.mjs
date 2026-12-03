@@ -72,6 +72,10 @@ const nextConfig = {
   // parent folders (C:\Users\User\, C:\Users\User\Downloads\) don't confuse
   // Next.js into picking the wrong root for file tracing.
   outputFileTracingRoot: projectRoot,
+  // The preview-only player lab serves the pilot heart model from content/ (kept out of public/).
+  outputFileTracingIncludes: {
+    '/cee/visual/lab/assets/[file]': ['./content/cee-visual-pilot/heart/*.glb', './content/cee-visual-pilot/heart/*.png'],
+  },
 
   // Allow the dev server to be reached from other origins on your LAN (phone /
   // tablet testing at http://<your-computer-ip>:4028). Add your machine's LAN

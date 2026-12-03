@@ -511,7 +511,7 @@ export default function CurriculumClient() {
                         {confirmDelete === o.id ? (
                           <span className="text-xs">
                             Delete {o.code}?{' '}
-                            <button type="button" className="text-error hover:underline" disabled={busy} onClick={() => deleteObjective(o)}>
+                            <button type="button" className="text-error-strong hover:underline" disabled={busy} onClick={() => deleteObjective(o)}>
                               Delete
                             </button>{' '}
                             <button type="button" className="text-primary hover:underline" onClick={() => setConfirmDelete(null)}>

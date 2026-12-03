@@ -10,11 +10,15 @@
  */
 import { Canvas, useFrame, useThree, type ThreeEvent } from '@react-three/fiber';
 import { Html, OrbitControls } from '@react-three/drei';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { GLTFLoader, type GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
-import type { VisualAssetManifest } from '@/lib/cee-visual/schemas';
+import type { Flow, VisualAssetManifest } from '@/lib/cee-visual/schemas';
 import { fileNodeNames } from './gltfNames';
+import CycleAnimator, { type CycleCommand } from './three/CycleAnimator';
+import Flows from './three/Flows';
+import { StudioLighting, tissueMaterial } from './three/look';
+import ModelLabels, { type LabelItem } from './three/ModelLabels';
 
 type Vec3 = [number, number, number];
 export interface CameraPose {
@@ -36,6 +40,8 @@ export interface Model3DRendererProps {
   onProgress(fraction: number | null): void;
   onError(code: string): void;
   onSelectHotspot(id: string): void;
+  /** Practice: every click on the model, as the listed part it hit (null if none). */
+  onModelClick?(hotspotId: string | null): void;
   onContextLost(): void;
   onContextRestored(): void;
   onInteract(): void;
@@ -43,6 +49,20 @@ export interface Model3DRendererProps {
   onDebugReady?(api: { loseContext(): void }): void;
   /** Visual editor only: read the current view, and hear which part was clicked. */
   editor?: EditorHooks;
+  /** Layers drawn see-through (only matters for visible layers). */
+  ghostLayers?: ReadonlySet<string>;
+  /** Show this node; everything else becomes faint and can't be clicked. */
+  isolateNode?: string | null;
+  /** Cut through the model: the side the normal points away from is removed. */
+  section?: { point: Vec3; normal: Vec3 } | null;
+  /** Flow paths to draw. */
+  flows?: readonly Flow[];
+  /** The cycle to play (manifest.model.cycle), and what to show. */
+  cycleCommand?: CycleCommand;
+  /** While a cycle plays, each new phase. */
+  onCyclePhase?(key: string): void;
+  /** Hotspots to label on the model. */
+  labels?: readonly string[];
 }
 
 export interface EditorHooks {
@@ -91,6 +111,7 @@ interface LoadedModel {
   /** object → node name as written in the file */
   nameOf: Map<THREE.Object3D, string>;
   bounds: THREE.Sphere;
+  caps: THREE.Mesh[];
 }
 
 function prepare(gltf: GLTF): LoadedModel {
@@ -102,18 +123,39 @@ function prepare(gltf: GLTF): LoadedModel {
     if ((o as THREE.Mesh).isMesh) {
       const mesh = o as THREE.Mesh;
       // Own copy of each material, so highlighting one part never tints another that shares it.
-      mesh.material = Array.isArray(mesh.material) ? mesh.material.map((m) => m.clone()) : mesh.material.clone();
+      mesh.material = Array.isArray(mesh.material) ? mesh.material.map(tissueMaterial) : tissueMaterial(mesh.material);
+      for (const m of Array.isArray(mesh.material) ? mesh.material : [mesh.material]) {
+        m.userData.base = { opacity: m.opacity, transparent: m.transparent, depthWrite: m.depthWrite };
+      }
     }
   });
+  // Cut faces: the inside of a cut part, drawn in a darker shade of its colour. Shown only while a cross-section is on.
+  const caps: THREE.Mesh[] = [];
+  const owners: THREE.Mesh[] = [];
+  scene.traverse((o) => {
+    const mesh = o as THREE.Mesh;
+    if (!mesh.isMesh || mesh.userData.isCap) return;
+    const src = (Array.isArray(mesh.material) ? mesh.material[0] : mesh.material) as THREE.MeshStandardMaterial;
+    const colour = (src.color ?? new THREE.Color('#999999')).clone().multiplyScalar(0.62);
+    const cap = new THREE.Mesh(mesh.geometry, new THREE.MeshBasicMaterial({ color: colour, side: THREE.BackSide }));
+    cap.userData.isCap = true;
+    cap.visible = false;
+    cap.raycast = () => {};
+    mesh.userData.cap = cap;
+    caps.push(cap);
+    owners.push(mesh);
+  });
+  // Attached after the traversal: adding children while traversing would visit them too.
+  owners.forEach((m, i) => m.add(caps[i]));
   for (const [name, obj] of objectsByNode) {
     const meshes: THREE.Mesh[] = [];
     obj.traverse((o) => {
-      if ((o as THREE.Mesh).isMesh) meshes.push(o as THREE.Mesh);
+      if ((o as THREE.Mesh).isMesh && !o.userData.isCap) meshes.push(o as THREE.Mesh);
     });
     meshesByNode.set(name, meshes);
   }
   const bounds = new THREE.Box3().setFromObject(scene).getBoundingSphere(new THREE.Sphere());
-  return { scene, meshesByNode, objectsByNode, nameOf, bounds };
+  return { scene, meshesByNode, objectsByNode, nameOf, bounds, caps };
 }
 
 function dispose(scene: THREE.Object3D) {
@@ -129,17 +171,80 @@ function dispose(scene: THREE.Object3D) {
   });
 }
 
+const NO_KEYS: ReadonlySet<string> = new Set();
+
 // Warm amber: stands out against both the reds and blues typical of anatomy models.
 const HIGHLIGHT = new THREE.Color('#FFB020');
 
-function applyVisibility(model: LoadedModel, manifest: VisualAssetManifest, visible: ReadonlySet<string>) {
-  const layers = manifest.model?.layers ?? [];
-  const inLayer = new Map<string, boolean>();
-  for (const l of layers) for (const n of l.nodeNames) inLayer.set(n, (inLayer.get(n) ?? false) || visible.has(l.key));
-  for (const [name, show] of inLayer) {
-    const obj = model.objectsByNode.get(name);
-    if (obj) obj.visible = show;
+type Mode = 'shown' | 'ghost' | 'hidden';
+const RANK: Record<Mode, number> = { hidden: 0, ghost: 1, shown: 2 };
+
+function isUnder(o: THREE.Object3D | null, root: THREE.Object3D | undefined): boolean {
+  for (let n = o; n; n = n.parent) if (n === root) return true;
+  return false;
+}
+
+function shownInScene(o: THREE.Object3D | null): boolean {
+  for (let n = o; n; n = n.parent) if (!n.visible) return false;
+  return true;
+}
+
+const materialsOf = (mesh: THREE.Mesh) => (Array.isArray(mesh.material) ? mesh.material : [mesh.material]);
+
+/** Layer visibility, see-through layers, isolation and the cross-section, applied to every mesh. */
+function applyAppearance(
+  model: LoadedModel,
+  manifest: VisualAssetManifest,
+  visible: ReadonlySet<string>,
+  ghost: ReadonlySet<string>,
+  isolateNode: string | null,
+  plane: THREE.Plane | null
+) {
+  const mode = new Map<string, Mode>();
+  for (const l of manifest.model?.layers ?? []) {
+    const m: Mode = visible.has(l.key) ? (ghost.has(l.key) ? 'ghost' : 'shown') : 'hidden';
+    // A node in several layers takes the most visible of them.
+    for (const n of l.nodeNames) if (!mode.has(n) || RANK[m] > RANK[mode.get(n)!]) mode.set(n, m);
   }
+  for (const [name, m] of mode) {
+    const obj = model.objectsByNode.get(name);
+    if (obj) obj.visible = m !== 'hidden';
+  }
+  const ghostRoots = [...mode].filter(([, m]) => m === 'ghost').map(([n]) => model.objectsByNode.get(n));
+  const isolated = isolateNode ? model.objectsByNode.get(isolateNode) : undefined;
+  const clip = plane ? [plane] : null;
+  model.scene.traverse((o) => {
+    const mesh = o as THREE.Mesh;
+    if (!mesh.isMesh || mesh.userData.isCap) return;
+    const awayFromIsolated = Boolean(isolated) && !isUnder(mesh, isolated);
+    const ghosted = awayFromIsolated || ghostRoots.some((g) => g && isUnder(mesh, g));
+    mesh.userData.ghost = ghosted;
+    for (const m of materialsOf(mesh)) {
+      const base = m.userData.base as { opacity: number; transparent: boolean; depthWrite: boolean };
+      if (ghosted) {
+        m.transparent = true;
+        m.opacity = Math.min(base.opacity, awayFromIsolated ? 0.045 : 0.16);
+        m.depthWrite = false;
+      } else {
+        m.transparent = base.transparent;
+        m.opacity = base.opacity;
+        m.depthWrite = base.depthWrite;
+      }
+      if ((m.clippingPlanes?.length ?? 0) !== (clip?.length ?? 0)) {
+        m.clippingPlanes = clip;
+        m.needsUpdate = true;
+      }
+    }
+    const cap = mesh.userData.cap as THREE.Mesh | undefined;
+    if (cap) {
+      cap.visible = Boolean(plane) && !ghosted;
+      const cm = cap.material as THREE.Material;
+      if ((cm.clippingPlanes?.length ?? 0) !== (clip?.length ?? 0)) {
+        cm.clippingPlanes = clip;
+        cm.needsUpdate = true;
+      }
+    }
+  });
 }
 
 function applyHighlight(model: LoadedModel, names: ReadonlySet<string>) {
@@ -154,6 +259,7 @@ function applyHighlight(model: LoadedModel, names: ReadonlySet<string>) {
           std.userData.baseEmissive = std.emissive.getHex();
           std.userData.baseIntensity = std.emissiveIntensity;
         }
+        std.userData.highlighted = on;
         if (on) {
           std.emissive.copy(HIGHLIGHT);
           std.emissiveIntensity = 0.6;
@@ -239,6 +345,15 @@ function EditorBridge({ hooks }: { hooks: EditorHooks }) {
 function Scene(props: Model3DRendererProps & { model: LoadedModel }) {
   const { model, manifest, visibleLayers, highlight, selectedHotspotId, onSelectHotspot, onInteract } = props;
   const invalidate = useThree((s) => s.invalidate);
+  const camera = useThree((s) => s.camera);
+  const controls = useThree((s) => s.controls) as unknown as { target: THREE.Vector3 } | null;
+  const ghostLayers = props.ghostLayers ?? NO_KEYS;
+  const isolateNode = props.isolateNode ?? null;
+  const plane = useMemo(
+    () => (props.section ? new THREE.Plane().setFromNormalAndCoplanarPoint(new THREE.Vector3(...props.section.normal).normalize(), new THREE.Vector3(...props.section.point)) : null),
+    [props.section]
+  );
+  const isCut = useCallback((p: THREE.Vector3) => Boolean(plane && plane.distanceToPoint(p) < -1e-4), [plane]);
 
   const hotspotByNode = useMemo(() => {
     const m = new Map<string, string>();
@@ -254,9 +369,35 @@ function Scene(props: Model3DRendererProps & { model: LoadedModel }) {
   }, [highlight, selected]);
 
   useEffect(() => {
-    applyVisibility(model, manifest, visibleLayers);
+    applyAppearance(model, manifest, visibleLayers, ghostLayers, isolateNode, plane);
     invalidate();
-  }, [model, manifest, visibleLayers, invalidate]);
+  }, [model, manifest, visibleLayers, ghostLayers, isolateNode, plane, invalidate]);
+
+  // Isolating a part brings it into view, keeping the direction the student is looking from.
+  const [focus, setFocus] = useState<{ pose: CameraPose; n: number } | null>(null);
+  useEffect(() => setFocus(null), [props.cameraNonce]);
+  useEffect(() => {
+    const obj = isolateNode ? model.objectsByNode.get(isolateNode) : undefined;
+    if (!obj || !controls) return;
+    const sphere = new THREE.Box3().setFromObject(obj).getBoundingSphere(new THREE.Sphere());
+    const dir = camera.position.clone().sub(controls.target).normalize();
+    const pos = sphere.center.clone().add(dir.multiplyScalar(Math.max(sphere.radius * 3.4, 1.4)));
+    setFocus((f) => ({ pose: { position: [pos.x, pos.y, pos.z], target: [sphere.center.x, sphere.center.y, sphere.center.z] }, n: (f?.n ?? 0) + 1 }));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isolateNode, model]);
+
+  const labelItems = useMemo((): LabelItem[] => {
+    const ids = props.labels ?? [];
+    return ids
+      .map((id) => manifest.hotspots.find((h) => h.id === id))
+      .filter((h): h is NonNullable<typeof h> => Boolean(h))
+      .map((h) => ({ id: h.id, label: h.label, nodeName: h.targetNode, position: h.position as Vec3 | undefined }));
+  }, [props.labels, manifest.hotspots]);
+  const occluders = useCallback(() => {
+    const out: THREE.Object3D[] = [];
+    for (const meshes of model.meshesByNode.values()) for (const m of meshes) if (!m.userData.ghost && shownInScene(m)) out.push(m);
+    return out;
+  }, [model]);
 
   useEffect(() => {
     applyHighlight(model, highlightSet);
@@ -275,6 +416,8 @@ function Scene(props: Model3DRendererProps & { model: LoadedModel }) {
 
   const pick = (e: ThreeEvent<MouseEvent>) => {
     if (e.delta > 6) return; // a drag, not a click
+    // Raycasting ignores visibility: let the click pass through parts that are hidden, see-through or cut away.
+    if (!shownInScene(e.object) || e.object.userData.ghost || isCut(e.point)) return;
     e.stopPropagation();
     if (props.editor) {
       let n: THREE.Object3D | null = e.object;
@@ -287,23 +430,34 @@ function Scene(props: Model3DRendererProps & { model: LoadedModel }) {
       const name = model.nameOf.get(o);
       const id = name === undefined ? undefined : hotspotByNode.get(name);
       if (id) {
+        props.onModelClick?.(id);
         onSelectHotspot(id);
         return;
       }
       o = o.parent;
     }
+    props.onModelClick?.(null);
   };
 
   return (
     <>
-      <hemisphereLight args={['#ffffff', '#8a8f9c', 1.1]} />
-      <directionalLight position={[4, 6, 5]} intensity={1.7} />
-      <directionalLight position={[-5, 2, -4]} intensity={0.5} />
+      <StudioLighting />
       <primitive object={model.scene} onClick={pick} />
+      {props.flows && props.flows.length > 0 && <Flows flows={props.flows} moving={!props.reducedMotion} speed={1} />}
+      {manifest.model?.cycle && props.cycleCommand && (
+        <CycleAnimator
+          cycle={manifest.model.cycle}
+          objectsByNode={model.objectsByNode}
+          command={props.cycleCommand}
+          reducedMotion={props.reducedMotion}
+          onPhase={props.onCyclePhase}
+        />
+      )}
+      {labelItems.length > 0 && <ModelLabels items={labelItems} objectsByNode={model.objectsByNode} occluders={occluders} isCut={isCut} plane={plane} />}
       {manifest.hotspots
         .filter((h) => !h.targetNode && h.position)
         .map((h) => (
-          <mesh key={h.id} position={h.position} onClick={(e) => (e.stopPropagation(), onSelectHotspot(h.id))}>
+          <mesh key={h.id} position={h.position} onClick={(e) => (e.stopPropagation(), props.onModelClick?.(h.id), onSelectHotspot(h.id))}>
             <sphereGeometry args={[0.06, 16, 16]} />
             <meshStandardMaterial color={h.id === selectedHotspotId ? '#00BFA5' : '#5243E0'} />
           </mesh>
@@ -315,7 +469,12 @@ function Scene(props: Model3DRendererProps & { model: LoadedModel }) {
           </span>
         </Html>
       )}
-      <CameraRig pose={props.camera} nonce={props.cameraNonce} reducedMotion={props.reducedMotion} defaultTarget={model.bounds.center} />
+      <CameraRig
+        pose={focus?.pose ?? props.camera}
+        nonce={props.cameraNonce * 1000 + (focus?.n ?? 0)}
+        reducedMotion={props.reducedMotion}
+        defaultTarget={model.bounds.center}
+      />
       {props.editor && <EditorBridge hooks={props.editor} />}
       <OrbitControls
         makeDefault
@@ -383,6 +542,7 @@ export default function Model3DRenderer(props: Model3DRendererProps) {
       gl={{ antialias: true, alpha: true, powerPreference: 'default' }}
       camera={{ fov: 40, near: 0.05, far: Math.max(100, model.bounds.radius * 20), position: fitPosition }}
       onCreated={({ gl }) => {
+        gl.localClippingEnabled = true;
         const canvas = gl.domElement;
         canvas.addEventListener('webglcontextlost', (e) => {
           e.preventDefault(); // allows the browser to restore the context

@@ -744,17 +744,28 @@ export async function lessonDetail(ctx: StaffContext, lessonId: string) {
   let reviews: unknown[] = [];
   let attached: unknown[] = [];
   if (latest) {
-    type QRow = { sort_key: number; cee_question_revisions: unknown };
+    type QRow = { sort_key: number; revisit_step: number | null; cee_question_revisions: unknown };
     const qrows = check(
       await ctx.client
         .from('cee_lesson_questions')
-        .select('sort_key, cee_question_revisions!inner(id, stem, options, answer_key, rationale, difficulty, status, objective_id, created_by)')
+        .select('sort_key, revisit_step, cee_question_revisions!inner(id, stem, options, answer_key, rationale, difficulty, status, objective_id, created_by)')
         .eq('lesson_revision_id', latest.id)
         .order('sort_key')
     ) as unknown as QRow[];
     questions = qrows.map((r) => {
       const q = (Array.isArray(r.cee_question_revisions) ? r.cee_question_revisions[0] : r.cee_question_revisions) as Record<string, unknown>;
-      return { id: q.id, sortKey: r.sort_key, stem: q.stem, options: q.options, answerKey: q.answer_key, rationale: q.rationale, difficulty: q.difficulty, status: q.status, objectiveId: q.objective_id };
+      return {
+        id: q.id,
+        sortKey: r.sort_key,
+        stem: q.stem,
+        options: q.options,
+        answerKey: q.answer_key,
+        rationale: q.rationale,
+        difficulty: q.difficulty,
+        status: q.status,
+        objectiveId: q.objective_id,
+        revisitStep: r.revisit_step,
+      };
     });
     reviews = await gateSummary(ctx.client, latest.id);
     const arows = check(
@@ -807,9 +818,13 @@ export async function lessonDetail(ctx: StaffContext, lessonId: string) {
     reviews,
     attached,
     objectives: (await objectivesForLesson(ctx.client, lessonId)).map((o) => ({ id: o.id, code: o.code, text: o.text, nodeTitle: o.nodeTitle })),
+    ...(await practiceForRevision(ctx.client, latest?.id ?? null)),
+    /** The main visual's guided-tour steps, for "Review this scene" links on questions. */
+    scenes: latest ? await primaryScenes(ctx.client, latest.id) : [],
     publications: pubs.map((p) => ({ id: p.id, revisionId: p.lesson_revision_id, publishedAt: p.published_at, active: !p.superseded_at && !p.archived_at })),
     permissions: {
       edit: can('lesson:edit'),
+      archive: can('publication:archive'),
       publish: latest ? can('publish', [latest.created_by]) : false,
     },
   };
@@ -865,12 +880,18 @@ export async function newRevision(ctx: StaffContext, lessonId: string) {
     // Carry the pins over; questions keep their approved revisions until someone replaces them.
     const [assets, questions] = await Promise.all([
       ctx.client.from('cee_lesson_assets').select('asset_version_id, role, sort_key').eq('lesson_revision_id', latest.id),
-      ctx.client.from('cee_lesson_questions').select('question_revision_id, sort_key').eq('lesson_revision_id', latest.id),
+      ctx.client.from('cee_lesson_questions').select('question_revision_id, sort_key, revisit_step').eq('lesson_revision_id', latest.id),
     ]);
     const a = check(assets) as { asset_version_id: string; role: string; sort_key: number }[];
-    const q = check(questions) as { question_revision_id: string; sort_key: number }[];
+    const q = check(questions) as { question_revision_id: string; sort_key: number; revisit_step: number | null }[];
     if (a.length) check(await ctx.client.from('cee_lesson_assets').insert(a.map((x) => ({ ...x, lesson_revision_id: created.id }))));
     if (q.length) check(await ctx.client.from('cee_lesson_questions').insert(q.map((x) => ({ ...x, lesson_revision_id: created.id }))));
+    const t = check(
+      await ctx.client.from('cee_identify_tasks').select('prompt, target_hotspot_id, explanation, sort_key').eq('lesson_revision_id', latest.id)
+    ) as { prompt: string; target_hotspot_id: string; explanation: string | null; sort_key: number }[];
+    if (t.length) {
+      check(await ctx.client.from('cee_identify_tasks').insert(t.map((x) => ({ ...x, lesson_revision_id: created.id, created_by: ctx.user.id }))));
+    }
   }
   await audit(ctx, 'REVISION_CREATE', 'LESSON_REVISION', created.id, { lessonId, from: latest?.id ?? null });
   return { id: created.id, number: created.revision_number };
@@ -975,6 +996,36 @@ export async function removeQuestion(ctx: StaffContext, revisionId: string, ques
   await audit(ctx, 'QUESTION_UNPIN', 'LESSON_REVISION', revisionId, { questionRevisionId });
 }
 
+/** The steps of the main visual's guided tour (any kind of visual), by index and title. */
+async function primaryScenes(client: SupabaseClient, revisionId: string): Promise<{ index: number; title: string }[]> {
+  const rows = check(
+    await client.from('cee_lesson_assets').select('cee_asset_versions!inner(manifest)').eq('lesson_revision_id', revisionId).eq('role', 'PRIMARY')
+  ) as unknown as { cee_asset_versions: Embed<{ manifest: { sequences?: { steps?: { title?: string; caption?: string }[] }[] } | null }> }[];
+  const steps = oneEmbed(rows[0]?.cee_asset_versions)?.manifest?.sequences?.[0]?.steps ?? [];
+  return steps.map((st, index) => ({ index, title: st.title ?? (st.caption ?? '').slice(0, 60) }));
+}
+
+/** Link a pinned question to the scene it tests ("Review this scene" after a wrong answer), or unlink it. */
+export async function setQuestionScene(ctx: StaffContext, revisionId: string, questionRevisionId: string, revisitStep: number | null) {
+  const { rev, lesson, subjectId } = await revisionWithScope(ctx.client, revisionId);
+  authorize(ctx, 'question:edit', lesson.program_code, subjectId);
+  if (rev.status !== 'DRAFT') throw new CeeApiError('STATE_CONFLICT', 'Only a draft can be changed.');
+  if (revisitStep !== null) {
+    const scenes = await primaryScenes(ctx.client, revisionId);
+    if (revisitStep >= scenes.length) throw new CeeApiError('INVALID_REQUEST', `The main visual has no scene ${revisitStep + 1}.`);
+  }
+  const updated = check(
+    await ctx.client
+      .from('cee_lesson_questions')
+      .update({ revisit_step: revisitStep })
+      .eq('lesson_revision_id', revisionId)
+      .eq('question_revision_id', questionRevisionId)
+      .select('question_revision_id')
+  ) as unknown[];
+  if (updated.length === 0) throw new CeeApiError('NOT_FOUND');
+  await audit(ctx, 'QUESTION_SCENE', 'LESSON_REVISION', revisionId, { questionRevisionId, revisitStep });
+}
+
 export async function submitRevision(ctx: StaffContext, revisionId: string) {
   const { rev, lesson, subjectId } = await revisionWithScope(ctx.client, revisionId);
   authorize(ctx, 'lesson:edit', lesson.program_code, subjectId);
@@ -989,7 +1040,101 @@ export async function submitRevision(ctx: StaffContext, revisionId: string) {
     const qs = check(await ctx.client.from('cee_lesson_questions').select('question_revision_id').eq('lesson_revision_id', revisionId)) as unknown[];
     if (qs.length === 0) throw new CeeApiError('INVALID_REQUEST', 'A pass mark is set but the lesson has no questions.');
   }
+  const practice = await practiceForRevision(ctx.client, revisionId);
+  if (practice.practiceTasks.length) {
+    if (!practice.practiceParts) throw new CeeApiError('PRACTICE_INVALID', 'Practice tasks need a 3D model attached as the main visual.');
+    const broken = practice.practiceTasks.find((t) => !t.targetLabel);
+    if (broken) throw new CeeApiError('PRACTICE_INVALID', `The practice task “${broken.prompt}” names a part the main 3D visual doesn’t have.`);
+  }
   check(await ctx.client.rpc('cee_submit_revision', { p_revision: revisionId, p_actor: ctx.user.id }));
+}
+
+// ── "Find the part" practice tasks ───────────────────────────────────────────
+// Practice only: never counted toward completion. The answer (a part of the
+// lesson's main 3D visual) stays on the server; students click, the server says.
+
+const MAX_PRACTICE_TASKS = 30;
+
+/** The parts students can be asked to find: the main 3D visual's listed parts. Null without a main 3D visual. */
+async function primaryModelParts(client: SupabaseClient, revisionId: string): Promise<{ id: string; label: string }[] | null> {
+  const rows = check(
+    await client
+      .from('cee_lesson_assets')
+      .select('cee_asset_versions!inner(manifest, cee_visual_assets!inner(kind))')
+      .eq('lesson_revision_id', revisionId)
+      .eq('role', 'PRIMARY')
+  ) as unknown as { cee_asset_versions: Embed<{ manifest: { hotspots?: { id: string; label: string }[] } | null; cee_visual_assets: Embed<{ kind: string }> }> }[];
+  const v = rows.map((r) => oneEmbed(r.cee_asset_versions)).find((x) => x && oneEmbed(x.cee_visual_assets)?.kind === 'MODEL_3D');
+  if (!v) return null;
+  return (v.manifest?.hotspots ?? []).map((h) => ({ id: h.id, label: h.label }));
+}
+
+async function practiceForRevision(client: SupabaseClient, revisionId: string | null) {
+  if (!revisionId) return { practiceTasks: [], practiceParts: null };
+  const [rows, parts] = await Promise.all([
+    client.from('cee_identify_tasks').select('id, prompt, target_hotspot_id, explanation, sort_key').eq('lesson_revision_id', revisionId).order('sort_key'),
+    primaryModelParts(client, revisionId),
+  ]);
+  const tasks = check(rows) as { id: string; prompt: string; target_hotspot_id: string; explanation: string | null }[];
+  const label = new Map((parts ?? []).map((p) => [p.id, p.label]));
+  return {
+    practiceTasks: tasks.map((t) => ({
+      id: t.id,
+      prompt: t.prompt,
+      targetHotspotId: t.target_hotspot_id,
+      /** null when the main visual no longer lists this part: submitting and publishing are refused until it's fixed */
+      targetLabel: label.get(t.target_hotspot_id) ?? null,
+      explanation: t.explanation,
+    })),
+    practiceParts: parts,
+  };
+}
+
+export const PracticeTaskCreate = z.strictObject({
+  prompt: z.string().trim().min(3).max(300),
+  targetHotspotId: z.string().regex(/^[a-z0-9][a-z0-9-]{0,63}$/),
+  explanation: z.string().trim().max(1000).optional(),
+});
+
+export async function addPracticeTask(ctx: StaffContext, revisionId: string, input: z.infer<typeof PracticeTaskCreate>) {
+  const { rev, lesson, subjectId } = await revisionWithScope(ctx.client, revisionId);
+  authorize(ctx, 'lesson:edit', lesson.program_code, subjectId);
+  if (rev.status !== 'DRAFT') throw new CeeApiError('STATE_CONFLICT', 'Practice tasks change only in a draft.');
+  const parts = await primaryModelParts(ctx.client, revisionId);
+  if (!parts) throw new CeeApiError('PRACTICE_INVALID', 'Attach a 3D model as the main visual first.');
+  if (!parts.some((p) => p.id === input.targetHotspotId)) {
+    throw new CeeApiError('PRACTICE_INVALID', 'Choose one of the parts listed for the main 3D visual.');
+  }
+  const existing = check(
+    await ctx.client.from('cee_identify_tasks').select('sort_key').eq('lesson_revision_id', revisionId).order('sort_key', { ascending: false })
+  ) as { sort_key: number }[];
+  if (existing.length >= MAX_PRACTICE_TASKS) throw new CeeApiError('INVALID_REQUEST', `A lesson can have at most ${MAX_PRACTICE_TASKS} practice tasks.`);
+  const created = check(
+    await ctx.client
+      .from('cee_identify_tasks')
+      .insert({
+        lesson_revision_id: revisionId,
+        prompt: input.prompt,
+        target_hotspot_id: input.targetHotspotId,
+        explanation: input.explanation || null,
+        sort_key: (existing[0]?.sort_key ?? 0) + 10,
+        created_by: ctx.user.id,
+      })
+      .select('id')
+      .single()
+  ) as { id: string };
+  await audit(ctx, 'PRACTICE_TASK_CREATE', 'LESSON_REVISION', revisionId, { taskId: created.id, target: input.targetHotspotId });
+  return { id: created.id };
+}
+
+export async function removePracticeTask(ctx: StaffContext, revisionId: string, taskId: string) {
+  const { rev, lesson, subjectId } = await revisionWithScope(ctx.client, revisionId);
+  authorize(ctx, 'lesson:edit', lesson.program_code, subjectId);
+  if (rev.status !== 'DRAFT') throw new CeeApiError('STATE_CONFLICT', 'Practice tasks change only in a draft.');
+  const gone = check(await ctx.client.from('cee_identify_tasks').delete().eq('id', taskId).eq('lesson_revision_id', revisionId).select('id')) as unknown[];
+  if (gone.length === 0) throw new CeeApiError('NOT_FOUND');
+  await audit(ctx, 'PRACTICE_TASK_DELETE', 'LESSON_REVISION', revisionId, { taskId });
+  return { deleted: true };
 }
 
 // ── Reviews ───────────────────────────────────────────────────────────────
@@ -1170,6 +1315,28 @@ export async function decideReview(ctx: StaffContext, requestId: string, input: 
 }
 
 // ── Publication ───────────────────────────────────────────────────────────
+
+export const ArchiveInput = z.strictObject({ reason: z.string().trim().min(10).max(500) });
+
+/** Take a live lesson offline. The database re-checks the role and records the reason. */
+export async function archivePublication(ctx: StaffContext, publicationId: string, input: z.infer<typeof ArchiveInput>) {
+  const pub = check(await ctx.client.from('cee_publications').select('id, lesson_revision_id').eq('id', publicationId).maybeSingle()) as {
+    id: string;
+    lesson_revision_id: string;
+  } | null;
+  if (!pub) throw new CeeApiError('NOT_FOUND');
+  const { lesson, subjectId } = await revisionWithScope(ctx.client, pub.lesson_revision_id);
+  authorize(ctx, 'publication:archive', lesson.program_code, subjectId);
+  check(
+    await ctx.client.rpc('cee_archive_publication', {
+      p_publication: publicationId,
+      p_actor: ctx.user.id,
+      p_reason: input.reason,
+      p_request_id: ctx.requestId,
+    })
+  );
+  return { archived: true };
+}
 
 export async function publish(ctx: StaffContext, revisionId: string, idempotencyKey: string) {
   const { rev, lesson, subjectId } = await revisionWithScope(ctx.client, revisionId);

@@ -94,10 +94,12 @@ INSERT INTO user_profiles (id, subscription_plan, status) SELECT * FROM (VALUES 
       revisions: await import('@/app/api/v1/cee/admin/lessons/[id]/revisions/route'),
       draft: await import('@/app/api/v1/cee/admin/lesson-revisions/[id]/route'),
       questions: await import('@/app/api/v1/cee/admin/lesson-revisions/[id]/questions/route'),
+      questionItem: await import('@/app/api/v1/cee/admin/lesson-revisions/[id]/questions/[questionId]/route'),
       submit: await import('@/app/api/v1/cee/admin/lesson-revisions/[id]/submit/route'),
       reviews: await import('@/app/api/v1/cee/admin/reviews/route'),
       decide: await import('@/app/api/v1/cee/admin/reviews/[id]/decision/route'),
       publish: await import('@/app/api/v1/cee/admin/publications/route'),
+      archive: await import('@/app/api/v1/cee/admin/publications/[id]/archive/route'),
       studentLesson: await import('@/app/api/v1/cee/lessons/[id]/route'),
       published: await import('@/app/api/v1/cee/programs/[program]/published/route'),
     };
@@ -245,7 +247,7 @@ INSERT INTO user_profiles (id, subscription_plan, status) SELECT * FROM (VALUES 
     as('editor');
     const d = await call(r.lesson.GET(req('GET'), params({ id: ids.lesson })));
     expect(d.body.data.latest).toMatchObject({ number: 1, status: 'DRAFT' });
-    expect(d.body.data.permissions).toEqual({ edit: true, publish: false });
+    expect(d.body.data.permissions).toEqual({ edit: true, publish: false, archive: false });
     const base = d.body.data.latest.updatedAt;
 
     expect((await call(r.submit.POST(req('POST'), params({ id: ids.rev1 })))).body.error.code).toBe('INVALID_REQUEST');
@@ -278,12 +280,24 @@ INSERT INTO user_profiles (id, subscription_plan, status) SELECT * FROM (VALUES 
     expect(q.status).toBe(201);
     ids.q1 = q.body.data.id;
 
+    // "Review this scene": refused while the lesson has no visual with a guided tour; unlinking is always fine.
+    const qp = params({ id: ids.rev1, questionId: ids.q1 });
+    const noScene = await call(r.questionItem.PATCH(req('PATCH', { revisitStep: 0 }), qp));
+    expect(noScene.status).toBe(400);
+    expect(noScene.body.error.message).toContain('no scene 1');
+    expect((await call(r.questionItem.PATCH(req('PATCH', { revisitStep: 100 }), qp))).status).toBe(400);
+    expect((await call(r.questionItem.PATCH(req('PATCH', { revisitStep: null }), qp))).status).toBe(200);
+    const withScenes = await call(r.lesson.GET(req('GET'), params({ id: ids.lesson })));
+    expect(withScenes.body.data.scenes).toEqual([]);
+    expect(withScenes.body.data.questions[0].revisitStep).toBeNull();
+
     const sub = await call(r.submit.POST(req('POST'), params({ id: ids.rev1 })));
     expect(sub.status).toBe(200);
     const after = await call(r.draft.PATCH(req('PATCH', { content, baseUpdatedAt: saved.body.data.updatedAt }), params({ id: ids.rev1 })));
     expect(after.body.error.code).toBe('STATE_CONFLICT');
     const lateQ = await call(r.questions.POST(req('POST', { stem: 'Late question?', options: ['a', 'b', 'c', 'd'], answerKey: 'A', rationale: 'Late one.' }), params({ id: ids.rev1 })));
     expect(lateQ.status).toBe(409);
+    expect((await call(r.questionItem.PATCH(req('PATCH', { revisitStep: null }), params({ id: ids.rev1, questionId: ids.q1 })))).status).toBe(409);
   });
 
   it('routes each gate to the right reviewer and keeps authors out', async () => {
@@ -362,6 +376,37 @@ INSERT INTO user_profiles (id, subscription_plan, status) SELECT * FROM (VALUES 
     expect(n.body.data.number).toBe(2);
     expect(sql(`SELECT count(*) FROM cee_lesson_questions WHERE lesson_revision_id = '${n.body.data.id}'`)).toBe('1');
     expect((await call(r.revisions.POST(req('POST'), params({ id: ids.lesson })))).status).toBe(409);
+  });
+
+  it('takes a live lesson offline: publisher or director only, with a reason; students lose it and keep their progress', async () => {
+    const pubId = sql(`SELECT id FROM cee_publications WHERE lesson_id = '${ids.lesson}' AND archived_at IS NULL`);
+    const archive = (w: Who, reason: string) => {
+      as(w);
+      return call(r.archive.POST(req('POST', { reason }), params({ id: pubId })));
+    };
+    const perms = async (w: Who) => {
+      as(w);
+      return (await call(r.lesson.GET(req('GET'), params({ id: ids.lesson })))).body.data.permissions.archive;
+    };
+    expect([await perms('editor'), await perms('publisher'), await perms('director')]).toEqual([false, true, true]);
+    expect((await archive('editor', 'Editors cannot take lessons offline')).status).toBe(403);
+    expect((await archive('ieltsEditor', 'Another course entirely, refused')).status).toBe(403);
+    expect((await archive('publisher', 'too short')).status).toBe(400);
+    as('student');
+    expect((await call(r.studentLesson.GET(req('GET'), params({ id: ids.lesson })))).status).toBe(200);
+
+    const done = await archive('publisher', 'Valve labels need correcting (test)');
+    expect(done.status, JSON.stringify(done.body)).toBe(200);
+    as('student');
+    expect((await call(r.studentLesson.GET(req('GET'), params({ id: ids.lesson })))).status).toBe(404);
+    expect((await call(r.published.GET(req('GET'), params({ program: 'cee_medical' })))).body.data.lessons).toEqual([]);
+    expect((await archive('director', 'Clicked twice by mistake (test)')).status).toBe(200); // harmless retry
+    expect(sql(`SELECT count(*) || ' ' || max(after_json->>'reason') || ' ' || (max(request_id) LIKE 'req_%') FROM cee_audit_logs WHERE action = 'ARCHIVE'`)).toBe(
+      '1 Valve labels need correcting (test) true'
+    );
+    as('editor');
+    const d = await call(r.lesson.GET(req('GET'), params({ id: ids.lesson })));
+    expect(d.body.data.publications.every((p: any) => !p.active)).toBe(true);
   });
 
   it('audits every step and revoking a role takes effect at once', async () => {

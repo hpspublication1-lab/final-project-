@@ -84,7 +84,7 @@ const NAV = [
 export function PageShell({ title, description, actions, children }: { title: string; description: string; actions?: ReactNode; children: ReactNode }) {
   const path = usePathname();
   return (
-    <div className="min-h-screen bg-background text-foreground p-4 sm:p-8">
+    <main className="min-h-screen bg-background text-foreground p-4 sm:p-8">
       <div className="max-w-7xl mx-auto space-y-6">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-border pb-5">
           <div>
@@ -116,7 +116,7 @@ export function PageShell({ title, description, actions, children }: { title: st
         </nav>
         {children}
       </div>
-    </div>
+    </main>
   );
 }
 

@@ -22,6 +22,7 @@ import {
   ProgramCode,
   VisualAssetManifest,
   type AttemptRequest,
+  type PracticeRequest,
   type PlayerEvent,
   type ResolvedVisual,
 } from './schemas';
@@ -254,6 +255,8 @@ export interface PublishedLesson<Q extends LessonQuestion = PinnedQuestion> {
   questions: Q[];
   /** The lesson's learning objectives, in the order the lesson lists them. */
   objectives: { id: string; text: string }[];
+  /** "Find the part" practice tasks: prompts only. The part to find is never loaded here. */
+  practice: { id: string; prompt: string }[];
 }
 
 /** With answer keys and rationales: for grading. Used by the student API routes, never by a page render. */
@@ -285,7 +288,7 @@ async function loadLesson(client: SupabaseClient, lessonId: string, withAnswers:
   ) as { id: string; lesson_id: string; lesson_revision_id: string; published_at: string } | null;
   if (!pub) throw new CeeApiError('NOT_FOUND');
 
-  const [lessonRes, revRes, assetsRes, questionsRes] = await Promise.all([
+  const [lessonRes, revRes, assetsRes, questionsRes, practiceRes] = await Promise.all([
     client.from('cee_lessons').select('id, program_code, slug, title').eq('id', lessonId).single(),
     client.from('cee_lesson_revisions').select('id, status, content').eq('id', pub.lesson_revision_id).single(),
     client
@@ -295,9 +298,11 @@ async function loadLesson(client: SupabaseClient, lessonId: string, withAnswers:
       .order('sort_key'),
     client
       .from('cee_lesson_questions')
-      .select(`sort_key, cee_question_revisions!inner(${QUESTION_COLUMNS}${withAnswers ? ', answer_key, rationale' : ''})`)
+      .select(`sort_key, revisit_step, cee_question_revisions!inner(${QUESTION_COLUMNS}${withAnswers ? ', answer_key, rationale' : ''})`)
       .eq('lesson_revision_id', pub.lesson_revision_id)
       .order('sort_key'),
+    // Never the part to find: practice is graded by checkPractice() from its own query.
+    client.from('cee_identify_tasks').select('id, prompt').eq('lesson_revision_id', pub.lesson_revision_id).order('sort_key'),
   ]);
   const lesson = check(lessonRes) as { id: string; program_code: ProgramCode; slug: string; title: string };
   const rev = check(revRes) as { id: string; status: string; content: unknown };
@@ -336,17 +341,19 @@ async function loadLesson(client: SupabaseClient, lessonId: string, withAnswers:
 
   type QuestionRow = {
     sort_key: number;
+    revisit_step: number | null;
     cee_question_revisions: Embed<{ id: string; stem: string; options: unknown; answer_key?: string; rationale?: string; objective_id: string | null; status: string }>;
   };
   const questions: LessonQuestion[] = (check(questionsRes) as unknown as QuestionRow[])
-    .map((row) => ({ sortKey: row.sort_key, q: one(row.cee_question_revisions) }))
+    .map((row) => ({ sortKey: row.sort_key, revisitStep: row.revisit_step, q: one(row.cee_question_revisions) }))
     .filter(({ q }) => q.status === 'APPROVED' && Array.isArray(q.options) && q.options.length === 4)
-    .map(({ sortKey, q }) => ({
+    .map(({ sortKey, revisitStep, q }) => ({
       id: q.id,
       stem: q.stem,
       options: (q.options as unknown[]).map(String),
       objectiveId: q.objective_id,
       sortKey,
+      revisitStep: revisitStep ?? null,
       ...(withAnswers ? { answerKey: (q.answer_key ?? '').trim() as PinnedQuestion['answerKey'], rationale: q.rationale ?? '' } : {}),
     }));
 
@@ -356,8 +363,12 @@ async function loadLesson(client: SupabaseClient, lessonId: string, withAnswers:
     : [];
   const objectives = content.data.objectiveIds.flatMap((id) => objectiveRows.filter((o) => o.id === id));
 
+  // Practice needs the 3D view; publication guarantees a main 3D visual when tasks exist.
+  const practice = primary?.kind === 'MODEL_3D' ? (check(practiceRes) as { id: string; prompt: string }[]) : [];
+
   return {
     objectives,
+    practice,
     publicationId: pub.id,
     lessonId: lesson.id,
     revisionId: rev.id,
@@ -404,6 +415,7 @@ export interface StudentLessonView {
   content: LessonContent;
   questions: StudentQuestion[];
   objectives: { id: string; text: string }[];
+  practice: { id: string; prompt: string }[];
 }
 
 export function toStudentView(l: PublishedLesson<LessonQuestion>): StudentLessonView {
@@ -417,6 +429,7 @@ export function toStudentView(l: PublishedLesson<LessonQuestion>): StudentLesson
     content: l.content,
     questions: [...l.questions].sort((a, b) => a.sortKey - b.sortKey).map(toStudentQuestion),
     objectives: l.objectives,
+    practice: l.practice,
   };
 }
 
@@ -558,7 +571,7 @@ export interface AttemptResult {
   score: number;
   maxScore: number;
   percent: number;
-  questions: { id: string; choice: string | null; correct: boolean; answerKey: string; rationale: string }[];
+  questions: { id: string; choice: string | null; correct: boolean; answerKey: string; rationale: string; revisit?: { sequenceKey: string; stepIndex: number } }[];
   progress: ProgressView;
 }
 
@@ -567,6 +580,72 @@ const sameAnswers = (a: StoredAnswer[], b: AttemptRequest['answers']) => {
     JSON.stringify(xs.map((x) => [x.questionRevisionId, x.choice ?? null]).sort());
   return norm(a.filter((x) => x.choice !== null)) === norm(b.filter((x) => x.choice !== null));
 };
+
+export interface PracticeResult {
+  correct: boolean;
+  /** The part that was asked for: told only after the student has answered. */
+  correctHotspotId: string;
+  explanation: string | null;
+  replay: boolean;
+}
+
+/**
+ * Check a "find the part" answer on the server. Practice only: recorded for the
+ * student's own feedback and for content review, never counted toward completion.
+ * The same Idempotency-Key returns the first result instead of a second record.
+ */
+export async function checkPractice(
+  client: SupabaseClient,
+  studentId: string,
+  lesson: PublishedLesson<LessonQuestion>,
+  body: PracticeRequest,
+  idempotencyKey: string
+): Promise<PracticeResult> {
+  if (!lesson.practice.some((t) => t.id === body.taskId)) throw new CeeApiError('NOT_FOUND', 'That practice task isn’t part of this lesson.');
+  const task = check(
+    await client
+      .from('cee_identify_tasks')
+      .select('id, target_hotspot_id, explanation')
+      .eq('id', body.taskId)
+      .eq('lesson_revision_id', lesson.revisionId)
+      .maybeSingle()
+  ) as { id: string; target_hotspot_id: string; explanation: string | null } | null;
+  if (!task) throw new CeeApiError('NOT_FOUND', 'That practice task isn’t part of this lesson.');
+  const answer = (correct: boolean, replay: boolean): PracticeResult => ({
+    correct,
+    correctHotspotId: task.target_hotspot_id,
+    explanation: task.explanation,
+    replay,
+  });
+  const storedKey = `${studentId}:practice:${idempotencyKey}`;
+  const prior = async () => {
+    const row = check(
+      await client.from('cee_identify_attempts').select('task_id, publication_id, picked_hotspot_id, correct').eq('idempotency_key', storedKey).maybeSingle()
+    ) as { task_id: string; publication_id: string; picked_hotspot_id: string | null; correct: boolean } | null;
+    if (!row) return null;
+    if (row.task_id !== body.taskId || row.publication_id !== lesson.publicationId || row.picked_hotspot_id !== body.hotspotId) {
+      throw new CeeApiError('IDEMPOTENCY_CONFLICT');
+    }
+    return answer(row.correct, true);
+  };
+  const seen = await prior();
+  if (seen) return seen;
+  const correct = body.hotspotId === task.target_hotspot_id;
+  const res = await client.from('cee_identify_attempts').insert({
+    student_id: studentId,
+    publication_id: lesson.publicationId,
+    task_id: task.id,
+    picked_hotspot_id: body.hotspotId,
+    correct,
+    idempotency_key: storedKey,
+  });
+  if (res.error?.code === '23505') {
+    const raced = await prior();
+    if (raced) return raced;
+  }
+  check(res);
+  return answer(correct, false);
+}
 
 export async function submitAttempt(
   client: SupabaseClient,
@@ -588,7 +667,7 @@ export async function submitAttempt(
       throw new CeeApiError('IDEMPOTENCY_CONFLICT');
     }
     const progress = await recomputeProgress(client, studentId, lesson);
-    return { attemptId: prior.id, replay: true, ...summarise(graded), progress };
+    return { attemptId: prior.id, replay: true, ...summarise(graded, lesson), progress };
   };
 
   const existing = await replayOf();
@@ -612,15 +691,22 @@ export async function submitAttempt(
   }
   const row = check(res) as { id: string };
   const progress = await recomputeProgress(client, studentId, lesson);
-  return { attemptId: row.id, replay: false, ...summarise(graded), progress };
+  return { attemptId: row.id, replay: false, ...summarise(graded, lesson), progress };
 }
 
-function summarise(g: ReturnType<typeof gradeAttempt>) {
+function summarise(g: ReturnType<typeof gradeAttempt>, lesson: PublishedLesson) {
+  // "Review this scene" for a wrong answer: the step of the main visual's guided tour the question tests.
+  const tour = lesson.primary?.manifest.sequences[0];
+  const stepOf = new Map(lesson.questions.map((q) => [q.id, q.revisitStep ?? null]));
   return {
     score: g.score,
     maxScore: g.maxScore,
     percent: g.percent,
-    questions: g.questions.map((q) => ({ id: q.id, choice: q.choice, correct: q.correct, answerKey: q.answerKey, rationale: q.rationale })),
+    questions: g.questions.map((q) => {
+      const step = stepOf.get(q.id);
+      const revisit = tour && step != null && step < tour.steps.length ? { sequenceKey: tour.key, stepIndex: step } : undefined;
+      return { id: q.id, choice: q.choice, correct: q.correct, answerKey: q.answerKey, rationale: q.rationale, ...(revisit ? { revisit } : {}) };
+    }),
   };
 }
 

@@ -49,6 +49,7 @@ const ID = {
 
 /** The fixture lesson with a 50% pass mark, so the score rule is exercised. */
 // Two test objectives (placeholder wording, not real content); the first is checked by q1.
+const PRACTICE = { cube: '58000000-0000-4000-8000-000000000001' };
 const OBJ = { one: '57000000-0000-4000-8000-000000000001', two: '57000000-0000-4000-8000-000000000002' };
 const lessonForIt = { ...fixtureLesson, objectiveIds: [OBJ.one, OBJ.two], completion: { ...fixtureLesson.completion, minScorePercent: 50 } };
 
@@ -103,7 +104,9 @@ INSERT INTO cee_lesson_revisions (id, lesson_id, revision_number, content, creat
 VALUES ('${ID.revision}', '${ID.lesson}', 1, ${json(lessonForIt)}, '${ID.editor}');
 INSERT INTO cee_lesson_assets (lesson_revision_id, asset_version_id, role) VALUES
  ('${ID.revision}', '${FIXTURE_ASSET_VERSION_ID}', 'PRIMARY'), ('${ID.revision}', '${FIXTURE_FALLBACK_VERSION_ID}', 'FALLBACK');
-INSERT INTO cee_lesson_questions VALUES ('${ID.revision}', '${ID.q1}', 1), ('${ID.revision}', '${ID.q2}', 2);
+INSERT INTO cee_lesson_questions (lesson_revision_id, question_revision_id, sort_key, revisit_step) VALUES ('${ID.revision}', '${ID.q1}', 1, 1), ('${ID.revision}', '${ID.q2}', 2, NULL);
+INSERT INTO cee_identify_tasks (id, lesson_revision_id, prompt, target_hotspot_id, explanation, sort_key, created_by) VALUES
+ ('${PRACTICE.cube}', '${ID.revision}', 'Test task: find the cube (fixture)', 'cube', 'The cube is on the left (fixture).', 10, '${ID.editor}');
 UPDATE cee_lesson_revisions SET status = 'IN_REVIEW', submitted_at = now() WHERE id = '${ID.revision}';
 DO $$ DECLARE g text; rid uuid; BEGIN
   FOREACH g IN ARRAY ARRAY['SYLLABUS_MAPPING','SCIENTIFIC','VISUAL','ASSESSMENT','ACCESSIBILITY','RIGHTS'] LOOP
@@ -151,6 +154,7 @@ describe.skipIf(!enabled)('CEE visual student API (real PostgREST)', () => {
       manifest: await import('@/app/api/v1/cee/lessons/[id]/manifest/route'),
       events: await import('@/app/api/v1/cee/me/lessons/[id]/events/route'),
       attempts: await import('@/app/api/v1/cee/me/lessons/[id]/attempts/route'),
+      practice: await import('@/app/api/v1/cee/me/lessons/[id]/practice/route'),
       progress: await import('@/app/api/v1/cee/me/lessons/[id]/progress/route'),
       myProgress: await import('@/app/api/v1/cee/me/progress/route'),
     };
@@ -189,11 +193,12 @@ describe.skipIf(!enabled)('CEE visual student API (real PostgREST)', () => {
       const l = await loadPublishedLessonWithoutAnswers(db(), ID.lesson);
       expect(l.questions.map((q) => q.id)).toEqual([ID.q1, ID.q2]);
       expect(JSON.stringify(l)).not.toMatch(/answerKey|rationale/);
+      expect(l.practice).toEqual([{ id: PRACTICE.cube, prompt: 'Test task: find the cube (fixture)' }]);
     } finally {
       globalThis.fetch = real;
     }
     expect(bodies.length).toBeGreaterThan(0);
-    expect(bodies.join('\n')).not.toMatch(/answer_key|rationale|The sphere sits/);
+    expect(bodies.join('\n')).not.toMatch(/answer_key|rationale|The sphere sits|target_hotspot_id|The cube is on the left/);
     // The grading loader still has them.
     const graded = await loadPublishedLesson(db(), ID.lesson);
     expect(graded.questions.map((q) => q.answerKey)).toEqual(['B', 'C']);
@@ -287,6 +292,9 @@ describe.skipIf(!enabled)('CEE visual student API (real PostgREST)', () => {
     expect(first.status).toBe(201);
     expect(first.body.data).toMatchObject({ score: 0, maxScore: 2, replay: false });
     expect(first.body.data.questions[0]).toMatchObject({ answerKey: 'B', correct: false, rationale: 'The sphere sits between the cube and the cone.' });
+    // "Review this scene": q1 is linked to step 2 of the visual's tour; q2 has no link.
+    expect(first.body.data.questions[0].revisit).toEqual({ sequenceKey: 'tour', stepIndex: 1 });
+    expect(first.body.data.questions[1].revisit).toBeUndefined();
 
     const replay = await call(routes.attempts.POST(post(answersWrong, { 'Idempotency-Key': 'attempt-0001' }), params({ id: ID.lesson })));
     expect(replay.status).toBe(200);
@@ -301,6 +309,35 @@ describe.skipIf(!enabled)('CEE visual student API (real PostgREST)', () => {
     expect((await call(routes.attempts.POST(post(foreign, { 'Idempotency-Key': 'attempt-0002' }), params({ id: ID.lesson })))).status).toBe(400);
 
     expect(sql(`SELECT count(*) FROM cee_attempts WHERE student_id = '${ID.studentA}'`)).toBe('1');
+  });
+
+  it('checks "find the part" practice on the server, idempotently, without touching progress', async () => {
+    state.user = { id: ID.studentA, email: 'a@test.invalid' };
+    const lesson = await call(routes.lesson.GET(get(), params({ id: ID.lesson })));
+    expect(lesson.body.data.lesson.practice).toEqual([{ id: PRACTICE.cube, prompt: 'Test task: find the cube (fixture)' }]);
+    expect(JSON.stringify(lesson.body.data.lesson.practice)).not.toMatch(/target|explanation/);
+    const before = sql(`SELECT coalesce(string_agg(state || ':' || objectives_met::text, ','), '') FROM cee_student_progress WHERE student_id = '${ID.studentA}'`);
+    const pick = (hotspotId: string | null, key?: string, taskId = PRACTICE.cube) =>
+      call(routes.practice.POST(post({ taskId, hotspotId }, key ? { 'Idempotency-Key': key } : {}), params({ id: ID.lesson })));
+
+    expect((await pick('sphere')).status).toBe(400); // no Idempotency-Key
+    const wrong = await pick('sphere', 'practice-0001');
+    expect(wrong.status).toBe(201);
+    expect(wrong.body.data).toEqual({ correct: false, correctHotspotId: 'cube', explanation: 'The cube is on the left (fixture).', replay: false });
+    expect((await pick('sphere', 'practice-0001')).body.data).toMatchObject({ correct: false, replay: true });
+    expect((await pick('cube', 'practice-0001')).body.error?.code).toBe('IDEMPOTENCY_CONFLICT');
+    expect((await pick('cube', 'practice-0002')).body.data).toMatchObject({ correct: true, replay: false });
+    expect((await pick(null, 'practice-0003')).body.data).toMatchObject({ correct: false });
+    expect((await pick('Not A Key!', 'practice-0004')).status).toBe(400);
+    expect((await pick('cube', 'practice-0005', '58000000-0000-4000-8000-0000000000ff')).status).toBe(404);
+
+    expect(sql(`SELECT string_agg(coalesce(picked_hotspot_id, '-') || '=' || correct, ',' ORDER BY submitted_at) FROM cee_identify_attempts WHERE student_id = '${ID.studentA}'`)).toBe(
+      'sphere=false,cube=true,-=false'
+    );
+    expect(sql(`SELECT coalesce(string_agg(state || ':' || objectives_met::text, ','), '') FROM cee_student_progress WHERE student_id = '${ID.studentA}'`)).toBe(before);
+    state.cee = false;
+    expect((await pick('cube', 'practice-0006')).status).toBe(403); // no course access, no practice
+    state.cee = true;
   });
 
   it('completes the lesson only when the server says so, and keeps it complete', async () => {
