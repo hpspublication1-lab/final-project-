@@ -14,22 +14,30 @@ import {
 import SeeLiveClassesTab from '@/components/see/SeeLiveClassesTab';
 import SeeRecordedClassesTab from '@/components/see/SeeRecordedClassesTab';
 import SeeQuestionFeedTab from '@/components/see/SeeQuestionFeedTab';
-import SeeTopicMcqTab from '@/components/see/SeeTopicMcqTab';
+import SeeTopicMcqTab, { SEE_MCQ_BANK } from '@/components/see/SeeTopicMcqTab';
 import SeePastPapersTab from '@/components/see/SeePastPapersTab';
 import SeeMarksPracticeTab from '@/components/see/SeeMarksPracticeTab';
 import SeeManualsAndPrintablesTab from '@/components/see/SeeManualsAndPrintablesTab';
 import SeeProgressTrackerTab from '@/components/see/SeeProgressTrackerTab';
 
 import { getSeeFAQSchema } from '@/lib/seo/structuredData';
+import { SEE_PAST_PAPERS } from '@/lib/data/seePastPapersData';
+import { useCourseStats, withCount } from '@/lib/content/contentCounts';
+
+// Figures on this page come from the site's own SEE data, not fixed claims
+// (owner decision, 2 Dec 2026: live where countable, otherwise no number).
+const PAST_PAPER_YEARS = new Set(SEE_PAST_PAPERS.map((p) => p.year)).size;
+const PAST_PAPER_BS = SEE_PAST_PAPERS.map((p) => parseInt(p.yearBikram, 10)).filter(Number.isFinite);
+const PAST_PAPER_RANGE = PAST_PAPER_BS.length ? `${Math.min(...PAST_PAPER_BS)}–${Math.max(...PAST_PAPER_BS)} BS` : '';
 
 type HubTabId = 'live' | 'recorded' | 'feed' | 'mcqs' | 'past_papers' | 'marks_practice' | 'printables' | 'tracker';
 
 const HUB_TABS = [
   { id: 'live', label: '1. Live Classes', icon: Radio, badge: 'LIVE' },
-  { id: 'recorded', label: '2. Recorded Classes', icon: Play, badge: '200+ HD' },
+  { id: 'recorded', label: '2. Recorded Classes', icon: Play, badge: 'HD' },
   { id: 'feed', label: '3. Daily Question Feed', icon: Flame, badge: 'DAILY' },
-  { id: 'mcqs', label: '4. Topicwise MCQs', icon: Zap, badge: '10K+' },
-  { id: 'past_papers', label: '5. Past Year Papers', icon: FileText, badge: '10 YRS' },
+  { id: 'mcqs', label: '4. Topicwise MCQs', icon: Zap, badge: `${SEE_MCQ_BANK.length} MCQs` },
+  { id: 'past_papers', label: '5. Past Year Papers', icon: FileText, badge: `${PAST_PAPER_YEARS} YRS` },
   { id: 'marks_practice', label: '6. 1-4 Marks Practice', icon: Award, badge: 'RUBRICS' },
   { id: 'printables', label: '7. Manuals & Printables', icon: Printer, badge: 'A4 PRINT' },
   { id: 'tracker', label: '8. Progress Tracker', icon: TrendingUp, badge: 'GPA 4.0' },
@@ -37,6 +45,7 @@ const HUB_TABS = [
 
 export default function DedicatedSeeLandingPage() {
   const [isDiagnosticOpen, setIsDiagnosticOpen] = useState(false);
+  const seeStats = useCourseStats('see_class_10');
   const [activeHubTab, setActiveHubTab] = useState<HubTabId>('feed');
 
   const seeCourseSchema = {
@@ -45,7 +54,7 @@ export default function DedicatedSeeLandingPage() {
     '@id': 'https://samyakcee.com/see#course',
     name: 'SEE Class 10 Board Exam Master Course 2082',
     description:
-      'Complete SEE Class 10 preparation covering Compulsory Science, Compulsory Math, Optional Math, English, Nepali, and Social Studies with 10,000+ model questions, video lectures, and AI subjective evaluations.',
+      'Complete SEE Class 10 preparation covering Compulsory Science, Compulsory Math, Optional Math, English, Nepali, and Social Studies with model questions, video lectures, and AI subjective evaluations.',
     provider: {
       '@type': 'EducationalOrganization',
       name: 'Samyak Guru',
@@ -104,7 +113,7 @@ export default function DedicatedSeeLandingPage() {
               </h1>
 
               <p className="text-base sm:text-lg text-emerald-100 leading-relaxed max-w-xl font-medium">
-                Everything required to achieve a 4.0 GPA: Live interactive batches, 200+ HD recorded lectures, daily question feeds, chapter-wise 1-4 marks practice, 10-year solved board papers, and printable practice sets.
+                Everything required to achieve a 4.0 GPA: Live interactive batches, {withCount(seeStats.videoLessons, 'HD recorded lectures')}, daily question feeds, chapter-wise 1-4 marks practice, {PAST_PAPER_YEARS}-year solved board papers, and printable practice sets.
               </p>
 
               <div className="flex flex-wrap items-center gap-4 pt-2">
@@ -292,8 +301,8 @@ export default function DedicatedSeeLandingPage() {
 
               <div className="p-5 rounded-2xl bg-muted/30 border border-border space-y-2">
                 <FileText size={28} className="text-blue-500 mx-auto" />
-                <h4 className="text-sm font-black text-foreground">10-Year Solution Vault</h4>
-                <p className="text-xs text-muted-foreground">Every past paper from 2072–2081 completely solved with step-by-step schemes.</p>
+                <h4 className="text-sm font-black text-foreground">{PAST_PAPER_YEARS}-Year Solution Vault</h4>
+                <p className="text-xs text-muted-foreground">{SEE_PAST_PAPERS.length} past papers from {PAST_PAPER_RANGE}, solved with step-by-step schemes.</p>
               </div>
 
               <div className="p-5 rounded-2xl bg-muted/30 border border-border space-y-2">
@@ -370,7 +379,7 @@ export default function DedicatedSeeLandingPage() {
                 <span className="text-[10px] font-black uppercase px-2.5 py-1 rounded-lg bg-white/20 text-white">LIVE BATCH · 365 DAYS</span>
                 <h3 className="text-lg font-black text-white">SEE Board Topper Batch</h3>
                 <div className="text-3xl font-black text-white">NPR 4,990</div>
-                <p className="text-xs text-emerald-100 leading-relaxed">Full 80+ chapter coverage, 10-year question bank, and 24/7 AI Tutor access across core subjects.</p>
+                <p className="text-xs text-emerald-100 leading-relaxed">Full chapter coverage, a {PAST_PAPER_YEARS}-year question bank, and 24/7 AI Tutor access across core subjects.</p>
               </div>
 
               <div className="space-y-2">

@@ -52,8 +52,8 @@ export default function IeltsPortalView({
   ];
 
   const fullMocks = [
-    { id: 'im-1', title: 'Cambridge IELTS 19 Academic Full Test 1 (All 4 Skills)', time: '2h 45m', badge: 'NEW 2026' },
-    { id: 'im-2', title: 'Cambridge-Style General Training Full Mock Set 3', time: '2h 45m', badge: 'GT EXAM' },
+    { id: 'im-1', title: 'IELTS Academic Full Test 1 (All 4 Skills)', time: '2h 45m', badge: 'NEW 2026' },
+    { id: 'im-2', title: 'General Training Full Mock Set 3', time: '2h 45m', badge: 'GT EXAM' },
     { id: 'im-3', title: 'IELTS Band 8.5 Speed Reading & Audio Drill 4', time: '60 min', badge: 'L+R' },
   ];
 
@@ -254,7 +254,7 @@ export default function IeltsPortalView({
           <div className="p-5 rounded-2xl bg-card border border-border space-y-3">
             <div className="flex items-center justify-between">
               <h3 className="text-sm font-extrabold text-foreground flex items-center gap-2">
-                <Trophy size={16} className="text-amber-500" /> Full 4-Skill Cambridge Mock Exams
+                <Trophy size={16} className="text-amber-500" /> Full 4-Skill IELTS Mock Exams
               </h3>
               <Link href="/mock-tests" className="text-xs font-bold text-amber-600 hover:underline">
                 View All Mocks →

@@ -27,7 +27,7 @@ interface TopicMcq {
   explanation: string;
 }
 
-const SEE_MCQ_BANK: TopicMcq[] = [
+export const SEE_MCQ_BANK: TopicMcq[] = [
   {
     id: 'mcq-sci-1',
     subject: 'science',

@@ -269,9 +269,9 @@ const studentAttempts = async () =>
   await s.close();
 }
 
-// J9 — The CEE course page's figures are live and match what a student sees.
+// J9 — Course pages show counted figures only, and the share card is served.
 {
-  const J = 'J9 course page figures';
+  const J = 'J9 course figures';
   const v = await session(null);
   await v.go('/cee-medical-entrance');
   const tile = async (label) => {
@@ -283,6 +283,22 @@ const studentAttempts = async () =>
   const body = await v.page.locator('body').innerText();
   check(J, 'no "50+" or "180+" on the CEE course page', !/\b50\+|180\+/.test(body));
   check(J, 'video tile shows the live count (1 sample lecture)', videos === '1', videos);
+  const modules = (await v.page.getByText(/^MODULE \d/).allInnerTexts()).map((t) => t.replace(/\s+/g, ' ').trim());
+  check(J, 'curriculum: only Physics has a count, from its 1 sample video', modules.join(' | ') === 'MODULE 1 | MODULE 2 | MODULE 3 · 1 LESSON | MODULE 4', modules.join(' | '));
+
+  await v.go('/ielts-preparation');
+  const ielts = await v.page.locator('body').innerText();
+  check(J, 'IELTS page: no "Cambridge" and no fixed test or drill counts', !/Cambridge|40\+|100\+/.test(ielts));
+  check(J, 'IELTS page: no practice-test tile while there are no IELTS tests', !ielts.includes('Practice Tests'));
+
+  await v.go('/see');
+  await v.page.waitForTimeout(1500);
+  const see = await v.page.locator('body').innerText();
+  check(J, 'SEE page: no fixed figures (200+, 10,000+, 10K+, 80+, 10-year, 2072)', !/200\+|10,000\+|10K\+|80\+|10-year|10-Year|2072/.test(see));
+  check(J, 'SEE page: past-paper figures come from the data (8 papers, 5 years)', see.includes('8 past papers from 2077–2081 BS') && see.includes('5-Year Solution Vault'));
+
+  const card = await v.ctx.request.get(BASE + '/og-image.png');
+  check(J, 'share card is served as a PNG', card.status() === 200 && card.headers()['content-type'] === 'image/png', `${card.status()} ${card.headers()['content-type']}`);
   await v.close();
 
   const s = await session('tok-student');
